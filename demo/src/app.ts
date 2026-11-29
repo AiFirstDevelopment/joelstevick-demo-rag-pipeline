@@ -38,7 +38,7 @@ export interface Env {
 
 /** One demo's allowance: questions asked, PDFs, pages, and characters of text across all its files. */
 export const LIMITS = { asks: 10, files: 5, pages: 300, chars: 500_000 }
-/** A demo's documents are deleted after this many days with no upload, removal or question (page or MCP). */
+/** A demo's documents are deleted after this many days with no upload, removal or question on the page and no call to its MCP server. */
 export const IDLE_DAYS = 10
 /** Kept questions and archived page text are deleted after this many months. */
 export const KEEP_MONTHS = 25

@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS demos (
   chars             INTEGER NOT NULL DEFAULT 0,
   uploads           INTEGER NOT NULL DEFAULT 0,  -- every upload that fit, ever; Joel is told at the first
   created_at        TEXT NOT NULL DEFAULT (datetime('now')),
-  used_at           TEXT,                      -- the last upload, removal or question (page or MCP)
+  used_at           TEXT,                      -- the last upload, removal, question or MCP server call
   cleared_at        TEXT,                      -- when idle documents were deleted; NULL once new ones arrive
   purged_at         TEXT                       -- set only by an old 14-day rule, now gone; nothing sets it today
 );
