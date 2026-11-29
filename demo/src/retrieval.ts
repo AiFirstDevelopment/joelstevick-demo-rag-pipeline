@@ -111,7 +111,7 @@ export function bm25(chunks: Chunk[], question: string, limit: number): Chunk[] 
  * - `near`: the vector search results, passed in. These are the chunk ids the
  *   vector index (Vectorize) returned as closest in meaning to the question,
  *   best first. This function does not call the vector index: the caller
- *   (`ask` in app.ts) embeds the question, queries Vectorize, and hands the ids
+ *   (`retrieval` in app.ts) embeds the question, queries Vectorize, and hands the ids
  *   in here. It may pass none, if there is no index or the query failed.
  *
  * The two rankings:

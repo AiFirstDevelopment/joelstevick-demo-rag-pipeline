@@ -7,8 +7,8 @@
  * asked through the real pipeline every day by the demo Worker's daily job (health.ts). The document and
  * its answers never change, so a canary that starts failing means the pipeline changed: the model, the
  * embeddings, retrieval, the reranker or the check. It is longer than the passages one answer is written from
- * (ANSWER_CHUNKS in models.ts, 12), so each question goes through retrieval and reranking and is not answered
- * from the whole document at once; each page is one passage. Nothing in it is anyone's real data.
+ * (ANSWER_CHUNKS in models.ts, 12), so ask() takes the partial path, not the whole-document read; widening
+ * still lets most pages reach the model. Each page is one passage. Nothing in it is anyone's real data.
  */
 
 // The name the canary's document is stored under, as if it were an uploaded PDF.
