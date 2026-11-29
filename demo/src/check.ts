@@ -3,7 +3,7 @@
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
 /**
- * Whether an answer may be shown, decided here and nowhere else.
+ * Whether an answer may be shown, decided here (app.ts release() adds one rule: a trailing uncited sentence is never shown).
  *
  * Ported from Howard's Lantern's worker/src/learner-ask.ts
  * (`numbersIn`, `figuresIn`, `compounds`, `checkLawAnswer`), English only: every
@@ -224,7 +224,7 @@ export function checkAnswer(reply: Reply, given: Chunk[], question: string): Che
 }
 
 /**
- * The streamed answer, one unit at a time (docs/plans/demo-stream.md). The model writes plain text
+ * The streamed answer, one unit at a time (app.ts, AskEvent). The model writes plain text
  * with the ids of the passages each sentence rests on in square brackets (`… a $50 ticket
  * [a1b2c3-4].`), and a list as lines that start with "- ", each ending with its ids. A unit is one
  * prose sentence, found by the rule `sentences` uses, or one list line; a run of markers after a
@@ -353,12 +353,12 @@ export function unmarked(raw: string): string {
   return raw.replace(MARKER, ' ').replace(/[ \t]+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim()
 }
 
-/** The ids a unit cites, in the order it cites them, each once: the group inside each marker, split at its commas. */
+/** The ids a unit cites, in the order it cites them, each once: the group inside each marker, split at its commas and semicolons. */
 export function idsIn(raw: string): string[] {
   return [...new Set([...raw.matchAll(MARKER)].flatMap((m) => m[1].split(/\s*[,;]\s*/)))]
 }
 
-/** How many prose sentences and list items have been released so far. */
+/** How many prose units (sentences and list lead-ins) and list items have been released so far. */
 export interface Counts {
   prose: number
   items: number

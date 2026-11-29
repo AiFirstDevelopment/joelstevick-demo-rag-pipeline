@@ -118,7 +118,7 @@ export function claudeFor(apiKey: string | undefined): Claude {
  */
 export function claudeStreamFor(apiKey: string | undefined): ClaudeStream {
   return async function* ({ model, system, user, maxTokens, timeoutMs }) {
-    // No key: throw at once, so the caller degrades exactly as it does when the model fails.
+    // No key: throw on the stream's first read, so the caller degrades exactly as it does when the model fails.
     if (apiKey === undefined || apiKey === '') throw new Error('no ANTHROPIC_API_KEY')
 
     // One streamed request to the Messages API.
@@ -299,11 +299,11 @@ export async function rerank(claude: Claude, question: string, pool: Chunk[]): P
 
 /**
  * The answer model's instructions. The shape and length rules here and the check in check.ts
- * (`checkUnit`) must agree: an answer these rules ask for must pass the check, or the visitor
+ * (`checkUnits`) must agree: an answer these rules ask for must pass the check, or the visitor
  * is shown "couldn't find that" for an answer that was right. So:
  *
  *   - an ordinary answer is prose, two to four sentences (check.ts MAX_SENTENCES, 4), each ending
- *     with the ids it rests on, since each sentence is checked and shown on its own;
+ *     with the ids it rests on (one without ids is checked with the next cited one, against its ids);
  *   - an answer that names several things of one kind (every job, every fee, every chapter), or
  *     one the question asks to have a sentence or a line each, is a list: one "- " line per thing,
  *     at most 12 (check.ts MAX_ITEMS), each a phrase or one sentence (the check allows two,

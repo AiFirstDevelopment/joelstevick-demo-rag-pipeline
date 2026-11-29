@@ -330,7 +330,7 @@ describe('the tuned model calls', () => {
   })
 })
 
-// docs/plans/demo-widen.md: each chosen chunk is given with its neighbours in the same file.
+// Widening (demo/src/widen.ts): each chosen chunk is given with its neighbours in the same file.
 describe('widening', () => {
   /** The answer model's prompt for each ask, with the scripted models and no vectors, so the pool is BM25's. */
   function capturing(): string[] {
@@ -499,7 +499,7 @@ describe('widening', () => {
   })
 })
 
-// docs/plans/admin.md: every question is recorded; with X-Demo-Keep: 1 the question and each page's
+// Recording (app.ts): every question is recorded; with X-Demo-Keep: 1 the question and each page's
 // text outlive the 10-day purge, for 25 months, and are what the golden-set export reads.
 describe('kept questions and archived text', () => {
   // Like call, but sets X-Demo-Keep and returns the raw text and headers.
@@ -787,7 +787,7 @@ describe('removing a file', () => {
   })
 })
 
-// docs/plans/demo-stream.md: the answer is checked and released a sentence (or list item) at a time.
+// Streaming (README.md, step 6): the answer is checked and released a sentence (or list item) at a time.
 describe('the streamed answer', () => {
   // A policy page of two sentences.
   const POLICY = ['Refunds are paid within 30 days of the request. Ask the front desk for the form.']

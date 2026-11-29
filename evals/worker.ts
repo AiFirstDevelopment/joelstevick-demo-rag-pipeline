@@ -5,9 +5,9 @@
 // The demo Worker as the eval harness runs it: demo/src/app.ts with the same models
 // the deployed one uses (Claude on the key in evals/.dev.vars, bge-m3 through Workers
 // AI, the eval's own Vectorize index), plus five routes for the runner:
-//   GET  /eval/trace   the model calls since the last read (a streamed one once it has ended): model, tokens, and for the
-//                      answer model the passage ids it was given
-//   POST /eval/reset   every demo's questions back to zero, so one demo serves every case
+//   /eval/trace        (any method) the model calls since the last read (a streamed one once it has ended): model, tokens,
+//                      and for the answer model the passage ids it was given
+//   POST /eval/reset   every demo's questions back to zero, so each corpus's demo serves all its cases
 //   POST /eval/forget  deletes a demo's vectors from the eval index
 //   POST /eval/chunks  the stored chunks with the ids given, for scoring what the answer saw
 //   POST /eval/indexed how many of a demo's vectors Vectorize has finished writing
@@ -48,7 +48,7 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   try {
     response = await realFetch(input, init)
   } catch (error) {
-    // A timeout or a dropped connection is a call too: the case shows it, not a silent fallback.
+    // A timeout or a dropped connection before the response headers is a call too: the case shows it, not a silent fallback.
     calls.push({ model: sent.model, input_tokens: 0, output_tokens: 0, stop_reason: null, ms: Date.now() - started, error: String(error) })
     throw error
   }

@@ -24,7 +24,7 @@ index_name = "joelstevick-com-demo"
 [ai]
 binding = "AI"
 
-# The MCP server's OAuth store: clients, grants and tokens (hashed), kept by the OAuth library (docs/plans/demo-mcp.md).
+# The MCP server's OAuth store: clients, grants and tokens (hashed), kept by the OAuth library (demo/src/oauth.ts).
 [[kv_namespaces]]
 binding = "OAUTH_KV"
 id = "850d40fcecf94ee0af68977a74e61592"
@@ -34,7 +34,7 @@ id = "850d40fcecf94ee0af68977a74e61592"
 binding = "MAILER"
 service = "joelstevick-com-mailer"
 
-# Deletes the documents of demos unused for 10 days, daily. ANTHROPIC_API_KEY is a secret, and so is
+# The daily job: health, the 10-day idle purge, expiry and MCP counter cleanup. ANTHROPIC_API_KEY is a secret, and so is
 # DOCS_STORE_CLIENT_SECRET, the MCP server's client secret for token exchange (demo/src/token-exchange.ts).
 [triggers]
 crons = ["17 4 * * *"]

@@ -12,7 +12,7 @@
 -- One row per demo; unique legacy card identity or namespaced verified-email hash.
 CREATE TABLE IF NOT EXISTS demos (
   id                TEXT PRIMARY KEY,          -- random; also the Vectorize namespace
-  key_hash          TEXT UNIQUE,               -- SHA-256 of the cookie's key; NULL once purged
+  key_hash          TEXT UNIQUE,               -- SHA-256 of the cookie's key; replaced on each re-key
   engagement_id     TEXT,                      -- the consulting engagement the registration opened
   card_fingerprint  TEXT NOT NULL UNIQUE,      -- legacy Stripe fingerprint or email:<SHA-256>
   company           TEXT,
@@ -23,9 +23,9 @@ CREATE TABLE IF NOT EXISTS demos (
   chars             INTEGER NOT NULL DEFAULT 0,
   uploads           INTEGER NOT NULL DEFAULT 0,  -- every upload that fit, ever; Joel is told at the first
   created_at        TEXT NOT NULL DEFAULT (datetime('now')),
-  used_at           TEXT,                      -- the last upload or question
+  used_at           TEXT,                      -- the last upload, removal or question (page or MCP)
   cleared_at        TEXT,                      -- when idle documents were deleted; NULL once new ones arrive
-  purged_at         TEXT                       -- whole demo deleted, under the old 14-day rule
+  purged_at         TEXT                       -- set only by an old 14-day rule, now gone; nothing sets it today
 );
 
 -- What the page lists for each uploaded PDF.
