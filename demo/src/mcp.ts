@@ -79,7 +79,7 @@ export async function hit(env: Env, key: string, slot: string, limit: number): P
 /** The answer to a caller over a limit. */
 export const tooMany = () => json(429, { error: 'Too many requests. Please wait a minute.' }, { 'Retry-After': '60' })
 
-/** Whether this address may make one more request without a token this minute. Only a hash of the address is kept. */
+/** Whether this address may make one more request this minute, counted before any token is read. Only a hash of the address is kept. */
 export async function anonymousAllowed(request: Request, env: Env): Promise<boolean> {
   // The site passes on the caller's address; without one there is nothing to count.
   const address = request.headers.get('X-Client-Address') ?? ''
@@ -96,7 +96,7 @@ export async function forgetHits(env: Env): Promise<void> {
 
 /**
  * A file's name as the server returns it. The uploader chose the name, so it could carry anything:
- * control characters and line breaks are dropped and it is cut to MAX_NAME, so a name can never
+ * control characters and line breaks become a space and it is cut to MAX_NAME, so a name can never
  * start a new line of its own in what a model reads.
  */
 export function clean(name: string): string {
@@ -136,7 +136,7 @@ async function fileById(env: Env, demo: Demo, id: unknown): Promise<FileRow> {
   return file
 }
 
-/** One page's text: its chunks in order, as the page was extracted. */
+/** One page's text, rebuilt from its chunks in order (joined by line breaks, so not byte for byte as extracted). */
 async function pageText(env: Env, demo: Demo, file: FileRow, page: number): Promise<string | null> {
   // Fetch the page's chunks in their original order.
   const rows = await env.DB.prepare('SELECT text FROM chunks WHERE demo_id = ? AND file = ? AND page = ? ORDER BY seq, rowid').bind(demo.id, file.name, page).all<{ text: string }>()
@@ -153,7 +153,7 @@ async function cursorFor(demo: Demo, query: string, offset: number): Promise<str
   return btoa(JSON.stringify({ o: offset, t: (await sha256(`${demo.id}\n${query}`)).slice(0, 16) }))
 }
 
-/** The offset a cursor names, or an invalid-params error if it is not one this demo was given for this query. */
+/** The offset a cursor names, or an invalid-params error (inside the tool, the SDK returns it as an isError result). */
 async function offsetOf(demo: Demo, query: string, cursor: string | undefined): Promise<number> {
   // No cursor means start at the top.
   if (cursor === undefined) return 0
@@ -227,7 +227,7 @@ async function answerFrom(response: Response, ctx: { mcpReq: { _meta?: { progres
       }
     }
   } catch {
-    // A failed or cancelled read counts as cancelled.
+    // A failed read or an unparsable frame counts as cancelled (a cancelled read ends the loop without throwing).
     return null
   } finally {
     ctx.mcpReq.signal.removeEventListener('abort', cancel)
@@ -325,7 +325,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     }), env, run.models, demo, run.options, run.ctx)
 
     if (!(response.headers.get('Content-Type') ?? '').startsWith('text/event-stream')) {
-      // Refused before anything was streamed (no question left, a question too long): the route's own words.
+      // Refused before anything was streamed (no question left; the schema already caps the length): the route's own words.
       const refused = (await response.json().catch(() => ({}))) as { error?: string }
       return failed(refused.error ?? 'The demo could not answer that right now.')
     }

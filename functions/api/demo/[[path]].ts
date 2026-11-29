@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// The demo page's endpoints: /api/demo/session, /files and /ask. Forwards each to
+// The demo page's endpoints: /api/demo/session, /files, /ask and /grants. Forwards each to
 // the demo Worker (demo/) through the DEMO binding, with the visitor's demo
 // cookie as X-Demo-Key. Nothing the visitor sends names the demo: the Worker
 // finds it by the key's hash. X-Demo-Keep tells the Worker whether this visitor may
 // be recorded (functions/_lib/track.ts): only then are the page text and the questions
-// kept past the 10-day purge. An upload, a removal (DELETE files) and a question are recorded as events.
-// A question asked with Accept: text/event-stream is answered as a stream (docs/plans/demo-stream.md),
-// passed through untouched, its event recorded after the response has gone, so no byte waits on D1.
+// kept past the 10-day purge. An upload, a removal, a question and an app disconnected are recorded as events.
+// A question asked with Accept: text/event-stream is answered as a stream (README.md, step 6), passed
+// through untouched; its event is handed to waitUntil, not awaited, so no byte waits on D1.
 import { demoKey } from "../../_lib/demo";
 import { mayRecord, serverEvent, type TrackEnv } from "../../_lib/track";
 
@@ -65,8 +65,8 @@ export const onRequest: PagesFunction<Env, "path"> = async ({ request, env, para
   // Disconnecting an app from the demo's MCP server is recorded as the consent page's decisions are.
   if (answer.ok && path === "grants" && answer.headers.get("X-Mcp-Grant") !== null) await serverEvent(env, request, "demo_mcp_grant", { demo, decision: "disconnected", scopes: "" }, email);
 
-  // The ask's event is recorded after the response has gone (`waitUntil` keeps the function
-  // alive for it), never before: the stream's first byte must not wait on a D1 write.
+  // The ask's event write starts here but is not awaited (`waitUntil` keeps the function alive
+  // until it ends), so the stream's first byte never waits on a D1 write.
   const question = answer.headers.get("X-Question-Id");
   if (path === "ask" && question !== null) waitUntil(serverEvent(env, request, "demo_ask", { demo, question }, email));
 

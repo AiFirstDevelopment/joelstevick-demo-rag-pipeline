@@ -3,7 +3,7 @@
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
 // A streamed Anthropic reply read for the eval trace: its usage, stop reason and text, from the
-// server-sent events (docs/plans/demo-stream.md). The answer model streams, so its tokens are in
+// server-sent events of the Messages API. The answer model streams, so its tokens are in
 // `message_start` (input) and `message_delta` (output, a running total), never in a JSON body.
 
 /** What the trace keeps of one streamed call. */
@@ -16,7 +16,7 @@ export interface StreamUsage {
 }
 
 /**
- * Reads a whole server-sent event body, once it has all arrived; events it does not know are
+ * Reads a server-sent event body: all of it, or what arrived before a dropped connection; events it does not know are
  * skipped. The body is "event:" and "data:" lines with a blank line after each event (the same
  * framing demo/src/models.ts `serverEvents` reads live); each event's data is one JSON object.
  * What is kept: the input tokens from message_start, the output tokens and stop reason from
