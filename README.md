@@ -29,16 +29,16 @@ Read the files in this order; the line links land on the step.
 
 ### 1. The page: `demo.html`
 
-- `GET /demo` is the static [demo.html](demo.html). Its script ([line 99](demo.html#L99)) does
+- `GET /demo` is the static [demo.html](demo.html). Its script ([line 119](demo.html#L119)) does
   the browser's part.
 - On load it asks `GET /api/demo/session` for the demo's files and questions left
-  ([line 160](demo.html#L160)).
+  ([line 181](demo.html#L181)).
 - **The PDFs never leave the browser.** Picking files fires the change handler
-  ([line 198](demo.html#L198)); `pagesOf` ([line 184](demo.html#L184)) reads each PDF with pdf.js and
+  ([line 271](demo.html#L271)); `pagesOf` ([line 257](demo.html#L257)) reads each PDF with pdf.js and
   extracts each page's text. Only that text and the file name are posted, one file at a time, to
-  `POST /api/demo/files` ([line 207](demo.html#L207)).
-- Removing a file sends `DELETE /api/demo/files` ([line 139](demo.html#L139)); asking sends
-  `POST /api/demo/ask` with `Accept: text/event-stream` ([line 359](demo.html#L359)), so the answer
+  `POST /api/demo/files` ([line 280](demo.html#L280)).
+- Removing a file sends `DELETE /api/demo/files` ([line 159](demo.html#L159)); asking sends
+  `POST /api/demo/ask` with `Accept: text/event-stream` ([line 433](demo.html#L433)), so the answer
   comes back as a stream (step 6).
 
 ### 2. The Pages Functions: `functions/`
@@ -48,10 +48,10 @@ Cloudflare Pages routes by file name: `functions/demo.ts` serves `/demo`, and
 
 - [functions/demo.ts](functions/demo.ts#L10): `GET /demo?key=…` (a bookmarked link) sets the demo
   cookie, then serves the page. Without a key it serves the page unchanged.
-- [functions/api/demo/[[path]].ts](functions/api/demo/[[path]].ts#L24): the proxy. It allows only
-  `session`, `files` and `ask`, reads the visitor's demo key from the cookie
-  ([functions/_lib/demo.ts](functions/_lib/demo.ts#L11)), and forwards the request to the Worker as
-  `X-Demo-Key` through the `DEMO` service binding ([line 36](functions/api/demo/[[path]].ts#L36)), with the
+- [functions/api/demo/[[path]].ts](functions/api/demo/[[path]].ts#L26): the proxy. It allows only
+  `session`, `files`, `ask` and `grants`, reads the visitor's demo key from the cookie
+  ([functions/_lib/demo.ts](functions/_lib/demo.ts#L13)), and forwards the request to the Worker as
+  `X-Demo-Key` through the `DEMO` service binding ([line 48](functions/api/demo/[[path]].ts#L48)), with the
   page's `Accept` header. The Worker's response, a stream included, is handed back unread and
   unbuffered. The Worker has no public URL; this binding is the only way in.
 - [functions/_lib/track.ts](functions/_lib/track.ts) is a stand-in here: on the site it is the
@@ -62,14 +62,15 @@ Cloudflare Pages routes by file name: `functions/demo.ts` serves `/demo`, and
 - [demo/wrangler.toml](demo/wrangler.toml) names the entry (`main = "src/index.ts"`) and the
   bindings the runtime injects into `env`: `DB` (D1), `VECTORS` (Vectorize), `AI` (Workers AI).
   `ANTHROPIC_API_KEY` is a Worker secret.
-- [demo/src/index.ts](demo/src/index.ts#L10) builds the Worker with `createApp`, passing a function
+- [demo/src/index.ts](demo/src/index.ts#L11) builds the Worker with `createApp`, passing a function
   that turns `env` into the models. The tests pass scripted models through the same door
   ([tests/support/scripted.ts](tests/support/scripted.ts)), so no test calls a paid API.
-- [`createApp`](demo/src/app.ts#L926) returns `{ fetch, scheduled }`. `fetch` calls
-  [`route`](demo/src/app.ts#L901), which looks the demo up by the key's SHA-256
-  ([`signedIn`](demo/src/app.ts#L92)) and dispatches to `session`, `upload`, `remove` or `ask`.
-  `scheduled` runs daily: [`purge`](demo/src/app.ts#L743) deletes a demo's documents after 10 days
-  without use.
+- [`createApp`](demo/src/app.ts#L1103) returns `{ fetch, scheduled }`. `fetch` calls
+  [`route`](demo/src/app.ts#L1066), which looks the demo up by the key's SHA-256
+  ([`signedIn`](demo/src/app.ts#L114)) and dispatches to `session`, `upload`, `remove`, `ask` or `grantsRoute`
+  (the MCP and OAuth paths go to `oauthRoute` before any demo is looked up).
+  `scheduled` runs daily: the health job (below), then [`purge`](demo/src/app.ts#L871), which deletes a demo's
+  documents after 10 days without use, then the 25-month expiry and the MCP server's old rate counters.
 
 ### 4. Ingest: `upload` in `app.ts`
 
@@ -77,13 +78,13 @@ Search the file for `INGEST` to see each stage.
 
 | Stage | Where | What |
 |---|---|---|
-| 1 | [app.ts:218](demo/src/app.ts#L218) | validate the name, page count and each page's text |
-| 2 | [app.ts:236](demo/src/app.ts#L236) | claim the file name (one row per file) |
-| 3 | [app.ts:249](demo/src/app.ts#L249) | check the demo's limits in one atomic statement |
-| 4 | [app.ts:267](demo/src/app.ts#L267) | chunk each page: [chunks.ts](demo/src/chunks.ts#L19), about 900 characters, cut at a sentence end |
-| 5 | [app.ts:273](demo/src/app.ts#L273) | store the chunks in D1, rolled back on failure |
-| 6 | [app.ts:300](demo/src/app.ts#L300) | embed the chunks (bge-m3) and upsert the vectors into Vectorize, under the demo's id as namespace |
-| 7 | [app.ts:315](demo/src/app.ts#L315) | notify on a demo's first upload, and reply |
+| 1 | [app.ts:265](demo/src/app.ts#L265) | validate the name, page count and each page's text |
+| 2 | [app.ts:292](demo/src/app.ts#L292) | claim the file name (one row per file) |
+| 3 | [app.ts:306](demo/src/app.ts#L306) | check the demo's limits in one atomic statement |
+| 4 | [app.ts:328](demo/src/app.ts#L328) | chunk each page: [chunks.ts](demo/src/chunks.ts#L19), about 900 characters, cut at a sentence end |
+| 5 | [app.ts:338](demo/src/app.ts#L338) | store the chunks in D1, rolled back on failure |
+| 6 | [app.ts:370](demo/src/app.ts#L370) | embed the chunks (bge-m3) and upsert the vectors into Vectorize, under the demo's id as namespace |
+| 7 | [app.ts:385](demo/src/app.ts#L385) | notify on a demo's first upload, and reply |
 
 If embedding fails, the file is still searchable by keywords; nothing the visitor sees depends on it.
 
@@ -93,30 +94,30 @@ Search the file for `ASK` to see each stage.
 
 | Stage | Where | What |
 |---|---|---|
-| 1 | [app.ts:461](demo/src/app.ts#L461) | validate the question |
-| 2 | [app.ts:465](demo/src/app.ts#L465) | reserve one of the ten questions, atomically |
-| 3-4 | [app.ts:581](demo/src/app.ts#L581) | [`retrieval`](demo/src/app.ts#L398): read every chunk from D1, embed the question and query Vectorize, then [`fuseKeywordAndVector`](demo/src/retrieval.ts#L119) runs BM25 and merges both rankings by reciprocal rank fusion |
-| 5 | [app.ts:600](demo/src/app.ts#L600) | [`rerank`](demo/src/models.ts#L233): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L27) adds each chosen chunk's neighbours under a character budget |
-| 6-7 | [app.ts:609](demo/src/app.ts#L609) | [`answer`](demo/src/models.ts#L305): Claude Sonnet streams its answer from those passages only, each sentence ending with the ids it cites; [`units`](demo/src/check.ts#L267) cuts the text so far into complete sentences and list items, and [`checkUnits`](demo/src/check.ts#L347) checks each one as it completes: every cited id was given and every figure appears in a cited passage. A unit that passes is released; the first that fails ends the answer there, and if nothing passed the fallback is shown |
-| 8 | [app.ts:712](demo/src/app.ts#L712) | return the answer with each source's stored text, never the model's paraphrase |
+| 1 | [app.ts:548](demo/src/app.ts#L548) | validate the question |
+| 2 | [app.ts:552](demo/src/app.ts#L552) | reserve one of the ten questions, atomically |
+| 3-4 | [app.ts:682](demo/src/app.ts#L682) | [`retrieval`](demo/src/app.ts#L481): read every chunk from D1, embed the question and query Vectorize, then [`fuseKeywordAndVector`](demo/src/retrieval.ts#L131) runs BM25 and merges both rankings by reciprocal rank fusion |
+| 5 | [app.ts:705](demo/src/app.ts#L705) | [`rerank`](demo/src/models.ts#L258): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L27) adds each chosen chunk's neighbours under a character budget |
+| 6-7 | [app.ts:715](demo/src/app.ts#L715) | [`answer`](demo/src/models.ts#L338): Claude Sonnet streams its answer from those passages only, each sentence ending with the ids it cites; [`units`](demo/src/check.ts#L295) cuts the text so far into complete sentences and list items, and [`checkUnits`](demo/src/check.ts#L384) checks each one as it completes: every cited id was given and every figure appears in a cited passage. A unit that passes is released; the first that fails ends the answer there, and if nothing passed the fallback is shown |
+| 8 | [app.ts:837](demo/src/app.ts#L837) | return the answer with each source's stored text, never the model's paraphrase |
 
 Retrieval is split on purpose: everything that reaches a service and can fail (D1, the embedding
 model, Vectorize) is in `retrieval`, with its fallbacks, so `fuseKeywordAndVector` stays a pure function of
 plain values that can be tested with arrays alone.
 
-The stages are one async generator, [`answering`](demo/src/app.ts#L564), which yields an event at
-each step ([`AskEvent`](demo/src/app.ts#L442)). [`ask`](demo/src/app.ts#L459) renders those events
+The stages are one async generator, [`answering`](demo/src/app.ts#L663), which yields an event at
+each step ([`AskEvent`](demo/src/app.ts#L527)). [`ask`](demo/src/app.ts#L544) renders those events
 two ways: as server-sent events when the request asks for `text/event-stream`, or drained to one
-JSON body for every other caller, such as the eval harness ([line 479](demo/src/app.ts#L479)).
+JSON body for every other caller, such as the eval harness ([line 568](demo/src/app.ts#L568)).
 
 ### 6. The streamed answer: back in `demo.html`
 
 - The answer arrives as server-sent events: `stage` (the step the ask is at), `unit` (one checked
   sentence or list item), `stopped` (a later sentence failed its check), then exactly one of
   `done`, `fallback` or `error`.
-- The ask is a `POST`, so the browser's `EventSource` cannot read it; [`events`](demo.html#L325)
+- The ask is a `POST`, so the browser's `EventSource` cannot read it; [`events`](demo.html#L399)
   reads the body with a reader and yields each whole event.
-- The submit handler acts on each event as it arrives ([line 387](demo.html#L387)): the status
+- The submit handler acts on each event as it arrives ([line 461](demo.html#L461)): the status
   line names the stage, each unit is appended to the answer, a stop draws a line under what was
   shown, and `done` draws the sources.
 - What was shown stays: every sentence on the page passed its own check before it was sent.
@@ -173,16 +174,16 @@ The demo page shows that line once a PDF is uploaded, with the apps the visitor 
 Every question is recorded (`questions`, with `via`: the page, MCP or the canary), and the Worker's daily job
 ([demo/src/health.ts](demo/src/health.ts)) watches them:
 
-- **Daily metrics** (`rollUp`, [health.ts:79](demo/src/health.ts#L79)): per day and route, the
+- **Daily metrics** (`rollUp`, [health.ts:81](demo/src/health.ts#L81)): per day and route, the
   questions, how many were answered, the fallbacks by reason (not found, refused by the check, model failure, stopped),
   and the p50 and p95 time to answer, into `pipeline_days`.
-- **Drift** (`driftFlags`, [health.ts:116](demo/src/health.ts#L116)): each day against the 14 days
+- **Drift** (`driftFlags`, [health.ts:128](demo/src/health.ts#L128)): each day against the 14 days
   before it. A rate is flagged above its baseline by more than 3 standard errors of a binomial and at least 5 points;
   the p95 time at over 1.5 times the baseline days' median; a day needs 10 questions and the baseline 30.
-- **A canary** (`runCanary`, [health.ts:184](demo/src/health.ts#L184)): six fixed questions about a
+- **A canary** (`runCanary`, [health.ts:220](demo/src/health.ts#L220)): six fixed questions about a
   fixed, invented 16-page document ([demo/src/canary.ts](demo/src/canary.ts)), asked through the real pipeline every
-  day. The document is longer than the 12 passages an answer is written from, so it exercises retrieval and reranking,
-  not only the model; a canary that cannot run is itself a flag. `CANARY_ENABLED=0` turns it off.
+  day. The document is longer than the 12 passages an answer is written from, so the ask takes its retrieval and reranking
+  path rather than reading the document whole; a canary that cannot run is itself a flag. `CANARY_ENABLED=0` turns it off.
 - `/internal/admin/health` serves the days, flags and canary runs. On joelstevick.com an admin page shows them and a
   flagged day sends an alert; those are the site's, not part of this repository.
 - **Tests:** [demo/tests/health.test.ts](demo/tests/health.test.ts).

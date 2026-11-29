@@ -3,7 +3,7 @@
 -- Licensed under the MIT License: https://opensource.org/licenses/MIT
 
 -- Run once against the live database (ALTER TABLE ... ADD COLUMN is not idempotent: check the
--- columns do not exist first). A PDF can be removed from a demo (docs/plans/demo-remove-file.md):
+-- columns do not exist first). A PDF can be removed from a demo (DELETE /api/files):
 -- files.chars is what the upload took of the demo's room, given back on removal; demos.uploads
 -- counts every upload that fit, so Joel is emailed at the first and never again.
 ALTER TABLE files ADD COLUMN chars INTEGER NOT NULL DEFAULT 0;

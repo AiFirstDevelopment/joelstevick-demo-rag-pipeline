@@ -5,11 +5,11 @@
 /**
  * The demo chatbot's routes. Reached only through the site's Pages Functions
  * (the DEMO service binding): `/api/*` from functions/api/demo/[[path]].ts,
- * which forwards the visitor's cookie as X-Demo-Key, and `/internal/demos`
- * from functions/api/payment-method.ts, `/internal/demos/which` from
- * functions/api/projects.ts and `/internal/demos/open` from
- * functions/api/projects/demo.ts, which the proxy never forwards to. `/internal/admin/*`
- * are read by the site's /api/admin routes only (docs/plans/admin.md).
+ * which forwards the visitor's cookie as X-Demo-Key; the MCP server, its OAuth
+ * endpoints, the discovery documents and the document store (MCP_PATHS in oauth.ts)
+ * from functions/_lib/demo-mcp.ts; and `/internal/*` (creating, finding and opening
+ * demos, and the admin reads), which the site's own functions call, outside this
+ * repository, and which no proxy in it forwards to.
  *
  * Every question is recorded in `questions`. When the site sends X-Demo-Keep: 1 (the visitor
  * may be recorded), the question outlives the 10-day purge and each uploaded page's text is
@@ -38,7 +38,7 @@ export interface Env {
 
 /** One demo's allowance: questions asked, PDFs, pages, and characters of text across all its files. */
 export const LIMITS = { asks: 10, files: 5, pages: 300, chars: 500_000 }
-/** A demo's documents are deleted after this many days with no upload and no question. */
+/** A demo's documents are deleted after this many days with no upload, removal or question (page or MCP). */
 export const IDLE_DAYS = 10
 /** Kept questions and archived page text are deleted after this many months. */
 export const KEEP_MONTHS = 25
@@ -73,7 +73,7 @@ export function json(status: number, body: unknown, extra: Record<string, string
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } })
 }
 
-/** What the site reads off an upload's or a question's answer to record the event; it never reaches the browser. */
+/** What the site reads off a demo route's answer (an upload, a removal, a question, a grant) to record the event; it never reaches the browser. */
 export function about(demo: Demo, question?: string): Record<string, string> {
   // The address is the part of "Name <address>" inside the angle brackets; with none, no email header is sent.
   const email = /<([^<>]+)>$/.exec(demo.contact ?? '')?.[1] ?? ''
@@ -121,7 +121,7 @@ export async function signedIn(request: Request, env: Env): Promise<Demo | null>
     .bind(await sha256(key)).first<Demo>()
 }
 
-/** Creates the demo for a card, or finds the one it already has, and gives it a fresh key. */
+/** Creates the demo for a visitor's identity, or finds the one it already has, and gives it a fresh key. */
 async function createDemo(request: Request, env: Env): Promise<Response> {
   // The site's request body; a body that is not JSON reads as empty.
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
@@ -138,18 +138,18 @@ async function createDemo(request: Request, env: Env): Promise<Response> {
   const key = randomKey(32)
   const hash = await sha256(key)
 
-  // The demo's row, under a fresh random id of lowercase letters and digits.
+  // The demo's row, under a fresh random id: 16 base64url characters, lower-cased, with - and _ made x.
   await env.DB.prepare(
-    // One demo per card: the same card again re-keys its existing demo instead of making another, unless that one was purged.
+    // One demo per identity: the same one again re-keys its existing demo instead of making another, unless that one was purged.
     `INSERT INTO demos (id, key_hash, engagement_id, card_fingerprint, company, contact) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT (card_fingerprint) DO UPDATE SET key_hash = excluded.key_hash WHERE demos.purged_at IS NULL`,
   ).bind(randomKey(12).toLowerCase().replace(/[^a-z0-9]/g, 'x'), hash, text('engagement_id'), fingerprint, text('company'), text('contact')).run()
 
-  // The row is read back to learn whether this key landed: on a new demo, or as a re-key of the card's live one.
+  // The row is read back to learn whether this key landed: on a new demo, or as a re-key of the identity's live one.
   const demo = await env.DB.prepare('SELECT id, key_hash, purged_at FROM demos WHERE card_fingerprint = ?')
     .bind(fingerprint).first<{ id: string; key_hash: string | null; purged_at: string | null }>()
 
-  // The card's row is purged, or our key did not land on it: the card's demo has expired.
+  // The identity's row is purged, or our key did not land on it: its demo has expired.
   if (demo === null || demo.purged_at !== null || demo.key_hash !== hash) return json(200, { expired: true })
   return json(200, { key, id: demo.id })
 }
@@ -232,7 +232,7 @@ export function fromText(text: string): { answer: string; items?: string[] } {
  * (`checked = 1`) are given back: a refused or failed question showed the visitor only the
  * fallback line, so there is no answer to show again. The sources are the ones recorded with the
  * answer, passages included, so "Show the passage" works on an earlier answer as it did when it
- * was asked, even after the documents' index was deleted for idleness.
+ * was asked; a question kept with consent (keep = 1) keeps them after the idle purge too.
  */
 async function session(demo: Demo, env: Env): Promise<Response> {
   // The files in upload order, each with the page numbers that had no text.
@@ -270,10 +270,10 @@ export async function upload(request: Request, env: Env, models: Models, demo: D
   const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 200) : ''
   const pageCount = Number(body?.page_count)
 
-  // The pages as the browser sent them, or null if there are none.
+  // The pages as the browser sent them, or null if `pages` is not an array.
   const raw = Array.isArray(body?.pages) ? (body.pages as { page?: unknown; text?: unknown }[]) : null
 
-  // Anything missing or malformed is refused before a row is written.
+  // A missing name, a bad page count or no pages array is refused before a row is written; bad pages are filtered below.
   if (name === '' || !Number.isInteger(pageCount) || pageCount < 1 || raw === null) return json(400, { error: 'That upload could not be read.' })
 
   // Only pages with text count; the empty ones (scans, blank pages) are listed as `skipped` so the visitor sees them.
@@ -326,7 +326,7 @@ export async function upload(request: Request, env: Env, models: Models, demo: D
   }
 
   // INGEST 4 · chunk each page
-  // A random prefix per upload, so two uploads at once never mint the same chunk id.
+  // A random prefix per upload: `n` restarts at 0 for each file, so no two uploads (at once or not) mint the same chunk id.
   const upload = randomKey(6).toLowerCase().replace(/[^a-z0-9]/g, 'x')
 
   // Counts the chunks across the whole file, so each one knows its place.
@@ -368,7 +368,7 @@ export async function upload(request: Request, env: Env, models: Models, demo: D
   }
 
   // INGEST 6 · embed the chunks (Workers AI) and index them in Vectorize
-  // Without vectors the demo answers from BM25 alone, so a failed embedding loses nothing that is shown.
+  // Without vectors the demo answers from BM25 alone; a failed embedding leaves this file searched by its words only.
   if (models.embed !== undefined && models.vectors !== undefined) {
     try {
       // EMBED_BATCH texts an embedding call; each vector is written under the demo's namespace with its chunk's id, so a hit maps straight back to its row.
@@ -489,8 +489,8 @@ export async function retrieval(question: string, env: Env, models: Models, demo
   if (models.embed !== undefined && models.vectors !== undefined) {
     try {
       const [values] = await models.embed([question])
-      // The namespace is `demo.id`: the demo's own row id in D1, 12 random lowercase letters and
-      // digits made in `createDemo` (`upload` stored each chunk's vector under it). So only this
+      // The namespace is `demo.id`: the demo's own row id in D1, 16 lowercase letters, digits and x
+      // made in `createDemo` (`upload` stored each chunk's vector under it). So only this
       // demo's vectors are searched, for the POOL (48) closest to the question's vector; the
       // result is their chunk ids, best first.
       near = await models.vectors.query(demo.id, values, POOL)
@@ -504,13 +504,13 @@ export async function retrieval(question: string, env: Env, models: Models, demo
 }
 
 /**
- * What the ask says as it goes (docs/plans/demo-stream.md). The ask is written once, as an async
+ * What the ask says as it goes. The ask is written once, as an async
  * generator of these events (`answering` below), and rendered two ways from that one sequence:
  *
  *   - as server-sent events, when the page asks with `Accept: text/event-stream`: each event is
  *     written to the response the moment it is yielded, so the first checked sentence reaches the
  *     browser while the model is still writing the rest;
- *   - as one JSON body, for every other caller (the eval harness, the history on reload, a plain
+ *   - as one JSON body, for every other caller (the eval harness, the daily canary, a plain
  *     POST): the same events are drained to their end and the last one becomes the body.
  *
  * The events, in the order they can occur:
@@ -521,7 +521,7 @@ export async function retrieval(question: string, env: Env, models: Models, demo
  *             and nothing more will come;
  *   done      the whole answer, as the JSON body has always carried it, plus the timings;
  *   fallback  nothing was shown: the "couldn't find that" line, with the check's reason;
- *   error     the model failed before anything was shown: the question is given back.
+ *   error     the model failed before anything was shown (the question is given back), or the ask threw.
  * Exactly one of done, fallback or error ends every ask.
  */
 export type AskEvent =
@@ -591,7 +591,7 @@ export async function ask(request: Request, env: Env, models: Models, demo: Demo
   // Server-sent events. The response is the readable side of a TransformStream, returned at once
   // with the headers; the writable side is fed by `pump`, which iterates the generator and writes
   // each event as `event: <type>\ndata: <json>\n\n`, the text/event-stream framing the page's
-  // reader (demo.html, `events`) and the eval trace (evals/trace.ts) parse. Nothing is buffered:
+  // reader (demo.html, `events`) parses (evals/trace.ts reads Anthropic's). Nothing is buffered:
   // each write reaches the browser as soon as the Worker has made it.
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
   const writer = writable.getWriter()
@@ -629,8 +629,8 @@ export async function ask(request: Request, env: Env, models: Models, demo: Demo
 
   // The pump outlives the `return` below. `waitUntil` tells the Workers runtime to keep the
   // request alive until it settles, so the insert at the end of the ask is never cut off when
-  // the visitor leaves early; locally (tests, `wrangler dev`) there may be no ctx, and the
-  // promise simply runs.
+  // the visitor leaves early; the tests call the app with no ctx (`wrangler dev` passes one), and
+  // there the promise simply runs.
   ctx?.waitUntil(pump)
 
   // The X-Demo-* headers go out with the stream's headers, so the proxy can record its event
@@ -670,7 +670,7 @@ async function* answering(
   const record = async (row: { answer: string | null; sources?: unknown[]; checked?: boolean; fallback: string | null; first_ms?: number | null }) => {
     try {
       await env.DB.prepare('INSERT INTO questions (id, demo_id, question, answer, sources, checked, fallback, ms, first_ms, keep, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        // `via` is 'mcp' for a question the MCP server asked (it sets X-Demo-Via itself; the page's proxy never forwards it).
+        // `via` is 'mcp' or 'canary' for a question the MCP server or the canary asked (X-Demo-Via, which the page's proxy never forwards).
         .bind(id, demo.id, question, row.answer, JSON.stringify(row.sources ?? []), row.checked ? 1 : 0, row.fallback, Date.now() - started, row.first_ms ?? null, keeps(request) ? 1 : 0, via(request)).run()
       return true
     } catch (error) {
@@ -723,10 +723,10 @@ async function* answering(
 
   // Every unit released so far, with the chunks it cited: the sources and the recorded answer are built from these.
   const shown: { kind: UnitKind; text: string; cited: Chunk[] }[] = []
-  // How many prose sentences and list items have been released: the caps (four, twelve) are checked against these.
+  // How many prose units (sentences, lead-ins) and list items have been released: the caps (four, twelve) are checked against these.
 
   const counts: Counts = { prose: 0, items: 0 }
-  // Milliseconds from the start of the ask to the first unit released: the number this design is for.
+  // Milliseconds from the start of answering() to the first unit released: the number this design is for.
 
   let firstMs: number | null = null
   // The model's reply so far, markers and all.
@@ -916,7 +916,7 @@ export async function purge(env: Env, models: Models): Promise<number> {
 /** Deletes kept questions and archived page text older than KEEP_MONTHS. */
 export async function expire(env: Env): Promise<void> {
   const cutoff = `-${KEEP_MONTHS} months`
-  // Both by age alone: questions asked without consent already went with the 10-day purge.
+  // Both by age alone: an unconsented question still here (its demo never idle 10 days) goes too.
   await env.DB.batch([
     env.DB.prepare("DELETE FROM questions WHERE asked_at <= datetime('now', ?)").bind(cutoff),
     env.DB.prepare("DELETE FROM archived_pages WHERE archived_at <= datetime('now', ?)").bind(cutoff),
@@ -1084,7 +1084,7 @@ async function route(request: Request, env: Env, models: Models, options: Option
   // Everything below is a visitor's route: the key the proxy forwards must name a live demo.
   const demo = await signedIn(request, env)
   if (demo === null) {
-    // `expired` tells the page that a key it has is no longer good (purged, or re-keyed), as against no key at all.
+    // `expired` tells the page that a key it has is no longer good (re-keyed, or its demo purged by the old rule), as against no key at all.
     return json(401, { error: 'signed out', expired: (request.headers.get('X-Demo-Key') ?? '') !== '' })
   }
 
@@ -1099,7 +1099,7 @@ async function route(request: Request, env: Env, models: Models, options: Option
   return json(404, { error: 'not found' })
 }
 
-/** The Worker: `fetch` serves the routes, `scheduled` runs the daily purge and expiry. */
+/** The Worker: `fetch` serves the routes, `scheduled` runs the daily health, purge, expiry and MCP counter cleanup. */
 export function createApp(modelsFor: (env: Env) => Models, options: Options = {}) {
   return {
     async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
@@ -1114,7 +1114,7 @@ export function createApp(modelsFor: (env: Env) => Models, options: Options = {}
 
     async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
       // The daily job: yesterday's health first (README.md, "Watching the pipeline"), while every question of it is
-      // still there; then idle demos' documents, then whatever has passed KEEP_MONTHS.
+      // still there; then idle demos' documents, then whatever has passed KEEP_MONTHS, then old MCP rate counters.
       await dailyHealth(env, modelsFor(env), options)
       await purge(env, modelsFor(env))
       await expire(env)

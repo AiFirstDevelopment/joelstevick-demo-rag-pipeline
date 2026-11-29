@@ -68,7 +68,7 @@ const sha = (data) => createHash('sha256').update(data).digest('hex').slice(0, 1
 // The run id sorts by time and carries the label: it names the run's folder and its demos.
 const runId = `${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${label}`
 
-// Matching is on whitespace-collapsed, lower-cased text with straight quotes: the ways a PDF's text differs from a typed expectation.
+// Matching is on whitespace-collapsed, lower-cased text with curly single quotes straightened: the ways a PDF's text differs from a typed expectation.
 const flat = (text) => text.replace(/\s+/g, ' ').trim()
 const norm = (text) => flat(text).toLowerCase().replace(/[’‘]/g, "'")
 
@@ -94,7 +94,7 @@ async function pagesOf(file) {
 async function call(path, body, key) {
   const headers = { 'Content-Type': 'application/json' }
 
-  // The demo key picks the demo the request acts on, as the browser's X-Demo-Key header does.
+  // The demo key picks the demo the request acts on, as the X-Demo-Key the site sets from the browser's cookie does.
   if (key) headers['X-Demo-Key'] = key
 
   // Send it, and read the reply as JSON when it is JSON.
@@ -208,7 +208,7 @@ for (const c of cases) {
   const asked = await call('/api/ask', { question: c.question }, demos[c.corpus].key)
   const ms = Date.now() - started
 
-  // The trace now holds exactly this case's model calls; their cost goes into the ledger at once.
+  // The trace now holds this case's model calls (a cancelled stream's may land in the next read); their cost goes into the ledger at once.
   const calls = (await call('/eval/trace')).body
   const usd = cost(calls)
   spent += usd
@@ -271,7 +271,7 @@ function score(c, asked, given, calls, ms, usd) {
   // Model errors, answers cut off at max_tokens and refusals are listed on the result, whatever its status.
   const errors = calls.filter((x) => x.error || x.stop_reason === 'max_tokens' || x.stop_reason === 'refusal').map((x) => `${x.model}: ${x.error ?? x.stop_reason}`)
 
-  // A pool with no rerank call means the reranker was skipped or failed before it was traced.
+  // An answer call with no traced rerank pool means the reranker failed before a reply came back.
   if (asked.status === 200 && calls.some((x) => x.given) && !calls.some((x) => x.pool)) errors.push('no rerank call')
 
   let status
@@ -296,8 +296,8 @@ function score(c, asked, given, calls, ms, usd) {
   }
 }
 
-// Results, and the spend recorded before anything else can fail.
-// The results name the code that produced them; uncommitted changes to the demo or the harness are flagged.
+// Results. The spend is already in the ledger (saved after each case); it is saved once more below.
+// The results name the code that produced them; uncommitted changes under demo/, evals/worker.ts and evals/trace.ts are flagged.
 const git = execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim()
 const dirty = execFileSync('git', ['status', '--porcelain', '--', 'demo', 'evals/worker.ts', 'evals/trace.ts']).toString().trim() !== ''
 
@@ -317,7 +317,7 @@ const meta = {
 // results.json: the metadata, then every case's full result, for comparing runs and reading a case back.
 writeFileSync(`evals/runs/${runId}/results.json`, JSON.stringify({ meta, results }, null, 2) + '\n')
 
-// results.md: a header, the tally by status, one table row per case, then every answer for a person to read.
+// results.md: a header, the tally by status, the medians, one table row per case, then every answer of a case that ran.
 const tally = (s) => results.filter((r) => r.status === s).length
 
 // The cases that ran, and the middle value of a list of numbers (the mean of the middle two when even; NaN for none).
@@ -344,6 +344,6 @@ const lines = [
 // Write the report.
 writeFileSync(`evals/runs/${runId}/results.md`, lines.join('\n'))
 
-// The tally line, the spend and the report's path, printed last.
+// The tally and medians lines, the spend, the ledger total and the report's path, printed last; the exit status is 0 whatever the results.
 console.log(`\n${lines[4]}\n${lines[6]}\n$${meta.usd.toFixed(4)} this run; ledger $${ledger.total_usd.toFixed(2)} of $${TOTAL_CAP}\nevals/runs/${runId}/results.md`)
 process.exit(0)

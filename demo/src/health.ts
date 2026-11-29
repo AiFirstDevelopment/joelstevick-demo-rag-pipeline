@@ -20,7 +20,7 @@ import type { Models } from './models'
 
 /** The routes a question can come through. The canary's are never counted as traffic. */
 export const VIAS = ['page', 'mcp'] as const
-/** How far back a missed day is still rolled up: unconsented questions are deleted after 10 days. */
+/** How far back a missed day is still rolled up: unconsented questions go once their demo has been idle 10 days. */
 export const CATCH_UP_DAYS = 9
 /** The baseline: this many days before the day being checked, pooled. */
 export const BASELINE_DAYS = 14
@@ -31,7 +31,7 @@ export const MIN_BASELINE_ASKS = 30
 export const MIN_BASELINE_DAYS = 5
 /** A rate is flagged above the baseline by more than this many standard errors… */
 export const SIGMAS = 3
-/** …and by at least this much, so a tiny baseline rate cannot make a single miss look like drift. */
+/** …and by at least this much: a floor for a tiny baseline rate (on a day under 20 questions one miss still clears it). */
 export const MIN_RATE_JUMP = 0.05
 /** The 95th-percentile time is flagged above this multiple of the baseline days' median p95. */
 export const SLOW_FACTOR = 1.5
@@ -122,7 +122,7 @@ export async function rollUp(env: Env, day: string): Promise<DayRow[]> {
  * A rate is a count out of the day's questions. The baseline rate p is pooled over the baseline days
  * (their counts summed over their questions summed). Under "nothing changed", the day's rate is a
  * binomial proportion around p with standard error sqrt(p(1-p)/n), so a rate more than SIGMAS standard
- * errors above p is unlikely to be noise; MIN_RATE_JUMP keeps a near-zero baseline from flagging one miss.
+ * errors above p is unlikely to be noise; MIN_RATE_JUMP adds a floor of 5 points (one miss clears it below 20 questions).
  * Time is flagged against the median of the baseline days' p95s, a robust centre one slow day cannot drag.
  */
 export function driftFlags(today: DayRow, baseline: DayRow[]): Flag[] {
@@ -244,7 +244,7 @@ export async function runCanary(env: Env, models: Models, options: Options, day:
     const ok = response.ok && canaryPassed(test, body.found === true, answer)
     if (ok) passed++
 
-    // Keep the result for /admin, with the first 300 characters of the answer.
+    // Keep the result, with the first 300 characters of the answer (stored for reading the table; healthRoute does not serve it).
     await env.DB.prepare('INSERT OR REPLACE INTO canary_runs (day, name, passed, found, ms, answer) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(day, test.name, ok ? 1 : 0, body.found === true ? 1 : 0, Date.now() - started, answer.slice(0, 300)).run()
   }

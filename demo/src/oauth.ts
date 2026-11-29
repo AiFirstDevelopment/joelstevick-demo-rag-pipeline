@@ -5,8 +5,8 @@
 /**
  * Who may call the demo's MCP server (README.md, "The MCP server"). OAuth 2.1 is the library's
  * (`@cloudflare/workers-oauth-provider`): discovery documents, client registration, PKCE, codes,
- * tokens, refresh, revocation and the 401 challenge, all kept in the KV namespace `OAUTH_KV`.
- * This Worker is both roles: the authorization server (issuer: the site's origin) and the one
+ * tokens, refresh, revocation and the 401 challenge; its state (clients, grants, tokens) is in KV, `OAUTH_KV`.
+ * This Worker is both roles: the authorization server (issuer: the site's origin, or a local run's) and the one
  * resource it issues tokens for (`<origin>/mcp/demo`).
  *
  * What is ours is the part only the application knows:
@@ -25,7 +25,7 @@ import { docsStoreRoute, isTokenExchange, tokenExchange } from './token-exchange
 export const MCP_PATHS = ['/mcp/demo', '/oauth', '/.well-known/oauth-protected-resource', '/.well-known/oauth-authorization-server', '/api/docs-store']
 /** The site, when a request comes from anywhere but it or a local run. */
 const SITE = 'https://joelstevick.com'
-/** Refresh tokens are asked for with this scope; it is granted when asked and is not a permission to show. */
+/** Clients ask for refresh tokens with this scope; the library issues one on every code exchange regardless. Not a permission to show. */
 const OFFLINE = 'offline_access'
 /** The most apps one demo can have connected at a time. */
 export const MAX_APPS = 5
@@ -68,7 +68,7 @@ function serversFor(origin: string): Servers {
   // The address of the one resource tokens are issued for.
   const resourceUrl = `${origin}/mcp/demo`
 
-  // The authorization server: consent, tokens and client registration.
+  // The authorization server: tokens and client registration (consent is authorize() below, with its helpers).
   const authorization = new OAuthAuthorizationServer<Env>({
     issuer: origin,
     resources: [resourceUrl],
@@ -291,7 +291,7 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
       return new Response(null, { status: 302, headers: decided(denied.headers, demo, 'denied', []) })
     }
 
-    // What is granted is what the visitor ticked: reading always, removing only with its box, a refresh token when the client asked.
+    // What is granted is what the visitor ticked: reading always, removing only with its box, offline_access when the client asked.
     const scope = [READ, ...(form.getAll('scope').includes(WRITE) ? [WRITE] : []), ...(form.get('offline') === '1' ? [OFFLINE] : [])]
     const approved = await oauth.approveConsent(request, handle, { scope })
 
