@@ -215,8 +215,9 @@ npm run eval      # real models: needs evals/.dev.vars with ANTHROPIC_API_KEY, a
 ```
 
 To deploy your own copy, create the D1 database, the Vectorize index (1,024 dimensions, cosine)
-and the secrets (`ANTHROPIC_API_KEY`, and `DOCS_STORE_CLIENT_SECRET` for token exchange, any long random value, set with
-`npx wrangler secret put`), plus a KV namespace for the MCP server's OAuth store (`OAUTH_KV`), put their names in
+and the secrets (`ANTHROPIC_API_KEY`, and `DOCS_STORE_CLIENT_SECRET` for token exchange, a long random value of letters and digits such as
+`openssl rand -hex 32` prints (the MCP server sends it in HTTP Basic without form-encoding it, so it must hold no
+`%` or `+`), set with `npx wrangler secret put`), plus a KV namespace for the MCP server's OAuth store (`OAUTH_KV`), put their names in
 `demo/wrangler.toml`, run the migrations in `demo/migrations/`, and drop the `MAILER` binding (it notifies
 the site's owner of a demo's first upload). The page loads the site's stylesheet and scripts, which
 are not included.
