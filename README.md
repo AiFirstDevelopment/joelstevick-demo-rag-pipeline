@@ -131,25 +131,42 @@ The demo page shows that line once a PDF is uploaded, with the apps the visitor 
 - **The protocol is a library's, not ours.** The server is built on the official TypeScript SDK
   (`@modelcontextprotocol/server`), which handles both the 2026-07-28 revision and the 2025 ones, discovery, envelopes and
   errors. Our code registers three tools, the files and their pages as resources, and one prompt:
-  `build` ([mcp.ts:200](demo/src/mcp.ts#L200)), served a fresh server per request by `serveMcp`
-  ([mcp.ts:398](demo/src/mcp.ts#L398)).
+  `build` ([mcp.ts:241](demo/src/mcp.ts#L241)), served a fresh server per request by `serveMcp`
+  ([mcp.ts:490](demo/src/mcp.ts#L490)).
 - **The tools.** `search_documents` (passages, no answer, costs nothing), `ask_documents` (the page's own `ask`, so the
   same checked answer, one of the ten questions; it sends progress notifications and still records an answer whose
-  caller left: `answerFrom`, [mcp.ts:161](demo/src/mcp.ts#L161)), and `remove_file`, the one write.
+  caller left: `answerFrom`, [mcp.ts:185](demo/src/mcp.ts#L185)), and `remove_file`, the one write.
 - **Authorization is OAuth 2.1, and a library's too** (Cloudflare's `@cloudflare/workers-oauth-provider`, its store a KV
   namespace bound as `OAUTH_KV`): discovery documents, client registration, PKCE, tokens, refresh and revocation. Our
-  part ([oauth.ts:57](demo/src/oauth.ts#L57)): the settings; the consent page `authorize`
-  ([oauth.ts:199](demo/src/oauth.ts#L199)), where the visitor is the demo their cookie names and ticks
+  part ([oauth.ts:63](demo/src/oauth.ts#L63)): the settings; the consent page `authorize`
+  ([oauth.ts:253](demo/src/oauth.ts#L253)), where the visitor is the demo their cookie names and ticks
   what the app may do (`docs:read` always, `docs:write` to remove a file); and the grant, which holds the demo's id so a
   token can only ever reach that demo's documents.
+- **Token exchange (RFC 8693): the visitor's token is never passed on.** The resource list comes from the document
+  store, `GET /api/docs-store/files`, a separate API with its own audience. The MCP server does not forward the
+  token it was given, whose audience is `/mcp/demo`; it trades it at `POST /oauth/token` with grant type
+  `urn:ietf:params:oauth:grant-type:token-exchange`, authenticating as its own confidential client, `mcp-demo-server`
+  (its secret a Worker secret, `DOCS_STORE_CLIENT_SECRET`), and gets a token issued for `/api/docs-store` with the
+  store's one scope, `documents:read`, for the same user and for at most five minutes
+  ([demo/src/token-exchange.ts](demo/src/token-exchange.ts): `tokenExchange` at
+  [token-exchange.ts:108](demo/src/token-exchange.ts#L108), the store's `docsStoreRoute` at
+  [token-exchange.ts:180](demo/src/token-exchange.ts#L180), and `filesFromStore` at
+  [token-exchange.ts:211](demo/src/token-exchange.ts#L211), which does both). The exchange is caught in
+  `oauthRoute` before the library ([oauth.ts:167](demo/src/oauth.ts#L167)), because the library's own exchange
+  only re-issues a token for the same resource and scopes. The store accepts only a token the exchange issued for its
+  audience, so an MCP token forwarded unchanged is refused with 401 `invalid_token`.
 - **The Pages side only forwards.** `/mcp/demo` ([functions/mcp/demo.ts](functions/mcp/demo.ts)), `/oauth/*`
   ([functions/oauth/[[path]].ts](functions/oauth/%5B%5Bpath%5D%5D.ts)) and the two `/.well-known/` discovery documents
-  ([functions/_middleware.ts](functions/_middleware.ts)) go to the Worker through `forwardToDemo`
-  ([demo-mcp.ts:28](functions/_lib/demo-mcp.ts#L28)), which drops any `X-Demo-*` header a caller
+  ([functions/_middleware.ts](functions/_middleware.ts)), and the document store `/api/docs-store/*`
+  ([functions/api/docs-store/[[path]].ts](functions/api/docs-store/%5B%5Bpath%5D%5D.ts)) go to the Worker through
+  `forwardToDemo` ([demo-mcp.ts:29](functions/_lib/demo-mcp.ts#L29)), which drops any `X-Demo-*` header a caller
   sends: only the site says which demo a browser's cookie names.
 - **Tests:** [demo/tests/mcp.test.ts](demo/tests/mcp.test.ts) connects with the SDK's own client in both protocol eras,
   runs the whole OAuth flow, and has a test per guard: another demo's documents, a scope the user didn't tick, a
   disconnected app, document text where instructions go, an unbounded result, and no protocol or OAuth code of our own.
+  [demo/tests/token-exchange.test.ts](demo/tests/token-exchange.test.ts) exchanges a real MCP token from the whole
+  flow and calls the store with the result: a wrong secret, a wrong target or scope, a forwarded MCP token and an
+  expired token are each refused, and the store returns only the files of the token's own demo.
 
 ## Watching the pipeline: daily metrics, drift, a canary
 
@@ -198,7 +215,8 @@ npm run eval      # real models: needs evals/.dev.vars with ANTHROPIC_API_KEY, a
 ```
 
 To deploy your own copy, create the D1 database, the Vectorize index (1,024 dimensions, cosine)
-and the secret, plus a KV namespace for the MCP server's OAuth store (`OAUTH_KV`), put their names in
+and the secrets (`ANTHROPIC_API_KEY`, and `DOCS_STORE_CLIENT_SECRET` for token exchange, any long random value, set with
+`npx wrangler secret put`), plus a KV namespace for the MCP server's OAuth store (`OAUTH_KV`), put their names in
 `demo/wrangler.toml`, run the migrations in `demo/migrations/`, and drop the `MAILER` binding (it notifies
 the site's owner of a demo's first upload). The page loads the site's stylesheet and scripts, which
 are not included.

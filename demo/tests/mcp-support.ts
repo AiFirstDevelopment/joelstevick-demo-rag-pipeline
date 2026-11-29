@@ -8,8 +8,12 @@
 import { env } from 'cloudflare:test'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import schema from '../schema.sql?raw'
-import { createApp, type Env } from '../src/app'
+import { createApp } from '../src/app'
+import type { ExchangeEnv } from '../src/token-exchange'
 import { ScriptedVectors, scriptedModels } from '../../tests/support/scripted'
+
+/** The MCP server's client secret for token exchange in the tests; the deployed one is a Worker secret. */
+export const EXCHANGE_SECRET = 'test-exchange-secret-not-for-production'
 
 export const SITE = 'https://joelstevick.com'
 export const MCP = `${SITE}/mcp/demo`
@@ -19,7 +23,7 @@ const REDIRECT = 'http://127.0.0.1:53111/callback'
 // What a test works with: the Worker app, its bindings and its vector store.
 export interface World {
   app: ReturnType<typeof createApp>
-  env: Env
+  env: ExchangeEnv
   vectors: ScriptedVectors
 }
 
@@ -41,7 +45,7 @@ export async function world(): Promise<World> {
 
   // A new vector store, and an app that uses the scripted models.
   const vectors = new ScriptedVectors()
-  return { app: createApp(() => scriptedModels(vectors), { scripted: true }), env: { DB: env.DB, OAUTH_KV: kv }, vectors }
+  return { app: createApp(() => scriptedModels(vectors), { scripted: true }), env: { DB: env.DB, OAUTH_KV: kv, DOCS_STORE_CLIENT_SECRET: EXCHANGE_SECRET }, vectors }
 }
 
 /** A request as the site forwards it: the site's own URL, the caller's address, and the demo cookie's key when there is one. */

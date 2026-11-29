@@ -15,6 +15,7 @@ import { createMcpHandler, McpServer, ProtocolError, ProtocolErrorCode, requireS
 import { z } from 'zod'
 import { ask, asText, json, LIMITS, remove, retrieval, sha256, type Demo, type Env, type Options } from './app'
 import type { Models } from './models'
+import { filesFromStore } from './token-exchange'
 
 /** The scopes a token can carry. `READ` is needed for anything; `WRITE` only to remove a file. */
 export const READ = 'docs:read'
@@ -237,7 +238,7 @@ async function answerFrom(response: Response, ctx: { mcpReq: { _meta?: { progres
 }
 
 /** The server for one request: the tools, resources and prompt of one demo, registered on the SDK's server. */
-function build(env: Env, run: Run, demo: Demo, keep: string): McpServer {
+function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): McpServer {
   const server = new McpServer(
     { name: 'joelstevick-demo-documents', title: 'Your demo documents', version: '1.0.0' },
     { instructions: instructions() },
@@ -404,9 +405,11 @@ function build(env: Env, run: Run, demo: Demo, keep: string): McpServer {
   }, (uri, variables) => pageOf(uri, variables.file, variables.page, 0))
 
   // A whole file from its first page; the list names every file in the demo.
+  // The list comes from the document store, a separate API with its own audience: the caller's token is exchanged for
+  // one issued for the store (RFC 8693), never passed on, and the store is called with that (token-exchange.ts).
   server.registerResource('file', new ResourceTemplate('demo://files/{file}', {
     list: async () => ({
-      resources: (await filesOf(env, demo)).map((file) => ({
+      resources: (await filesFromStore(env, new URL(caller.resource).origin, caller.token)).map((file) => ({
         uri: fileUri(file), name: clean(file.name), title: clean(file.name), description: `${file.pages} ${file.pages === 1 ? 'page' : 'pages'}`, mimeType: 'text/plain',
       })),
     }),
@@ -499,7 +502,7 @@ export async function serveMcp(request: Request, env: Env, run: Run, demoId: str
   await env.DB.prepare("UPDATE demos SET used_at = datetime('now') WHERE id = ?").bind(demo.id).run()
 
   // Build a fresh server for this request and let the SDK handle it, passing on what the token says.
-  const handler = createMcpHandler(() => build(env, run, demo, request.headers.get('X-Demo-Keep') === '1' ? '1' : '0'), { maxRequestBodySize: MAX_BODY })
+  const handler = createMcpHandler(() => build(env, run, demo, request.headers.get('X-Demo-Keep') === '1' ? '1' : '0', caller), { maxRequestBodySize: MAX_BODY })
   return handler.fetch(request, {
     authInfo: {
       token: caller.token,
