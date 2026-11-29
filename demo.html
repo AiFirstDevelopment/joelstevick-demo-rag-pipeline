@@ -56,7 +56,7 @@
 
     <div id="signed-out" hidden>
       <p class="expired" id="expired" hidden>This demo link has expired or is no longer valid. A demo's search index is deleted after 10 days without use.</p>
-      <p class="lede">Upload a set of your own PDFs and ask a chatbot built from them on the spot. It shows the answer quality and the source checks on files you can hand it in a minute: each answer is two to four sentences, or a list of up to twelve items when it names several things, with the file and page it rests on. The answer appears a sentence at a time, each checked against its sources first, and a sentence whose sources don't check out is never shown. A real build connects to your company's systems instead of PDFs. The RAG pipeline and eval harness, $7,500, is this on your documents and one of your systems.</p>
+      <p class="lede">Upload a set of your own PDFs and ask a chatbot built from them on the spot. It shows the answer quality and the source checks on files you can hand it in a minute: each answer is two to four sentences, or a list of up to twelve items when it names several things, with the file and page it rests on. The answer appears a sentence at a time, each checked against its sources first, and a sentence whose sources don't check out is never shown. The free video series builds a pipeline like this one a step at a time: <a href="/learn">start with episode 1</a>.</p>
       <ul class="limits">
         <li>Up to 10 questions.</li>
         <li>Up to 5 PDFs, 300 pages and 500 KB of text in all. Scanned pages without text are skipped.</li>
@@ -86,10 +86,10 @@
 
       <div class="offer" id="offer" hidden>
         <h2>That was your ten questions.</h2>
-        <p>Like what you saw? The <a href="/rag-chatbot">RAG pipeline and eval harness, $7,500</a>, is this on your own documents and one of your systems: a custom AI chatbot with its sources, tested against a golden set of your questions, deployed in your own cloud and live in about three weeks.</p>
+        <p>Want to build this yourself? The free video series builds this pipeline a step at a time, from your first call to a model to answers that cite their sources, and then the eval harness that proves the answers are good.</p>
         <div class="actions">
-          <a class="button" href="/register?service=rag">Start your RAG chatbot</a>
-          <a class="button ghost" href="https://calendly.com/joelstevick/20min" target="_blank" rel="noopener">Book a 20-minute call</a>
+          <a class="button" href="/learn">Start with episode 1</a>
+          <a class="button ghost" href="https://github.com/AiFirstDevelopment/joelstevick-demo-rag-pipeline" target="_blank" rel="noopener">Read this demo's code</a>
         </div>
       </div>
 
@@ -112,15 +112,15 @@
 <footer>
   <div class="wrap">
     <span>© 2026 Joel Stevick</span>
-    <span class="legal"><a href="/how-it-works">How it works</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/privacy#choices" data-privacy-choices>Privacy choices</a><a href="https://github.com/AiFirstDevelopment" target="_blank" rel="noopener">GitHub</a></span>
+    <span class="legal"><a href="/learn/source">How it works, line by line</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/privacy#choices" data-privacy-choices>Privacy choices</a><a href="https://github.com/AiFirstDevelopment" target="_blank" rel="noopener">GitHub</a></span>
   </div>
 </footer>
 
 <script type="module">
   const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38";
   const $ = (id) => document.getElementById(id);
-  // Each PDF this tab extracted, kept as an object URL for the life of the tab,
-  // so a source's name can open it at the cited page. Never sent anywhere.
+  // Each PDF this tab added (accepted by the Worker), kept as an object URL for the life of
+  // the tab, so a source's name can open it at the cited page. Never sent anywhere.
   const opened = new Map();
   let left = 0;
 
@@ -203,7 +203,7 @@
   }
 
   // "Use it from Claude Code": the line to paste and the apps the visitor has allowed
-  // (docs/plans/demo-mcp.md). Shown only while the demo has a PDF; the line holds no secret.
+  // (README.md, "The MCP server"). Shown only while the demo has a PDF; the line holds no secret.
   function drawApps(apps) {
     $("apps").replaceChildren(...apps.map((app) => {
       const li = document.createElement("li");
@@ -276,7 +276,7 @@
       try {
         const { page_count, pages } = await pagesOf(file);
         status.textContent = `Adding ${file.name}…`;
-        // Only the text of each page and the file name: the file itself stays here.
+        // Only the file name, its page count and each page's text: the file itself stays here.
         const response = await fetch("/api/demo/files", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -454,10 +454,10 @@
       // being written. The events, in the order the Worker sends them (demo/src/app.ts, AskEvent):
       //   stage     which step the ask is at: the status line names it;
       //   unit      one checked sentence (or lead-in, or list item): appended to the answer;
-      //   stopped   a later sentence failed its check: a line under what was shown says so;
+      //   stopped   a later sentence failed its check, or the model failed partway: a line says so;
       //   done      the whole answer: its sources are drawn under it;
       //   fallback  nothing passed the check: the "couldn't find that" line;
-      //   error     the model failed before any sentence: the trouble line, the question kept.
+      //   error     the model failed before any sentence, or the ask threw: the trouble line.
       for await (const { event: type, data } of events(response)) {
         got.push({ event: type, data });
         if (type === "stage") status.textContent = STAGES[data.stage] ?? "";
