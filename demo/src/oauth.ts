@@ -19,9 +19,10 @@ import { AuthorizationError, CimdFetchError, OAuthAuthorizationServer, OAuthReso
 import { about, json, signedIn, type Demo, type Env, type Options } from './app'
 import { anonymousAllowed, READ, serveMcp, tooMany, WRITE, type Run } from './mcp'
 import type { Models } from './models'
+import { docsStoreRoute, isTokenExchange, tokenExchange } from './token-exchange'
 
-/** The paths the site forwards here with its own URL: the MCP endpoint, the OAuth endpoints and the two discovery documents. */
-export const MCP_PATHS = ['/mcp/demo', '/oauth', '/.well-known/oauth-protected-resource', '/.well-known/oauth-authorization-server']
+/** The paths the site forwards here with its own URL: the MCP endpoint, the OAuth endpoints, the two discovery documents and the document store (token-exchange.ts). */
+export const MCP_PATHS = ['/mcp/demo', '/oauth', '/.well-known/oauth-protected-resource', '/.well-known/oauth-authorization-server', '/api/docs-store']
 /** The site, when a request comes from anywhere but it or a local run. */
 const SITE = 'https://joelstevick.com'
 /** Refresh tokens are asked for with this scope; it is granted when asked and is not a permission to show. */
@@ -113,6 +114,14 @@ function serversFor(origin: string): Servers {
 /** The library's helpers for the store, whichever origin asks: the store is one. */
 const api = (env: Env, origin = SITE): OAuthHelpers => serversFor(origin).authorization.getOAuthApi(env)
 
+/**
+ * An MCP access token checked exactly as the MCP endpoint checks it: issued by this server, for `<origin>/mcp/demo`,
+ * not expired, not revoked. What comes back is the user (the demo), the scopes, the client and the expiry; null for
+ * anything else. The token exchange uses it on the subject token (token-exchange.ts).
+ */
+export const validateMcpToken = (env: Env, origin: string, token: string) =>
+  serversFor(origin).authorization.validateToken<Props>(`${origin}/mcp/demo`, token, env)
+
 /** A request context for callers with none (the tests call the app directly). */
 const noContext = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext
 
@@ -145,8 +154,17 @@ export async function oauthRoute(request: Request, env: Env, models: Models, opt
     return resource.fetch(request, scoped, context)
   }
 
+  // The document store, a downstream API with its own audience (token-exchange.ts); open to anyone, so limited by address.
+  if (pathname.startsWith('/api/docs-store')) {
+    if (!(await anonymousAllowed(request, env))) return tooMany()
+    return docsStoreRoute(request, env, origin)
+  }
+
   // Registration and the token endpoint are open to anyone.
   if (request.method === 'POST' && !(await anonymousAllowed(request, env))) return tooMany()
+
+  // Token exchange (RFC 8693) is answered here, before the library, which answers every other grant at this endpoint.
+  if (pathname === '/oauth/token' && request.method === 'POST' && (await isTokenExchange(request))) return tokenExchange(request, env, origin)
 
   // Everything else goes to the library's authorization server.
   return authorization.fetch(request, env, context)

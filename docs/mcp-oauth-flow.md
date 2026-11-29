@@ -41,6 +41,11 @@ sequenceDiagram
     S-->>H: {access_token}
     H->>S: tools/call remove_file (read-only token)
     S-->>H: 403 insufficient_scope
+    Note over H,S: TOKEN EXCHANGE (RFC 8693): the resource list comes from the document store
+    H->>S: resources/list
+    S->>S: POST /oauth/token (token-exchange, subject_token = Claude Code's token)
+    S->>S: GET /api/docs-store/files + the exchanged token
+    S-->>H: {resources: [...]}
 ```
 
 ## 1. Claude Code tries the server, with no token
@@ -780,3 +785,59 @@ WWW-Authenticate: Bearer error="insufficient_scope", scope="docs:read docs:write
     scopeChallenge: requireScopes(READ, WRITE),
 ```
 
+## 28. Listing the files: the MCP server needs another API
+
+**MCP server → itself, as a client.** When Claude Code asks for the resource list (`resources/list`), the files come from the document store, `GET https://joelstevick.com/api/docs-store/files`: a separate API with its own audience. The MCP server holds the access token Claude Code sent (step 18), but that token's audience is `https://joelstevick.com/mcp/demo`. Passing it on would ask the store to trust a token that was never issued for it, and would let the MCP server act anywhere with the user's token. So it is never passed on. The MCP server trades it for a token issued for the store: OAuth 2.0 Token Exchange (RFC 8693), at the same token endpoint, authenticating as its own confidential client, `mcp-demo-server`, whose secret is a Worker secret (`DOCS_STORE_CLIENT_SECRET`). Both requests below are real HTTP requests built in the Worker and handed straight to their handlers, with no network hop.
+
+**On the wire** (as the code builds them: this exchange runs inside the Worker, so unlike the steps above it was not captured; secrets are `…`):
+
+```http
+POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+Authorization: Basic …   (mcp-demo-server and its secret)
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&subject_token=…   (Claude Code's access token: the subject)
+&subject_token_type=urn:ietf:params:oauth:token-type:access_token
+&resource=https://joelstevick.com/api/docs-store
+&scope=documents:read
+```
+
+**The code:**
+[demo/src/mcp.ts:412](../demo/src/mcp.ts#L412) asks for the list through `filesFromStore`,
+[demo/src/token-exchange.ts:211-234](../demo/src/token-exchange.ts#L211-L234).
+
+## 29. The authorization server checks the exchange and issues a token for the store
+
+**MCP server (authorization server) → MCP server (client).** `oauthRoute` catches a token-exchange grant before the OAuth library, which answers every other grant at this endpoint but can only re-issue a token for the same resource and the same scopes ([demo/src/oauth.ts:167](../demo/src/oauth.ts#L167)). `tokenExchange` then, in order: authenticates the client (only `mcp-demo-server`, its secret compared in constant time; 401 `invalid_client` otherwise); checks the parameters (the subject token's type, no actor token, the target must be the store or it is `invalid_target`, and the scope must be `documents:read` or it is `invalid_scope`); validates the subject token exactly as the MCP endpoint does (issued here, for `/mcp/demo`, live, carrying `docs:read`; `invalid_request` otherwise); and issues 32 random bytes for the same user, kept in KV only as their SHA-256, for at most five minutes and never past the subject token's own expiry.
+
+**On the wire:**
+
+```http
+HTTP/1.1 200 OK
+Cache-Control: no-store
+
+{"access_token": "…", "issued_token_type": "urn:ietf:params:oauth:token-type:access_token", "token_type": "Bearer", "expires_in": 300, "scope": "documents:read"}
+```
+
+**The code:**
+`tokenExchange`, [demo/src/token-exchange.ts:108-162](../demo/src/token-exchange.ts#L108-L162).
+
+## 30. The MCP server calls the store with the new token
+
+**MCP server (client) → document store.** The store looks the token up by its hash among the tokens the exchange issued, then checks its audience (`https://joelstevick.com/api/docs-store`), its expiry and its scope, and lists the files of the token's user and nobody else's: the user comes from the token, never from the request. Claude Code's own token, forwarded unchanged, is not among the exchanged tokens, so it is refused with 401 `invalid_token`.
+
+**On the wire:**
+
+```http
+GET /api/docs-store/files
+Authorization: Bearer …   (the exchanged token)
+
+HTTP/1.1 200 OK
+{"files": [{"id": 1, "name": "book.pdf", "pages": 212}]}   (an example: each file's id, name and page count)
+```
+
+**The code:**
+`docsStoreRoute`, [demo/src/token-exchange.ts:180-199](../demo/src/token-exchange.ts#L180-L199), reached from the site through
+[functions/api/docs-store/[[path]].ts](../functions/api/docs-store/%5B%5Bpath%5D%5D.ts) and `oauthRoute`,
+[demo/src/oauth.ts:157-161](../demo/src/oauth.ts#L157-L161).
