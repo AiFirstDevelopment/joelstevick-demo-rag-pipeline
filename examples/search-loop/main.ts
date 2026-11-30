@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import {
   Client, StreamableHTTPClientTransport, UnauthorizedError,
-  type OAuthClientMetadata, type OAuthClientProvider, type StoredOAuthClientInformation, type StoredOAuthTokens,
+  type OAuthClientMetadata, type OAuthClientProvider, type OAuthDiscoveryState, type StoredOAuthClientInformation, type StoredOAuthTokens,
 } from '@modelcontextprotocol/client'
 import { anthropic, searchLoop } from './loop'
 
@@ -28,6 +28,7 @@ class InMemoryOAuth implements OAuthClientProvider {
   private client?: StoredOAuthClientInformation
   private saved?: StoredOAuthTokens
   private verifier = ''
+  private discovery?: OAuthDiscoveryState
 
   get redirectUrl() { return REDIRECT }
 
@@ -45,6 +46,9 @@ class InMemoryOAuth implements OAuthClientProvider {
   saveTokens(tokens: StoredOAuthTokens) { this.saved = tokens }
   saveCodeVerifier(verifier: string) { this.verifier = verifier }
   codeVerifier() { return this.verifier }
+  // Which authorization server the code was asked of, so the SDK can check the one that answers is the same (RFC 9207).
+  saveDiscoveryState(state: OAuthDiscoveryState) { this.discovery = state }
+  discoveryState() { return this.discovery }
 
   /** Opens the consent page in the browser (and prints it, in case that fails). */
   redirectToAuthorization(url: URL) {
@@ -54,8 +58,8 @@ class InMemoryOAuth implements OAuthClientProvider {
   }
 }
 
-/** Waits for the browser to come back to 127.0.0.1 with the authorization code. */
-function codeFromBrowser(): Promise<string> {
+/** Waits for the browser to come back to 127.0.0.1, and returns the redirect's whole query: the code and the issuer (`iss`). */
+function callbackFromBrowser(): Promise<URLSearchParams> {
   return new Promise((resolve, reject) => {
     const server = createServer((request, response) => {
       const url = new URL(request.url ?? '/', REDIRECT)
@@ -64,7 +68,7 @@ function codeFromBrowser(): Promise<string> {
       const code = url.searchParams.get('code')
       response.writeHead(200, { 'Content-Type': 'text/plain' }).end(code ? 'Connected. You can close this tab.' : 'Access was not allowed.')
       server.close()
-      if (code) resolve(code)
+      if (code) resolve(url.searchParams)
       else reject(new Error(url.searchParams.get('error') ?? 'No code came back.'))
     })
     server.listen(PORT, '127.0.0.1')
@@ -85,7 +89,7 @@ async function connect(): Promise<Client> {
   }
 
   // The 401 sent the browser to the consent page; trade the code that comes back for a token, then connect again.
-  await transport.finishAuth(await codeFromBrowser())
+  await transport.finishAuth(await callbackFromBrowser())
   const signedIn = new Client({ name: 'search-loop-example', version: '1.0.0' })
   await signedIn.connect(new StreamableHTTPClientTransport(new URL(SERVER), { authProvider: oauth }))
   return signedIn
