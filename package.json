@@ -7,7 +7,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p demo/tsconfig.json && tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config demo/vitest.config.ts",
-    "eval": "node evals/run.mjs"
+    "eval": "node evals/run.mjs",
+    "search": "tsx examples/search-loop/main.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.12.21",
@@ -17,6 +18,7 @@
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "26.4.0",
     "pdfjs-dist": "4.10.38",
+    "tsx": "4.23.15",
     "typescript": "5.8.3",
     "vitest": "3.2.7",
     "wrangler": "4.86.0",
