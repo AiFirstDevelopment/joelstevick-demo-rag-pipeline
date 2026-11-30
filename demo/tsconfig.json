@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "vitest.config.ts", "../tests/support/*.ts", "../types"]
+  "include": ["src", "tests", "vitest.config.ts", "../tests/support/*.ts", "../types", "../examples/search-loop/loop.ts"]
 }
