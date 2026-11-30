@@ -169,6 +169,23 @@ The demo page shows that line once a PDF is uploaded, with the apps the visitor 
   flow and calls the store with the result: a wrong secret, a wrong target or scope, a forwarded MCP token and an
   expired token are each refused, and the store returns only the files of the token's own demo.
 
+## Agentic search: your own MCP host, in about 100 lines
+
+[examples/search-loop/](examples/search-loop/) calls the MCP server from your own code instead of Claude Code.
+[loop.ts](examples/search-loop/loop.ts) lists the server's tools and offers Claude only the ones marked
+`readOnlyHint` (`search_documents`), then loops: Claude asks for a search, the loop runs it on the server
+(`callTool`) and hands the passages back as a `tool_result`, until Claude answers with the file and page of each
+fact or `MAX_TURNS` model calls have been made. A call to a tool it was not offered is refused in code.
+[main.ts](examples/search-loop/main.ts) signs in with the SDK's OAuth client: your browser opens the consent page,
+comes back to `127.0.0.1` with a code, and the SDK trades it for a read-only token.
+
+```sh
+ANTHROPIC_API_KEY=... npm run search -- "What does the warranty cover?"
+```
+
+[demo/tests/search-loop.test.ts](demo/tests/search-loop.test.ts) runs the loop against the real server in the
+Worker, signed in through the whole OAuth flow, with a scripted model.
+
 ## Watching the pipeline: daily metrics, drift, a canary
 
 Every question is recorded (`questions`, with `via`: the page, MCP or the canary), and the Worker's daily job
@@ -212,6 +229,7 @@ is how the runs were used to tune the pipeline.
 npm install
 npm run typecheck
 npm test          # the Worker's routes in workerd against a local D1, with scripted models
+npm run search -- "a question"   # the agentic search loop: needs ANTHROPIC_API_KEY and a demo with PDFs
 npm run eval      # real models: needs evals/.dev.vars with ANTHROPIC_API_KEY, and wrangler login
 ```
 
