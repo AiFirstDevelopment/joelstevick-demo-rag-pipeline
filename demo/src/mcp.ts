@@ -270,7 +270,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     if (files.length === 0) return failed('There are no documents in this demo yet. Upload a PDF at https://joelstevick.com/demo first.')
 
     // The file filter names a file as the passages show it; find the stored name it stands for.
-    const named = fileName === undefined ? undefined : files.find((file) => clean(file.name) === fileName)
+    const named = fileName === undefined ? undefined : files.find((file) => clean(file.name) === clean(fileName))
     if (fileName !== undefined && named === undefined) return failed(`There is no file named ${clean(fileName)}. The files are: ${files.map((file) => clean(file.name)).join(', ')}.`)
     if (fromPage !== undefined && toPage !== undefined && fromPage > toPage) return failed(`from_page (${fromPage}) is after to_page (${toPage}).`)
     const filter: SearchFilter = { file: named?.name, fromPage, toPage }
