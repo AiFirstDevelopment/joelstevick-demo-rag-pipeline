@@ -477,10 +477,19 @@ export interface Options {
  * `fuseKeywordAndVector` stays a pure function of plain values (chunks, question, ids in; chunks out) that
  * can be exercised with arrays alone, no bindings, no fakes. `all` is returned too: the caller
  * reads documents whole when they fit and widens the chosen chunks by their neighbours in it.
+ *
+ * `filter` narrows the search to one file, a range of pages, or both. It is applied to the chunks read from
+ * D1 only: `fuseKeywordAndVector` keeps a vector result only if its id is among those chunks, so the vector
+ * results outside the filter are dropped there.
  */
-export async function retrieval(question: string, env: Env, models: Models, demo: Demo): Promise<{ all: Chunk[]; retrieved: Chunk[] }> {
-  // `all`: every chunk of this demo's documents, from D1, for keyword search.
-  const all = (await env.DB.prepare('SELECT id, file, page, text, seq FROM chunks WHERE demo_id = ? ORDER BY rowid').bind(demo.id).all<Chunk>()).results
+export async function retrieval(question: string, env: Env, models: Models, demo: Demo, filter: SearchFilter = {}): Promise<{ all: Chunk[]; retrieved: Chunk[] }> {
+  // `all`: every chunk of this demo's documents, from D1, for keyword search, narrowed to the filter's file and pages.
+  const where = ['demo_id = ?']
+  const values: (string | number)[] = [demo.id]
+  if (filter.file !== undefined) { where.push('file = ?'); values.push(filter.file) }
+  if (filter.fromPage !== undefined) { where.push('page >= ?'); values.push(filter.fromPage) }
+  if (filter.toPage !== undefined) { where.push('page <= ?'); values.push(filter.toPage) }
+  const all = (await env.DB.prepare(`SELECT id, file, page, text, seq FROM chunks WHERE ${where.join(' AND ')} ORDER BY rowid`).bind(...values).all<Chunk>()).results
 
   // `near`: vector search. The question is embedded (Workers AI) and Vectorize returns the ids of
   // the chunks closest in meaning, best first. If either is missing or fails, `near` stays empty
@@ -502,6 +511,9 @@ export async function retrieval(question: string, env: Env, models: Models, demo
   // Merge keyword (BM25) and vector results into the candidate pool.
   return { all, retrieved: fuseKeywordAndVector(all, question, POOL, near) }
 }
+
+/** What `retrieval` may be narrowed to: the stored name of one file, and the first and last page, each optional. */
+export interface SearchFilter { file?: string; fromPage?: number; toPage?: number }
 
 /**
  * What the ask says as it goes. The ask is written once, as an async
