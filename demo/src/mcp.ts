@@ -13,7 +13,7 @@
  */
 import { createMcpHandler, McpServer, ProtocolError, ProtocolErrorCode, requireScopes, ResourceNotFoundError, ResourceTemplate } from '@modelcontextprotocol/server'
 import { z } from 'zod'
-import { ask, asText, json, LIMITS, remove, retrieval, sha256, type Demo, type Env, type Options } from './app'
+import { ask, asText, json, LIMITS, remove, retrieval, sha256, type Demo, type Env, type Options, type SearchFilter } from './app'
 import type { Models } from './models'
 import { filesFromStore } from './token-exchange'
 
@@ -148,13 +148,16 @@ async function pageText(env: Env, demo: Demo, file: FileRow, page: number): Prom
 /** A tool's answer when it could not do what was asked, in a sentence the model can act on. */
 const failed = (text: string) => ({ content: [{ type: 'text' as const, text }], isError: true })
 
-/** A search cursor: where the next page starts, tied to the demo and the query it came from. */
-async function cursorFor(demo: Demo, query: string, offset: number): Promise<string> {
-  return btoa(JSON.stringify({ o: offset, t: (await sha256(`${demo.id}\n${query}`)).slice(0, 16) }))
+/** What a cursor is tied to: the demo, the query and the filters, one per line, so a cursor from one search is refused by another. */
+const searchKey = (demo: Demo, query: string, filter: SearchFilter) => [demo.id, query, filter.file ?? '', filter.fromPage ?? '', filter.toPage ?? ''].join('\n')
+
+/** A search cursor: where the next page starts, tied to the demo, the query and the filters it came from. */
+async function cursorFor(demo: Demo, query: string, filter: SearchFilter, offset: number): Promise<string> {
+  return btoa(JSON.stringify({ o: offset, t: (await sha256(searchKey(demo, query, filter))).slice(0, 16) }))
 }
 
 /** The offset a cursor names, or an invalid-params error (inside the tool, the SDK returns it as an isError result). */
-async function offsetOf(demo: Demo, query: string, cursor: string | undefined): Promise<number> {
+async function offsetOf(demo: Demo, query: string, filter: SearchFilter, cursor: string | undefined): Promise<number> {
   // No cursor means start at the top.
   if (cursor === undefined) return 0
 
@@ -162,8 +165,8 @@ async function offsetOf(demo: Demo, query: string, cursor: string | undefined): 
   let parsed: { o?: unknown; t?: unknown } = {}
   try { parsed = JSON.parse(atob(cursor)) as typeof parsed } catch { /* not ours: refused below */ }
 
-  // It must hold a valid offset and the tag for this demo and query.
-  const tag = (await sha256(`${demo.id}\n${query}`)).slice(0, 16)
+  // It must hold a valid offset and the tag for this demo, query and filters.
+  const tag = (await sha256(searchKey(demo, query, filter))).slice(0, 16)
   if (!Number.isInteger(parsed.o) || (parsed.o as number) < 0 || parsed.t !== tag) throw new ProtocolError(ProtocolErrorCode.InvalidParams, 'That cursor is not from this search.')
 
   return parsed.o as number
@@ -251,24 +254,33 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     inputSchema: {
       query: z.string().min(1).max(500).describe('What to look for, in plain words.'),
       limit: z.number().int().min(1).max(MAX_PASSAGES).optional().describe(`How many passages to return (default ${DEFAULT_PASSAGES}, at most ${MAX_PASSAGES}).`),
-      cursor: z.string().optional().describe('The nextCursor of an earlier call with the same query, for the passages after it.'),
+      cursor: z.string().optional().describe('The nextCursor of an earlier call with the same query and filters, for the passages after it.'),
+      file: z.string().min(1).max(MAX_NAME).optional().describe('Search only this file: its name as the passages show it, such as handbook.pdf.'),
+      from_page: z.number().int().min(1).optional().describe('Search only from this page on.'),
+      to_page: z.number().int().min(1).optional().describe('Search only up to this page.'),
     },
     outputSchema: {
       passages: z.array(z.object({ file: z.string(), page: z.number(), text: z.string(), uri: z.string() })),
       nextCursor: z.string().optional(),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
-  }, async ({ query, limit, cursor }) => {
+  }, async ({ query, limit, cursor, file: fileName, from_page: fromPage, to_page: toPage }) => {
     // No point searching an empty demo.
     const files = await filesOf(env, demo)
     if (files.length === 0) return failed('There are no documents in this demo yet. Upload a PDF at https://joelstevick.com/demo first.')
 
+    // The file filter names a file as the passages show it; find the stored name it stands for.
+    const named = fileName === undefined ? undefined : files.find((file) => clean(file.name) === fileName)
+    if (fileName !== undefined && named === undefined) return failed(`There is no file named ${clean(fileName)}. The files are: ${files.map((file) => clean(file.name)).join(', ')}.`)
+    if (fromPage !== undefined && toPage !== undefined && fromPage > toPage) return failed(`from_page (${fromPage}) is after to_page (${toPage}).`)
+    const filter: SearchFilter = { file: named?.name, fromPage, toPage }
+
     // Work out where to start, then check the daily search allowance.
-    const offset = await offsetOf(demo, query, cursor)
+    const offset = await offsetOf(demo, query, filter, cursor)
     if (!(await hit(env, `search:${demo.id}`, day(), SEARCHES_PER_DAY))) return failed(`This demo has made its ${SEARCHES_PER_DAY} searches for today. Try again tomorrow.`)
 
     // Run the retrieval and match each passage back to its file.
-    const { retrieved } = await retrieval(query, env, run.models, demo)
+    const { retrieved } = await retrieval(query, env, run.models, demo, filter)
     const byName = new Map(files.map((file) => [file.name, file]))
 
     const passages: { file: string; page: number; text: string; uri: string }[] = []
@@ -285,7 +297,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     }
 
     // A cursor for the next call, if there are more passages.
-    const nextCursor = next < retrieved.length ? await cursorFor(demo, query, next) : undefined
+    const nextCursor = next < retrieved.length ? await cursorFor(demo, query, filter, next) : undefined
 
     return {
       // Each passage is its own item, labelled with where it is from, then a link to its whole page.
