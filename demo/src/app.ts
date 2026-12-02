@@ -467,6 +467,9 @@ export interface Options {
   scripted?: boolean
 }
 
+/** What `retrieval` may be narrowed to: the stored name of one file, and the first and last page, each optional. */
+export interface SearchFilter { file?: string; fromPage?: number; toPage?: number }
+
 /**
  * ASK 3-4 · retrieval: the chunks a question is answered from, with every chunk of the demo.
  *
@@ -511,9 +514,6 @@ export async function retrieval(question: string, env: Env, models: Models, demo
   // Merge keyword (BM25) and vector results into the candidate pool.
   return { all, retrieved: fuseKeywordAndVector(all, question, POOL, near) }
 }
-
-/** What `retrieval` may be narrowed to: the stored name of one file, and the first and last page, each optional. */
-export interface SearchFilter { file?: string; fromPage?: number; toPage?: number }
 
 /**
  * What the ask says as it goes. The ask is written once, as an async
