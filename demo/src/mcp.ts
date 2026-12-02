@@ -152,12 +152,12 @@ const failed = (text: string) => ({ content: [{ type: 'text' as const, text }], 
 const searchKey = (demo: Demo, query: string, filter: SearchFilter) => [demo.id, query, filter.file ?? '', filter.fromPage ?? '', filter.toPage ?? ''].join('\n')
 
 /** A search cursor: where the next page starts, tied to the demo, the query and the filters it came from. */
-async function cursorFor(demo: Demo, query: string, filter: SearchFilter, offset: number): Promise<string> {
+async function cursorFor(demo: Demo, query: string, offset: number, filter: SearchFilter = {}): Promise<string> {
   return btoa(JSON.stringify({ o: offset, t: (await sha256(searchKey(demo, query, filter))).slice(0, 16) }))
 }
 
 /** The offset a cursor names, or an invalid-params error (inside the tool, the SDK returns it as an isError result). */
-async function offsetOf(demo: Demo, query: string, filter: SearchFilter, cursor: string | undefined): Promise<number> {
+async function offsetOf(demo: Demo, query: string, cursor: string | undefined, filter: SearchFilter = {}): Promise<number> {
   // No cursor means start at the top.
   if (cursor === undefined) return 0
 
@@ -276,7 +276,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     const filter: SearchFilter = { file: named?.name, fromPage, toPage }
 
     // Work out where to start, then check the daily search allowance.
-    const offset = await offsetOf(demo, query, filter, cursor)
+    const offset = await offsetOf(demo, query, cursor, filter)
     if (!(await hit(env, `search:${demo.id}`, day(), SEARCHES_PER_DAY))) return failed(`This demo has made its ${SEARCHES_PER_DAY} searches for today. Try again tomorrow.`)
 
     // Run the retrieval and match each passage back to its file.
@@ -297,7 +297,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     }
 
     // A cursor for the next call, if there are more passages.
-    const nextCursor = next < retrieved.length ? await cursorFor(demo, query, filter, next) : undefined
+    const nextCursor = next < retrieved.length ? await cursorFor(demo, query, next, filter) : undefined
 
     return {
       // Each passage is its own item, labelled with where it is from, then a link to its whole page.
