@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Joel Stevick
+# SPDX-License-Identifier: MIT
+# Licensed under the MIT License: https://opensource.org/licenses/MIT
+
+# The demo Worker on your own machine: `npm run local` serves it at http://localhost:8787 with `wrangler dev`.
+# Every binding is local (kept under .wrangler/state), so it needs no Cloudflare account: D1 and KV run in
+# workerd, and src/local.ts stands in for Workers AI and Vectorize. There is no MAILER and no daily job.
+name = "demo-rag-pipeline-local"
+main = "src/local.ts"
+# The newest date the pinned wrangler's local runtime supports; the deployed Worker's is in wrangler.toml.
+compatibility_date = "2026-05-01"
+compatibility_flags = ["global_fetch_strictly_public"]
+send_metrics = false
+
+[dev]
+ip = "localhost"
+port = 8787
+local_protocol = "http"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "demo-rag-pipeline-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# The MCP server's OAuth store (src/oauth.ts).
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "local-oauth"
+
+# The stand-in vector index (src/local.ts).
+[[kv_namespaces]]
+binding = "LOCAL_VECTORS"
+id = "local-vectors"
