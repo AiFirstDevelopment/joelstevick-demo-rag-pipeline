@@ -54,14 +54,14 @@ describe('filters on search', () => {
   it('an unknown file is an error that names the files there are', async () => {
     const mcp = await twoFiles()
     const result = await mcp.callTool({ name: 'search_documents', arguments: { query: 'deposit', file: 'lease.pdf' } })
-    expect(result.isError).toBe(true)
+    expect(result.isError, text(result)).toBe(true)
     expect(text(result)).toBe('There is no file named lease.pdf. The files are: handbook.pdf, policy.pdf.')
   })
 
   it('from_page after to_page is an error', async () => {
     const mcp = await twoFiles()
     const result = await mcp.callTool({ name: 'search_documents', arguments: { query: 'deposit', from_page: 4, to_page: 2 } })
-    expect(result.isError).toBe(true)
+    expect(result.isError, text(result)).toBe(true)
     expect(text(result)).toBe('from_page (4) is after to_page (2).')
   })
 
