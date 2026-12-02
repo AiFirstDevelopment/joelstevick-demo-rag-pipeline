@@ -229,9 +229,36 @@ is how the runs were used to tune the pipeline.
 npm install
 npm run typecheck
 npm test          # the Worker's routes in workerd against a local D1, with scripted models
-npm run search -- "a question"   # the agentic search loop: needs ANTHROPIC_API_KEY and a demo with PDFs
+npm run search -- "a question"   # the agentic search loop: needs ANTHROPIC_API_KEY and a demo with PDFs (below)
 npm run eval      # real models: needs evals/.dev.vars with ANTHROPIC_API_KEY, and wrangler login
 ```
+
+### Run it on your machine
+
+The demo Worker runs on your machine with `wrangler dev`, against a local D1 and local KV, with no Cloudflare account
+and nothing of joelstevick.com. Workers AI and Vectorize have no local runtime, so
+[demo/src/local-models.ts](demo/src/local-models.ts) stands in for them (a hashed bag of words, and vectors in local
+KV); keyword search is the deployed pipeline's own. In one terminal:
+
+```sh
+npm run local     # the Worker at http://localhost:8787: applies demo/schema.sql to the local D1, then wrangler dev
+```
+
+In another:
+
+```sh
+npm run local:seed -- examples/pdfs/*.pdf   # a local demo with the sample lease and house rules; prints its key
+claude mcp add --transport http my-docs http://localhost:8787/mcp/demo
+ANTHROPIC_API_KEY=... npm run search -- "What does page 9 of lease.pdf say about ending the lease early?"
+```
+
+The first time Claude Code or the search loop connects, the consent page asks for the key the seed printed, keeps it in
+a cookie for `localhost:8787`, and then asks you to allow access, as the site's page does. `npm run search` uses the
+local Worker unless `MCP_URL` names another server, such as the site's, `https://joelstevick.com/mcp/demo`.
+`ask_documents` needs `ANTHROPIC_API_KEY` in `demo/.dev.vars`; searching needs no model. The two sample PDFs in
+[examples/pdfs/](examples/pdfs/) were written for this repository.
+
+### Deploy your own copy
 
 To deploy your own copy, create the D1 database, the Vectorize index (1,024 dimensions, cosine)
 and the secrets (`ANTHROPIC_API_KEY`, and `DOCS_STORE_CLIENT_SECRET` for token exchange, a long random value of letters and digits such as

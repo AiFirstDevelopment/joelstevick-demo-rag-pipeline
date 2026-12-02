@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// Runs the search loop (loop.ts) against the demo's deployed MCP server from the command line:
+// Runs the search loop (loop.ts) against the demo's MCP server from the command line. By default that is your local
+// Worker (`npm run local`, then `npm run local:seed -- examples/pdfs/*.pdf`); MCP_URL names any other:
 //
 //   ANTHROPIC_API_KEY=... npm run search -- "What does the warranty cover?"
 //
 // The server needs OAuth, so the first call is answered 401. The SDK's client then does what Claude Code does:
 // it reads the server's metadata documents, registers this program as a client, and sends you to the consent
-// page in your browser, where you sign in to your demo and allow reading. The browser comes back to a small
+// page in your browser, where you open your demo (on a local run, with the key the seed printed) and allow reading. The browser comes back to a small
 // server on this machine (127.0.0.1) with a code, the SDK trades it for a token, and the loop starts.
 // Tokens are kept in memory only, so each run asks again.
 import { spawn } from 'node:child_process'
@@ -19,7 +20,9 @@ import {
 } from '@modelcontextprotocol/client'
 import { anthropic, searchLoop } from './loop'
 
-const SERVER = process.env.MCP_URL ?? 'https://joelstevick.com/mcp/demo'
+/** The MCP server: your local Worker unless MCP_URL names another. */
+export const DEFAULT_SERVER = 'http://localhost:8787/mcp/demo'
+const SERVER = process.env.MCP_URL ?? DEFAULT_SERVER
 const PORT = 53112
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`
 
