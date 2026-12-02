@@ -261,7 +261,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
   }, async ({ query, limit, cursor }) => {
     // No point searching an empty demo.
     const files = await filesOf(env, demo)
-    if (files.length === 0) return failed('There are no documents in this demo yet. Upload a PDF at https://joelstevick.com/demo first.')
+    if (files.length === 0) return failed('There are no documents in this demo yet. Upload a PDF first.')
 
     // Work out where to start, then check the daily search allowance.
     const offset = await offsetOf(demo, query, cursor)
@@ -313,7 +313,7 @@ function build(env: Env, run: Run, demo: Demo, keep: string, caller: Caller): Mc
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   }, async ({ question }, ctx) => {
     // No point asking an empty demo.
-    if (demo.files === 0) return failed('There are no documents in this demo yet. Upload a PDF at https://joelstevick.com/demo first.')
+    if (demo.files === 0) return failed('There are no documents in this demo yet. Upload a PDF first.')
 
     // The page's own route, called in process, in its streamed form: the reservation, the retrieval, the check
     // and the record are its. The stream is what lets a long answer report its progress (below), and its pump

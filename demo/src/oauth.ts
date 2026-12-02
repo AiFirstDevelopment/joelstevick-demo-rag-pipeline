@@ -39,13 +39,55 @@ export const SCOPE_WORDS: Record<string, string> = {
 // What a grant carries: the id of the demo it was given for.
 interface Props { demo: string }
 
+/** A plain-http localhost address is a local run (`npm run local`). */
+function isLocal(request: Request): boolean {
+  const url = new URL(request.url)
+  return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
+}
+
 /** The origin the visitor and the client see: the site's own, or a local run's. Anything else is the site. */
 function originOf(request: Request): string {
   const url = new URL(request.url)
-  // A plain-http localhost address is a local run.
-  const local = url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
+  return isLocal(request) || url.origin === SITE ? url.origin : SITE
+}
 
-  return local || url.origin === SITE ? url.origin : SITE
+/** On a local run, the cookie the key form sets: the demo's key, in place of the site's own demo cookie. */
+export const LOCAL_KEY_COOKIE = 'demo_key'
+
+/**
+ * The demo the visitor has open. On the site, the key the site forwarded from its cookie (X-Demo-Key). On a local run
+ * there is no site, so the key the person entered once on the consent page, kept in a cookie of this origin, stands in.
+ */
+async function visitor(request: Request, env: Env): Promise<Demo | null> {
+  const demo = await signedIn(request, env)
+  if (demo !== null || !isLocal(request)) return demo
+
+  // The key from the local cookie, looked up exactly as a forwarded key is.
+  const key = (request.headers.get('Cookie') ?? '').split(';').map((part) => part.trim().split('=')).find(([name]) => name === LOCAL_KEY_COOKIE)?.[1] ?? ''
+  if (key === '') return null
+  return signedIn(new Request(request.url, { headers: { 'X-Demo-Key': decodeURIComponent(key) } }), env)
+}
+
+/**
+ * The key form's answer, on a local run only: a key that signs in to a demo is kept in a cookie of this origin, and the
+ * browser goes back to the consent page it came from. On the site there is no such route.
+ */
+async function localKey(request: Request, env: Env): Promise<Response> {
+  if (!isLocal(request) || request.method !== 'POST') return json(404, { error: 'not found' })
+
+  const form = await request.formData()
+  const key = String(form.get('key') ?? '').trim()
+  // Back to the consent page only: never anywhere else.
+  const next = String(form.get('next') ?? '')
+  const back = next.startsWith('/oauth/authorize?') ? next : '/oauth/authorize'
+
+  const demo = key === '' ? null : await signedIn(new Request(request.url, { headers: { 'X-Demo-Key': key } }), env)
+  if (demo === null) return keyForm(back, 'That key does not open a demo here. Run npm run local:seed again for a new one.')
+
+  return new Response(null, {
+    status: 303,
+    headers: { Location: back, 'Set-Cookie': `${LOCAL_KEY_COOKIE}=${encodeURIComponent(key)}; Path=/; HttpOnly; SameSite=Lax` },
+  })
 }
 
 /** What a request to the resource carries besides the request: stashed per request under the env object handed to the library. */
@@ -142,6 +184,9 @@ export async function oauthRoute(request: Request, env: Env, models: Models, opt
     return authorize(request, env, api(env, origin))
   }
 
+  // A local run's key form (localKey answers 404 on the site).
+  if (pathname === '/oauth/local-key') return localKey(request, env)
+
   // The MCP endpoint and its discovery document go to the resource server.
   if (pathname === '/mcp/demo' || pathname.startsWith('/mcp/demo/') || pathname.startsWith('/.well-known/oauth-protected-resource')) {
     // Every request is counted by address before its token is looked at, so a junk Authorization header
@@ -209,8 +254,18 @@ ${body}
 </html>`, { status, headers })
 }
 
-/** Said when the browser has no demo: nothing is granted. */
-const needDemo = () => page('Open your demo first', `<h1>Open your demo first</h1>
+/** On a local run, in place of the site's sign-in: the key `npm run local:seed` printed, entered once. */
+const keyForm = (next: string, error = '') => page('Enter your demo\'s key', `<h1>Enter your demo&#39;s key</h1>
+<p>An app is asking to use the documents in your local demo. Enter the key <code>npm run local:seed</code> printed; this browser keeps it for this address.</p>
+${error === '' ? '' : `<p class="warn">${escape(error)}</p>`}
+<form method="post" action="/oauth/local-key">
+  <input type="hidden" name="next" value="${escape(next)}">
+  <label>Key <input name="key" autocomplete="off" required size="48"></label>
+  <p class="buttons"><button value="approve">Continue</button></p>
+</form>`, error === '' ? 401 : 400)
+
+/** Said when the browser has no demo: nothing is granted. On a local run, the key form instead. */
+const needDemo = (request: Request) => isLocal(request) ? keyForm(new URL(request.url).pathname + new URL(request.url).search) : page('Open your demo first', `<h1>Open your demo first</h1>
 <p>An app is asking to use the documents in your demo, but this browser has no demo open.</p>
 <p><a href="/demo">Open your demo</a> in this browser (or <a href="/register?for=demo">start one</a>), then go back to the app and connect again.</p>`, 401)
 
@@ -257,8 +312,8 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
       const asked = await oauth.parseAuthRequest(request)
 
       // Nothing is shown without a demo open in this browser.
-      const demo = await signedIn(request, env)
-      if (demo === null) return needDemo()
+      const demo = await visitor(request, env)
+      if (demo === null) return needDemo(request)
 
       // Describe the app, and see how many are already connected.
       const details = await oauth.describeConsent(asked)
@@ -278,8 +333,8 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
     if (request.method !== 'POST') return json(405, { error: 'method not allowed' })
 
     // The decision: the visitor must still have a demo open.
-    const demo = await signedIn(request, env)
-    if (demo === null) return needDemo()
+    const demo = await visitor(request, env)
+    if (demo === null) return needDemo(request)
 
     // Read the form.
     const form = await request.formData()
