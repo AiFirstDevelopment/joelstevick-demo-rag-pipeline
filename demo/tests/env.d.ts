@@ -20,3 +20,9 @@ declare module '*.ts?raw' {
   const text: string
   export default text
 }
+
+// A Worker configuration read as text, for the test that checks what the local run binds.
+declare module '*.toml?raw' {
+  const text: string
+  export default text
+}

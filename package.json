@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit -p demo/tsconfig.json && tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config demo/vitest.config.ts",
     "eval": "node evals/run.mjs",
-    "search": "tsx examples/search-loop/main.ts"
+    "search": "tsx examples/search-loop/main.ts",
+    "local": "wrangler d1 execute DB --local --file demo/schema.sql -c demo/wrangler.local.toml && wrangler dev -c demo/wrangler.local.toml",
+    "local:seed": "tsx examples/local/seed.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.12.21",
