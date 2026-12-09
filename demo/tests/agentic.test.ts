@@ -13,7 +13,9 @@ import pagesList from '../../evals/corpus/apollo-lm/pages.json'
 import readingsFile from '../../evals/corpus/apollo-lm/readings.json'
 import { mentions } from '../../evals/multimodal/score'
 import { scoreCase, type Case } from '../../evals/agentic/score'
-import { AGENT_MODEL, AGENT_RULES, agenticSearch, MAX_STEPS, MAX_TOOL_CALLS, SEARCH_RESULTS, TOOLS, type CreateMessage } from '../src/agentic'
+import { AGENT_MODEL, AGENT_RULES, agenticSearch, checkReply as agentCheckReply, MAX_STEPS, MAX_TOOL_CALLS, SEARCH_RESULTS, stoppedBy, TOOLS, type CreateMessage } from '../src/agentic'
+import { checkReply } from '../src/check'
+import heldoutText from '../../evals/agentic/heldout.jsonl?raw'
 import { ANSWER_RULES, type Embed } from '../src/models'
 import { indexPages, readingText, type PageReading } from '../src/multimodal'
 import { claude, embed } from '../../tests/support/scripted'
@@ -211,7 +213,21 @@ describe('stopping, and the check on the answer', () => {
     const cutOff: CreateMessage = async (request) => ({ ...(await create(request)), stop_reason: 'max_tokens' }) as Anthropic.Message
     const asked = await agenticSearch('q', index, { create: cutOff, claude, embed })
     expect(sent.length).toBe(1)
-    expect([asked.stopped, asked.toolCalls, asked.trace]).toEqual(['answered', 0, []])
+    expect([asked.stopped, asked.stopReason, asked.toolCalls, asked.trace]).toEqual(['cut-off', 'max_tokens', 0, []])
+  })
+
+  it('labels each way a reply can end by its stop_reason, never a cut-off or a refusal as an answer', async () => {
+    expect(stoppedBy('end_turn', false)).toBe('answered')
+    expect(stoppedBy('end_turn', true)).toBe('capped')
+    expect(stoppedBy('max_tokens', false)).toBe('cut-off')
+    expect(stoppedBy('model_context_window_exceeded', true)).toBe('cut-off')
+    expect(stoppedBy('refusal', false)).toBe('refusal')
+    const { create } = scripted([[{ text: 'No.' }]])
+    const refusing: CreateMessage = async (request) => ({ ...(await create(request)), stop_reason: 'refusal' }) as Anthropic.Message
+    const asked = await agenticSearch('q', index, { create: refusing, claude, embed })
+    expect([asked.stopped, asked.stopReason]).toEqual(['refusal', 'refusal'])
+    const answered = await agenticSearch('q', index, { create: scripted([[{ text: 'No.' }]]).create, claude, embed })
+    expect([answered.stopped, answered.stopReason]).toEqual(['answered', 'end_turn'])
   })
 
   it('refuses a citation of a passage no tool returned', async () => {
@@ -263,5 +279,69 @@ describe('the agentic golden set', () => {
     // Right figures, one page cited: the facts are stated but the case does not pass.
     expect(scoreCase(c, answer, [365])).toMatchObject({ factsStated: true, allPagesCited: false, pass: false })
     expect(scoreCase(c, 'Descent cracks at 260 psi.', [365, 385]).pass).toBe(false)
+  })
+})
+
+describe('one set of answer rules, and one check, for both modes', () => {
+  it('puts every answer rule in ANSWER_RULES, which the single-shot answer uses too; the agent adds only how to search', () => {
+    expect(ANSWER_RULES).toContain('never more than four')
+    expect(ANSWER_RULES).toContain('State each figure as a passage prints it: do not work out a difference, a sum or a ratio')
+    expect(ANSWER_RULES).toContain('nothing after it')
+    // What the agent's rules add before ANSWER_RULES says how to search, not how to answer.
+    const added = AGENT_RULES.replace(ANSWER_RULES, '')
+    expect(added).not.toMatch(/sentences|prints|work out|difference|a list/i)
+  })
+
+  it('checks a reply in one function, shared by the single-shot ask and the agent', () => {
+    expect(agentCheckReply).toBe(checkReply)
+    const a = index.chunks.find((chunk) => chunk.page === 385 && chunk.text.includes('cracking pressure | Value: 245 psia')) as (typeof index.chunks)[number]
+    const b = index.chunks.find((chunk) => chunk.page === 365 && chunk.text.includes('260')) as (typeof index.chunks)[number]
+    // A sentence without ids is held and shown with the next cited one; each shown unit keeps the passages it cites.
+    const checked = checkReply(`Yes. The ascent valve cracks at 245 psia [${a.id}]. The descent valve cracks at 260 psi [${b.id}].`, [a, b], 'q')
+    expect(checked.refused).toBeNull()
+    expect(checked.shown.map((unit) => [unit.text, unit.cited.map((chunk) => chunk.page)])).toEqual([
+      ['Yes.', [385]],
+      ['The ascent valve cracks at 245 psia.', [385]],
+      ['The descent valve cracks at 260 psi.', [365]],
+    ])
+    // A figure the cited passage does not print ends the answer there.
+    expect(checkReply(`It cracks at 245 psia [${a.id}]. The difference is 15 psi [${a.id}].`, [a, b], 'q')).toMatchObject({ answer: 'It cracks at 245 psia.', refused: 'ungrounded' })
+  })
+})
+
+describe('scoring each fact against the sentence that states it', () => {
+  const ag07 = casesText.split('\n').filter(Boolean).map((line) => JSON.parse(line) as Case).find((c) => c.id === 'ag-07') as Case
+
+  it("needs a sentence citing each fact's own page, even when two facts share a figure", () => {
+    const answer = 'The RCS and ascent tanks are proof tested at 333 psia. The descent tanks at 360 psia.'
+    // One sentence states 333 psia citing pages 417 and 386: both facts attributed.
+    expect(scoreCase(ag07, answer, [365, 386, 417], [{ text: 'The RCS and ascent tanks are proof tested at 333 psia.', pages: [386, 417] }, { text: 'The descent tanks at 360 psia.', pages: [365] }]).pass).toBe(true)
+    // The 333 psia sentence cites page 417 only; page 386 is cited, but by the sentence about the descent tanks.
+    expect(scoreCase(ag07, answer, [365, 386, 417], [{ text: 'The RCS and ascent tanks are proof tested at 333 psia.', pages: [417] }, { text: 'The descent tanks at 360 psia.', pages: [365, 386] }])).toMatchObject({ factsStated: true, allPagesCited: false, pass: false })
+    // Without the units, the page-level rule: every page among the cited pages.
+    expect(scoreCase(ag07, answer, [365, 386, 417]).pass).toBe(true)
+  })
+})
+
+describe('the held-out set', () => {
+  const heldout = heldoutText.split('\n').filter(Boolean).map((line) => JSON.parse(line) as Case)
+
+  it('has 12 to 15 cases with their own ids, several of them multi-hop', () => {
+    expect(heldout.length).toBeGreaterThanOrEqual(12)
+    expect(heldout.length).toBeLessThanOrEqual(15)
+    expect(new Set(heldout.map((c) => c.id)).size).toBe(heldout.length)
+    expect(heldout.every((c) => c.id.startsWith('ho-'))).toBe(true)
+    expect(heldout.filter((c) => c.kind === 'follow').length).toBeGreaterThanOrEqual(5)
+  })
+
+  it("states every fact on the page it names and its or_pages, and every figure's term carries its unit", () => {
+    for (const c of heldout) {
+      for (const f of c.required_facts) {
+        for (const term of f.match) expect(/^[\d.,]+$/.test(term.trim()), `${c.id}: bare figure "${term}"`).toBe(false)
+        for (const page of [f.page, ...(f.or_pages ?? [])]) {
+          expect(f.match.some((term) => mentions(readingText(readings[page].reading), term)), `${c.id}: ${f.fact}, page ${page}`).toBe(true)
+        }
+      }
+    }
   })
 })

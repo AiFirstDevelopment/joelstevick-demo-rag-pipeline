@@ -30,7 +30,7 @@
  * not shown.
  */
 import type Anthropic from '@anthropic-ai/sdk'
-import { checkUnits, uncited, units, type Counts, type RawUnit } from './check'
+import { checkReply, type ReplyChecked } from './check'
 import { ANSWER_RULES, rerank, type Claude, type Embed } from './models'
 import { nearest, POOL, type PageIndex } from './multimodal'
 import { fuseKeywordAndVector, type Chunk } from './retrieval'
@@ -127,10 +127,17 @@ export interface AgentAnswer {
   raw: string
   /** The passages the shown answer cites. */
   cited: Chunk[]
+  /** Each shown sentence or list line with the passages it cites (check.ts `checkReply`). */
+  shown: ReplyChecked['shown']
   /** Every passage a tool returned: what the answer may cite. */
   seen: Chunk[]
-  /** How the loop ended: the model chose to answer, or answered because a cap turned tools off, or never answered. */
-  stopped: 'answered' | 'capped' | 'no-answer'
+  /**
+   * How the loop ended: the model chose to answer, or answered because a cap turned tools off, or its last reply
+   * was cut off at max_tokens ('cut-off') or refused ('refusal'), or it never answered.
+   */
+  stopped: 'answered' | 'capped' | 'cut-off' | 'refusal' | 'no-answer'
+  /** The last reply's `stop_reason` as the API gave it (null when the loop ran out without an answer). */
+  stopReason: string | null
   steps: number
   toolCalls: number
   trace: TraceStep[]
@@ -177,7 +184,7 @@ export async function agenticSearch(question: string, index: PageIndex, models: 
     const calls = reply.content.filter((block): block is Anthropic.ToolUseBlock => block.type === 'tool_use')
     if (reply.stop_reason !== 'tool_use' || calls.length === 0) {
       const raw = reply.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('')
-      return { ...checkReply(raw, [...seen.values()], question), raw, seen: [...seen.values()], stopped: capped ? 'capped' : 'answered', steps: step, toolCalls, trace, usage }
+      return { ...checkReply(raw, [...seen.values()], question), raw, seen: [...seen.values()], stopped: stoppedBy(reply.stop_reason, capped), stopReason: reply.stop_reason, steps: step, toolCalls, trace, usage }
     }
 
     // Run each tool call, in order, and answer all of them in one user turn: every `tool_use` id gets its `tool_result`.
@@ -200,7 +207,17 @@ export async function agenticSearch(question: string, index: PageIndex, models: 
   }
 
   // Only a model that calls a tool even with tools turned off gets here: there is no answer to show.
-  return { answer: '', refused: 'empty', raw: '', cited: [], seen: [...seen.values()], stopped: 'no-answer', steps: MAX_STEPS, toolCalls, trace, usage }
+  return { answer: '', refused: 'empty', raw: '', cited: [], shown: [], seen: [...seen.values()], stopped: 'no-answer', stopReason: null, steps: MAX_STEPS, toolCalls, trace, usage }
+}
+
+/**
+ * Why the loop's last reply ended, in the trace's words: a reply cut off at max_tokens or refused is labelled so,
+ * not as an answer; otherwise it is the model's own answer, or one a cap forced.
+ */
+export function stoppedBy(stopReason: Anthropic.StopReason | null, capped: boolean): AgentAnswer['stopped'] {
+  if (stopReason === 'max_tokens' || stopReason === 'model_context_window_exceeded') return 'cut-off'
+  if (stopReason === 'refusal') return 'refusal'
+  return capped ? 'capped' : 'answered'
 }
 
 /** A tool's result: the passages it found, or why it found none. */
@@ -252,42 +269,5 @@ export function passagesText(chunks: Chunk[]): string {
   return chunks.map((chunk) => `[${chunk.id}] (page ${chunk.page})\n${chunk.text}`).join('\n\n')
 }
 
-/**
- * The final reply checked unit by unit, as `askPages` checks the single-shot answer: `units` cuts it into
- * sentences and list lines; a sentence with no ids waits for the next one that has them; `checkUnits` checks each
- * group against `given` (every cited id a passage the tools returned, every figure in a cited passage); the first
- * group that fails ends the answer, and what passed before it is what is shown.
- */
-export function checkReply(raw: string, given: Chunk[], question: string): Pick<AgentAnswer, 'answer' | 'refused' | 'cited'> {
-  const shown: { kind: RawUnit['kind']; text: string }[] = []
-  const cited = new Set<Chunk>()
-  const counts: Counts = { prose: 0, items: 0 }
-  const held: RawUnit[] = []
-  let refused: AgentAnswer['refused'] = null
-  for (const unit of units(raw, true)) {
-    if (uncited(unit)) {
-      held.push(unit)
-      continue
-    }
-    const checked = checkUnits([...held.splice(0), unit], given, question, counts)
-    if (!checked.ok) {
-      refused = checked.reason
-      break
-    }
-    for (const one of checked.units) {
-      shown.push(one)
-      if (one.kind === 'item') counts.items++
-      else counts.prose++
-    }
-    for (const chunk of checked.cited) cited.add(chunk)
-  }
-
-  // A reply that ended on uncited sentences, or said nothing at all, is refused as the Worker refuses it.
-  if (refused === null && held.length > 0) refused = 'uncited'
-  if (refused === null && shown.length === 0) refused = 'empty'
-
-  // Prose sentences joined, then each list item on a "- " line.
-  const prose = shown.filter((unit) => unit.kind !== 'item').map((unit) => unit.text).join(' ')
-  const items = shown.filter((unit) => unit.kind === 'item').map((unit) => `- ${unit.text}`)
-  return { answer: [prose, ...items].filter(Boolean).join('\n'), refused, cited: [...cited] }
-}
+/** The final reply's check, shared with the single-shot ask (check.ts `checkReply`). */
+export { checkReply }

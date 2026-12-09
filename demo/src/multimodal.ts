@@ -30,7 +30,7 @@
  * give the eval's text-only baseline; the vision model's readings without their images give its
  * reading mode; the readings with their images give multi-modal.
  */
-import { checkUnits, uncited, units, type Counts, type RawUnit } from './check'
+import { checkReply, type ReplyChecked } from './check'
 import { chunkPage } from './chunks'
 import { answer, rerank, type Claude, type ClaudeStream, type Embed, type Image, type LabelledImage, type Vector } from './models'
 import { fuseKeywordAndVector, type Chunk } from './retrieval'
@@ -260,6 +260,8 @@ export interface PageAnswer {
   pool: Chunk[]
   given: Chunk[]
   cited: Chunk[]
+  /** Each shown sentence or list line with the passages it cites (check.ts `checkReply`). */
+  shown: ReplyChecked['shown']
   /** The page images sent with the passages. */
   pictures: { image: string; file: string; page: number }[]
 }
@@ -288,7 +290,7 @@ export async function askPages(question: string, index: PageIndex, models: PageM
   const pool = fuseKeywordAndVector(index.chunks, question, POOL, near)
 
   // Nothing matched: nothing to answer from.
-  if (pool.length === 0) return { answer: '', refused: 'empty', raw: '', pool, given: [], cited: [], pictures: [] }
+  if (pool.length === 0) return { answer: '', refused: 'empty', raw: '', pool, given: [], cited: [], shown: [], pictures: [] }
 
   // ASK 5 · the reranker orders the pool and keeps the best; each kept chunk is widened by its neighbours.
   const given = widen(await rerank(models.claude, question, pool), index.chunks)
@@ -303,37 +305,7 @@ export async function askPages(question: string, index: PageIndex, models: PageM
   let raw = ''
   for await (const piece of answer(models.stream, question, given, images)) raw += piece
 
-  // Each unit, in order: a sentence without ids waits for the next cited one; the first group to
-  // fail its check ends the answer there, and what passed before it is what is shown.
-  const shown: { kind: RawUnit['kind']; text: string }[] = []
-  const cited = new Set<Chunk>()
-  const counts: Counts = { prose: 0, items: 0 }
-  const held: RawUnit[] = []
-  let refused: PageAnswer['refused'] = null
-  for (const unit of units(raw, true)) {
-    if (uncited(unit)) {
-      held.push(unit)
-      continue
-    }
-    const checked = checkUnits([...held.splice(0), unit], given, question, counts)
-    if (!checked.ok) {
-      refused = checked.reason
-      break
-    }
-    for (const one of checked.units) {
-      shown.push(one)
-      if (one.kind === 'item') counts.items++
-      else counts.prose++
-    }
-    for (const chunk of checked.cited) cited.add(chunk)
-  }
-
-  // A reply that ended on uncited sentences, or said nothing at all, is refused as the Worker refuses it.
-  if (refused === null && held.length > 0) refused = 'uncited'
-  if (refused === null && shown.length === 0) refused = 'empty'
-
-  // The answer as shown: prose sentences joined, list items each on a "- " line.
-  const prose = shown.filter((unit) => unit.kind !== 'item').map((unit) => unit.text).join(' ')
-  const items = shown.filter((unit) => unit.kind === 'item').map((unit) => `- ${unit.text}`)
-  return { answer: [prose, ...items].filter(Boolean).join('\n'), refused, raw, pool, given, cited: [...cited], pictures }
+  // Each unit checked in order (check.ts `checkReply`): the first group to fail ends the answer there.
+  const checked = checkReply(raw, given, question)
+  return { ...checked, raw, pool, given, pictures }
 }
