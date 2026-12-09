@@ -14,6 +14,7 @@ import {
 } from '../src/multimodal'
 import type { Chunk } from '../src/retrieval'
 import { widen } from '../src/widen'
+import { factsMet, mentions, passes } from '../../evals/multimodal/score'
 import { claude as scriptedClaude, embed, stream as scriptedStream } from '../../tests/support/scripted'
 
 const readings = (readingsFile as { model: string; pages: Record<string, { reading: PageReading }> }).pages
@@ -241,5 +242,47 @@ describe('the multi-modal golden set', () => {
       expect(page?.kind, c.id).toBe(c.category)
       expect(c.required_facts.every((f) => f.match.length > 0), c.id).toBe(true)
     }
+  })
+})
+
+describe('scoring an answer against the golden set', () => {
+  it('matches a number only as a whole number, never inside a longer one', () => {
+    expect(mentions("Rigel's code is 12.", '12')).toBe(true)
+    expect(mentions('The code is 120.', '12')).toBe(false)
+    expect(mentions('Revised in 2012.', '12')).toBe(false)
+    expect(mentions('Rated 12.5 volts.', '12')).toBe(false)
+    expect(mentions('About 0.5 a second.', '5')).toBe(false)
+    expect(mentions('About 5 a second.', '5')).toBe(true)
+    expect(mentions('Relay K70 opens.', 'K7')).toBe(false)
+    expect(mentions('Relay K7 opens.', 'k7')).toBe(true)
+  })
+
+  it('matches a figure with its unit, and a word with its plural but not a longer word', () => {
+    expect(mentions('The divider receives 128 KPPS.', '128 kpps')).toBe(true)
+    expect(mentions('It draws 44 watts dc.', '44 watt')).toBe(true)
+    expect(mentions('A 128-bit word, 4 kpps.', '128 kpps')).toBe(false)
+    expect(mentions('It shows fourteen.', 'four')).toBe(false)
+    expect(mentions('Two flow limiters.', 'flow limiter')).toBe(true)
+  })
+
+  it('reads a beam angle written with degree and minute marks, typographic or plain', () => {
+    const facts = [{ fact: '19 degrees', match: ['19°', '19 degree'] }, { fact: '45 minutes', match: ["45'", '45 minute'] }]
+    expect(factsMet('Gamma is 19° 45′ 00″.', facts).every((f) => f.met)).toBe(true)
+    expect(factsMet(`Gamma is 19° 45' 00".`, facts).every((f) => f.met)).toBe(true)
+    // 45 seconds of arc, or 119 degrees, are not the angle.
+    expect(factsMet('Gamma is 119° 0\' 45".', facts).map((f) => f.met)).toEqual([false, false])
+  })
+
+  it('passes only an answer that states every fact and cites the case page', () => {
+    expect(passes('K7.', [{ met: true }], true)).toBe(true)
+    expect(passes('K7.', [{ met: true }], false)).toBe(false)
+    expect(passes('K7.', [{ met: false }], true)).toBe(false)
+    expect(passes('', [], true)).toBe(false)
+  })
+
+  it('has every case fact stated by the answer the case was written from', () => {
+    // Each case's evidence is the page's own words: a match term that missed it would fail every answer.
+    const cases = casesText.split('\n').filter(Boolean).map((line) => JSON.parse(line)) as { id: string; sources: { evidence: string }[]; required_facts: { fact: string; match: string[] }[] }[]
+    for (const c of cases) for (const f of c.required_facts) expect(f.match.some((term) => mentions(`${f.fact}`, term) || mentions(c.sources[0].evidence, term)), `${c.id}: ${f.fact}`).toBe(true)
   })
 })

@@ -25,6 +25,7 @@ import { ANSWER_MODEL, RERANK_MODEL, claudeFor, claudeStreamFor, type Embed, typ
 import { askPages, indexPages, passagePages, pictured, readingText, type Page, type PageAnswer, type PageIndex, type PageReading } from '../../demo/src/multimodal'
 import type { Chunk } from '../../demo/src/retrieval'
 import { usageOfStream } from '../trace'
+import { factsMet, passes } from './score'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
 const RUN_CAP = 3
@@ -159,25 +160,28 @@ const saveLedger = () => {
   writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + '\n')
 }
 
-// Matching on whitespace-collapsed, lower-cased text.
-const norm = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
-
-/** One case in one mode, scored: every fact's match term in the shown answer, and where the source page got to. */
+/**
+ * One case in one mode, scored (score.ts): each fact met when one of its match terms is in the
+ * shown answer as a whole term, and a pass only when every fact is met and a cited passage holds
+ * the case's page. `facts_met` records the facts alone, so a right answer cited to another page
+ * shows as facts met but not passed.
+ */
 function score(c: Case, mode: string, asked: PageAnswer, usd: number) {
-  const facts = c.required_facts.map((f) => ({ fact: f.fact, met: f.match.some((m) => norm(asked.answer).includes(norm(m))) }))
+  const facts = factsMet(asked.answer, c.required_facts)
   const page = c.sources[0].page
   // Whether any of these passages holds the case's page: each passage's own list of pages
   // (`passagePages`), so a widened passage counts only for pages whose text is in it.
   const has = (chunks: Chunk[]) => chunks.some((chunk) => passagePages(chunk).includes(page))
-  const answered = asked.answer !== ''
+  const pageCited = has(asked.cited)
   return {
     id: c.id, mode, category: c.category, question: c.question,
-    status: answered && facts.every((f) => f.met) ? 'pass' : 'fail',
+    status: passes(asked.answer, facts, pageCited) ? 'pass' : 'fail',
+    facts_met: asked.answer !== '' && facts.every((f) => f.met),
     answer: asked.answer, refused: asked.refused, raw: asked.raw,
     facts,
     // Where the expected page got to: the reranker's pool, the passages given, the citations; and
     // whether its picture was sent, read from each picture's own page (the page its image shows).
-    page_in_pool: has(asked.pool), page_in_context: has(asked.given), page_cited: has(asked.cited), picture_sent: asked.pictures.some((p) => p.page === page),
+    page_in_pool: has(asked.pool), page_in_context: has(asked.given), page_cited: pageCited, picture_sent: asked.pictures.some((p) => p.page === page),
     pictures: asked.pictures.map((p) => p.page), cited: asked.cited.map((chunk) => chunk.id), usd,
   }
 }
@@ -216,7 +220,7 @@ const tally = (mode: string, kind?: string) => {
   const some = results.filter((r) => r.mode === mode && (kind === undefined || r.category === kind))
   return `${some.filter((r) => r.status === 'pass').length}/${some.length}`
 }
-const share = (mode: string, key: 'page_cited' | 'page_in_context') => {
+const share = (mode: string, key: 'facts_met' | 'page_cited' | 'page_in_context') => {
   const some = results.filter((r) => r.mode === mode)
   return `${some.filter((r) => r[key]).length}/${some.length}`
 }
@@ -228,9 +232,11 @@ const lines = [
   notRun.length > 0 ? `Not run (budget): ${notRun.map((x) => `${x.id} ${x.mode}`).join(', ')}.` : 'Every case ran in both modes.',
   errors.length > 0 ? `Model errors or cut-off replies: ${errors.map((e) => `${e.model} ${e.error ?? e.stop_reason}`).join('; ')}.` : 'No model errors.',
   '',
-  '| mode | diagram | table | text (controls) | all | source page in context | source page cited |',
-  '|---|---|---|---|---|---|---|',
-  ...(['text', 'multimodal'] as const).map((mode) => `| ${mode === 'text' ? 'text-only (OCR)' : 'multi-modal'} | ${kinds.map((kind) => tally(mode, kind)).join(' | ')} | ${tally(mode)} | ${share(mode, 'page_in_context')} | ${share(mode, 'page_cited')} |`),
+  'A pass is every fact stated (as a whole term, score.ts) and the case\'s page cited. "Facts stated" counts the facts alone, whatever page was cited.',
+  '',
+  '| mode | diagram | table | text (controls) | all | facts stated | source page in context | source page cited |',
+  '|---|---|---|---|---|---|---|---|',
+  ...(['text', 'multimodal'] as const).map((mode) => `| ${mode === 'text' ? 'text-only (OCR)' : 'multi-modal'} | ${kinds.map((kind) => tally(mode, kind)).join(' | ')} | ${tally(mode)} | ${share(mode, 'facts_met')} | ${share(mode, 'page_in_context')} | ${share(mode, 'page_cited')} |`),
   '',
   '| case | kind | text-only | multi-modal | pictures sent |',
   '|---|---|---|---|---|',
