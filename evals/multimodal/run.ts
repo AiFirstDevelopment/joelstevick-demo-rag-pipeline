@@ -2,20 +2,23 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// The multi-modal eval: asks every case in evals/multimodal/cases.jsonl twice, over the same 40
-// pages of the Apollo LM handbook, and scores both:
+// The multi-modal eval: asks every case in evals/multimodal/cases.jsonl three times, over the same
+// 40 pages of the Apollo LM handbook, and scores each:
 //
 //   text-only    the archive's OCR text of each page, and no pictures: the baseline;
-//   multi-modal  the vision model's reading of each page (readings.json), and the page images of
-//                the given passages that come from a diagram or a table.
+//   reading      the vision model's reading of each page (readings.json), and no pictures;
+//   multi-modal  the vision model's reading, and the page images of the given passages that come
+//                from a diagram or a table.
 //
-// Both go through `askPages` (demo/src/multimodal.ts): the pipeline's own BM25 and bge-m3 vector
-// search fused by rank, the Haiku rerank, widen, the Sonnet answer and the check of every
-// sentence. Only the pages' text and the pictures differ.
+// All three go through `askPages` (demo/src/multimodal.ts): the pipeline's own BM25 and bge-m3
+// vector search fused by rank, the Haiku rerank, widen, the Sonnet answer and the check of every
+// sentence. Two things vary: the pages' text (OCR or the vision model's reading) and whether page
+// images go with the passages. Text-only to reading changes the text alone; reading to
+// multi-modal changes the pictures alone; so each step's difference is the work of one of them.
 //
 //   npm run eval:multimodal -- --label baseline [--only mm-01,tx-02] [--budget 2]
 //
-// Spend is capped: --budget dollars a run (at most 3), and $10 across every run in
+// Spend is capped: --budget dollars a run (at most 4), and $10 across every run in
 // evals/runs/multimodal-ledger.json. A run that reaches either cap stops; the cases not reached
 // are recorded as not run, never as passes. The ingest's vision calls are not counted here: the
 // readings are cached, so a run makes none.
@@ -28,7 +31,8 @@ import { usageOfStream } from '../trace'
 import { factsMet, passes } from './score'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
-const RUN_CAP = 3
+// Three modes of 24 cases cost about $2 a run.
+const RUN_CAP = 4
 const TOTAL_CAP = 10
 
 // $ per million tokens (input, output), Anthropic's list prices. A page image costs input tokens like text.
@@ -84,6 +88,15 @@ const visionPages: Page[] = pages.map((page) => {
   const reading = readings[page.n].reading
   return { file: FILE, page: page.n, text: readingText(reading), ...(pictured(reading) ? { image: page.image } : {}) }
 })
+
+// Reading: the same pages with the image reference left out (the rest syntax keeps every field
+// but `image`), so their chunks carry no image and `picturesFor` finds none to send.
+const readingPages: Page[] = visionPages.map(({ image: _image, ...page }) => page)
+
+/** The three modes, in the order they are asked and reported, each with the name the tables show. */
+const MODES = ['text', 'reading', 'multimodal'] as const
+type Mode = (typeof MODES)[number]
+const MODE_NAMES: Record<Mode, string> = { text: 'text-only (OCR)', reading: 'reading, no pictures', multimodal: 'multi-modal' }
 
 // A page image's bytes, for the answer call.
 const image = async (ref: string): Promise<Image> => ({ mediaType: 'image/jpeg', data: readFileSync(`${CORPUS}/${ref}`).toString('base64') })
@@ -142,9 +155,10 @@ for (let i = 0; ; i++) {
   await new Promise((r) => setTimeout(r, 1000))
 }
 
-// Both indexes, embedded once.
-const indexes: Record<'text' | 'multimodal', PageIndex> = { text: await indexPages(textPages, embed), multimodal: await indexPages(visionPages, embed) }
-console.log(`indexed: text-only ${indexes.text.chunks.length} chunks, multi-modal ${indexes.multimodal.chunks.length} chunks`)
+// The three indexes, each embedded once. Reading and multi-modal hold the same texts, so their
+// chunks and vectors are the same; only the image references differ.
+const indexes: Record<Mode, PageIndex> = { text: await indexPages(textPages, embed), reading: await indexPages(readingPages, embed), multimodal: await indexPages(visionPages, embed) }
+console.log(`indexed: text-only ${indexes.text.chunks.length} chunks, reading ${indexes.reading.chunks.length}, multi-modal ${indexes.multimodal.chunks.length}`)
 
 // ---- The run ----
 
@@ -189,7 +203,7 @@ function score(c: Case, mode: string, asked: PageAnswer, usd: number) {
 const results: ReturnType<typeof score>[] = []
 const notRun: { id: string; mode: string }[] = []
 for (const c of cases) {
-  for (const mode of ['text', 'multimodal'] as const) {
+  for (const mode of MODES) {
     if (spent >= budget || startTotal + spent >= TOTAL_CAP) {
       notRun.push({ id: c.id, mode })
       continue
@@ -227,26 +241,26 @@ const share = (mode: string, key: 'facts_met' | 'page_cited' | 'page_in_context'
 const lines = [
   `# Multi-modal eval: ${runId}`,
   '',
-  `${cases.length} cases, each asked text-only and multi-modal. Spend $${spent.toFixed(2)} (cap $${budget}); ledger total $${(startTotal + spent).toFixed(2)} of $${TOTAL_CAP}.`,
+  `${cases.length} cases, each asked three ways: text-only (OCR), reading (the vision model's reading, no pictures) and multi-modal (the reading and the pictures). Spend $${spent.toFixed(2)} (cap $${budget}); ledger total $${(startTotal + spent).toFixed(2)} of $${TOTAL_CAP}.`,
   `Models: answer ${ANSWER_MODEL}, rerank ${RERANK_MODEL}, embeddings bge-m3; readings by the vision model in readings.json.`,
-  notRun.length > 0 ? `Not run (budget): ${notRun.map((x) => `${x.id} ${x.mode}`).join(', ')}.` : 'Every case ran in both modes.',
+  notRun.length > 0 ? `Not run (budget): ${notRun.map((x) => `${x.id} ${x.mode}`).join(', ')}.` : 'Every case ran in all three modes.',
   errors.length > 0 ? `Model errors or cut-off replies: ${errors.map((e) => `${e.model} ${e.error ?? e.stop_reason}`).join('; ')}.` : 'No model errors.',
   '',
   'A pass is every fact stated (as a whole term, score.ts) and the case\'s page cited. "Facts stated" counts the facts alone, whatever page was cited.',
   '',
   '| mode | diagram | table | text (controls) | all | facts stated | source page in context | source page cited |',
   '|---|---|---|---|---|---|---|---|',
-  ...(['text', 'multimodal'] as const).map((mode) => `| ${mode === 'text' ? 'text-only (OCR)' : 'multi-modal'} | ${kinds.map((kind) => tally(mode, kind)).join(' | ')} | ${tally(mode)} | ${share(mode, 'facts_met')} | ${share(mode, 'page_in_context')} | ${share(mode, 'page_cited')} |`),
+  ...MODES.map((mode) => `| ${MODE_NAMES[mode]} | ${kinds.map((kind) => tally(mode, kind)).join(' | ')} | ${tally(mode)} | ${share(mode, 'facts_met')} | ${share(mode, 'page_in_context')} | ${share(mode, 'page_cited')} |`),
   '',
-  '| case | kind | text-only | multi-modal | pictures sent |',
-  '|---|---|---|---|---|',
+  '| case | kind | text-only | reading | multi-modal | pictures sent (multi-modal) | own page\'s picture sent |',
+  '|---|---|---|---|---|---|---|',
   ...cases.map((c) => {
     const one = (mode: string) => {
       const r = results.find((x) => x.id === c.id && x.mode === mode)
       return r === undefined ? 'not run' : `${r.status}${r.refused ? ` (${r.refused})` : ''}`
     }
     const mm = results.find((x) => x.id === c.id && x.mode === 'multimodal')
-    return `| ${c.id} | ${c.category} | ${one('text')} | ${one('multimodal')} | ${mm?.pictures.map((p) => `n${p}`).join(', ') ?? ''} |`
+    return `| ${c.id} | ${c.category} | ${one('text')} | ${one('reading')} | ${one('multimodal')} | ${mm?.pictures.map((p) => `n${p}`).join(', ') ?? ''} | ${mm === undefined ? '' : mm.picture_sent ? 'yes' : 'no'} |`
   }),
   '',
   '## Answers',
@@ -255,5 +269,5 @@ const lines = [
 ]
 writeFileSync(`${dir}/results.md`, lines.join('\n') + '\n')
 writeFileSync(`${dir}/results.json`, JSON.stringify({ run: runId, spent_usd: Number(spent.toFixed(4)), not_run: notRun, results }, null, 2) + '\n')
-console.log(`\n${dir}/results.md\ntext-only ${tally('text')}, multi-modal ${tally('multimodal')}, $${spent.toFixed(2)}`)
+console.log(`\n${dir}/results.md\n${MODES.map((mode) => `${MODE_NAMES[mode]} ${tally(mode)}`).join(', ')}, $${spent.toFixed(2)}`)
 process.exit(0)

@@ -207,6 +207,21 @@ describe('answer: page images go with the passages', () => {
     expect(sent[0].system).not.toContain(PICTURE_RULES)
   })
 
+  it('asks over the reading with no pictures: the same passages as multi-modal, and no image sent', async () => {
+    // The eval's middle mode: the vision model's reading, its image references left out.
+    const readingPages: Page[] = visionPages.map(({ image: _image, ...page }) => page)
+    const question = 'Which relay is labelled MANUAL DES ENG START in the descent engine control schematic?'
+    const withPictures = await askPages(question, await indexPages(visionPages, embed), { claude: scriptedClaude, stream: scriptedStream, embed, image })
+    const { sent, stream } = recording()
+    const withoutPictures = await askPages(question, await indexPages(readingPages, embed), { claude: scriptedClaude, stream, embed, image })
+    // Only the pictures differ: the same passages in the same order, with the same text.
+    expect(withoutPictures.given.map((chunk) => [chunk.id, chunk.text])).toEqual(withPictures.given.map((chunk) => [chunk.id, chunk.text]))
+    expect(withPictures.pictures.length).toBeGreaterThan(0)
+    expect(withoutPictures.pictures).toEqual([])
+    expect(sent[0].images).toBeUndefined()
+    expect(sent[0].system).not.toContain(PICTURE_RULES)
+  })
+
   it('still refuses a figure no cited passage states, picture or not', async () => {
     const index = await indexPages(visionPages, embed)
     const asked = await askPages('What is the relief valve setting? [invent-figure]', index, { claude: scriptedClaude, stream: scriptedStream, embed, image })
