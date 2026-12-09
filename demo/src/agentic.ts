@@ -38,7 +38,7 @@ import { fuseKeywordAndVector, type Chunk } from './retrieval'
 /**
  * The model that searches and answers: Claude Sonnet 5.5, the pipeline's answer model (models.ts ANSWER_MODEL).
  * The single-shot baseline answers with it too, so the eval compares the two ways of searching and not two
- * models. It is half the price of Opus 5.5 ($2 and $10 a million input and output tokens, against $4 and $20),
+ * models. It is half the price of Opus 5.5 (list prices on 2026-12-09: $2 and $10 a million input and output tokens, against $4 and $20),
  * and a loop sends the whole conversation again on every call, so the price is paid once per step.
  */
 export const AGENT_MODEL = 'claude-sonnet-5-5'
@@ -157,7 +157,8 @@ export async function agenticSearch(question: string, index: PageIndex, models: 
     const capped = step === MAX_STEPS || toolCalls >= MAX_TOOL_CALLS
     const reply = await models.create({
       model: AGENT_MODEL,
-      // Room for the model's thinking and a full answer on every step.
+      // Sonnet 5.5 thinks before it replies unless told not to (adaptive thinking is its default), and the
+      // thinking counts against this limit: room for it and a full answer on every step.
       max_tokens: 4096,
       system: AGENT_RULES,
       tools: TOOLS,
@@ -171,9 +172,11 @@ export async function agenticSearch(question: string, index: PageIndex, models: 
     // tool call in the history to match the tool result that answers it.
     messages.push({ role: 'assistant', content: reply.content })
 
-    // No tool call: this reply is the answer. It is checked against the passages the tools returned.
+    // A reply that stopped for any reason but `tool_use` is the answer: the model chose to stop, or it was cut
+    // off (`max_tokens`) or refused. Its tool calls, if any, are not run, since a call cut off at `max_tokens`
+    // can carry a partial input. The text is checked against the passages the tools returned.
     const calls = reply.content.filter((block): block is Anthropic.ToolUseBlock => block.type === 'tool_use')
-    if (calls.length === 0) {
+    if (reply.stop_reason !== 'tool_use' || calls.length === 0) {
       const raw = reply.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('')
       return { ...checkReply(raw, [...seen.values()], question), raw, seen: [...seen.values()], stopped: capped ? 'capped' : 'answered', steps: step, toolCalls, trace, usage }
     }

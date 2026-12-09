@@ -33,13 +33,14 @@ import { scoreCase, type Case } from './score'
 const RUN_CAP = 3
 const TOTAL_CAP = 5
 
-// $ per million tokens (input, output), Anthropic's list prices. The agent (AGENT_MODEL) is the answer model, Sonnet 5.5.
+// $ per million tokens (input, output), Anthropic's list prices as of 2026-12-09. The agent (AGENT_MODEL) is the answer model, Sonnet 5.5.
 const PRICES: Record<string, [number, number]> = { [ANSWER_MODEL]: [2, 10], [RERANK_MODEL]: [0.1, 0.5] }
 
 // What one case may cost at most, held back before it starts: the agentic loop's MAX_STEPS calls, each with up to
 // about 25,000 input tokens (the rules, the question and every tool result so far) and its 4,096 output tokens,
 // 8 × (25,000 × $2 + 4,096 × $10) / 1e6 = $0.73, its reranks (MAX_TOOL_CALLS × about 15,000 tokens of Haiku,
 // $0.02), and the single-shot ask (about $0.05). A typical case costs far less; this keeps the cap a cap.
+// It is an estimate, not a hard limit: very long tool results or the SDK's retries could pass it.
 const MOST_A_CASE = 0.8
 
 const CORPUS = 'evals/corpus/apollo-lm'

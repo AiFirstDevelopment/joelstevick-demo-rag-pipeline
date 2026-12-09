@@ -343,10 +343,10 @@ the same 40 pages of the Apollo LM handbook as above, read by the vision model, 
 **The tools** ([TOOLS](demo/src/agentic.ts#L71), each with a description the model reads to decide when to call it,
 and a JSON Schema held with `strict: true`):
 
-- `search(query)` ([`searchTool`](demo/src/agentic.ts#L229)): the single-shot ask's own retrieval on the model's query
+- `search(query)` ([`searchTool`](demo/src/agentic.ts#L232)): the single-shot ask's own retrieval on the model's query
   instead of the question: the query's nearest chunks by bge-m3 fused with BM25's into a pool of 48, the Haiku rerank,
   and the best 5 passages returned, each under its id and page (`[p365-2] (page 365)`).
-- `read_page(page)` ([`readPageTool`](demo/src/agentic.ts#L240)): every passage of one page, in order. For a page the
+- `read_page(page)` ([`readPageTool`](demo/src/agentic.ts#L243)): every passage of one page, in order. For a page the
   corpus does not hold it returns an error that lists the pages it does.
 
 **The loop** ([`agenticSearch`](demo/src/agentic.ts#L146)) calls the Messages API through the official Anthropic SDK
@@ -354,21 +354,24 @@ and a JSON Schema held with `strict: true`):
 and when to stop, then the pipeline's own answer rules), both tools and the whole conversation so far. Each reply
 either holds `tool_use` blocks or it does not:
 
-- With tool calls, the loop runs each one ([`runTool`](demo/src/agentic.ts#L211)), which checks the input against the
+- With tool calls, the loop runs each one ([`runTool`](demo/src/agentic.ts#L214)), which checks the input against the
   tool's schema first. The reply goes back into the conversation whole, and every call gets a `tool_result` with the
   same `tool_use_id`. A failed call (a page that is not there, an unknown tool, the embedding model down) becomes a
   result with `is_error: true` and the reason, so the model reads it and tries something else; the loop does not end.
-- Without tool calls, the reply is the answer, and the loop ends: the model has stopped itself.
+- Without tool calls, the reply is the answer, and the loop ends: the model has stopped itself. A reply that stopped
+  for another reason (cut off at `max_tokens`, or a refusal) also ends the loop, and its tool calls are not run, since
+  one cut off mid-input would carry a partial input.
 
 **The caps**, in code, so the loop ends whatever the model does: at most 8 model calls (`MAX_STEPS`) and 12 tool calls
 (`MAX_TOOL_CALLS`) a question. A tool call past the budget is not run; it is answered with an error saying the
 budget is spent. When either cap is reached, the next call is sent with `tool_choice: {type: "none"}`
-([line 164](demo/src/agentic.ts#L164)), which lets the model answer but not call a tool, so a model that keeps searching
+([line 165](demo/src/agentic.ts#L165)), which lets the model answer but not call a tool, so a model that keeps searching
 still answers from what it found.
 
-**The answer is checked as every answer is** ([`checkReply`](demo/src/agentic.ts#L259), the same `units` and
-`checkUnits` as `askPages`): each sentence must cite passages a tool returned in this loop, and every figure in it must
-be in a passage it cites. The first sentence that fails ends the answer there.
+**The answer is checked as every answer is** ([`checkReply`](demo/src/agentic.ts#L262), the same `units` and
+`checkUnits` as `askPages`): each sentence must cite passages a tool returned in this loop (a sentence without ids is
+held and checked with the next one that has them), and every figure in it must be in a passage it cites. The first
+sentence that fails ends the answer there.
 
 **The model** is Claude Sonnet 5.5, the pipeline's answer model, so the eval compares two ways of searching and not two
 models; it costs half what Opus 5.5 does, and a loop sends the whole conversation again on every call.
@@ -379,7 +382,8 @@ nozzle diameters), follow a reference (the DECA's power supply takes d-c power f
 the inverters' sync pulses), or combine a restriction in text with a figure in a table; and 3 single-page controls.
 Each fact names its page, and a test checks that one of its match terms is in that page's reading. **Scoring**
 ([evals/agentic/score.ts](evals/agentic/score.ts)) states a fact as the multi-modal eval does (a whole term with its
-unit), and passes a case only when every fact is stated and every fact's page is cited.
+unit), and passes a case only when every fact is stated and every fact's page is cited. It reads the answer as shown:
+a case whose last sentence was refused still passes when what was shown before it holds every fact.
 
 ```sh
 npm run eval:agentic -- --label <name>   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
@@ -413,12 +417,13 @@ answer: RCS 333 psia; ascent 333 psia; descent 360 psia (cites pages 365, 386, 4
 What it shows: on this set the single-shot ask already cites both pages most of the time. Its two misses were answers
 cut short, not searches: ag-03 and ag-15 stopped at a sentence the check refused (`uncited` and `ungrounded`), so the
 second engine's figures were never shown. The agent passed all 19, splitting each
-comparison into one search per side, at 2.6 times the latency and about the same cost. The run before it
+comparison into one search per side, at 2.6 times the latency and 16% more cost ($0.022 against $0.019). Two of its
+passes (ag-07, ag-16) had a last sentence refused and not shown, as did two single-shot passes (ag-12, ag-16). The run before it
 ([2026-12-09T21-28-13-two-modes](evals/runs/2026-12-09T21-28-13-two-modes/results.md)) is the other half of the
 story: there the agent passed 14 of 19 and single-shot all 19, because the agent's answers ran past four sentences or
 stated figures it had worked out ("25 inches wider"), which no passage prints, and the check refused them. Two lines
 were added to its rules (at most four sentences or a list; each figure as a passage prints it), and in the next run
-all five passed. Two runs of 19
+all five passed, though ag-16's answer still ran past four sentences and lost its last one. Two runs of 19
 cases: the difference between the modes is a few questions, so repeat before trusting it.
 
 ## Run it

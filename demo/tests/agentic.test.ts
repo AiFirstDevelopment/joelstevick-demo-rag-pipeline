@@ -206,6 +206,14 @@ describe('stopping, and the check on the answer', () => {
     expect([asked.answer, asked.refused]).toEqual(['', 'uncited'])
   })
 
+  it('does not run a tool call from a reply cut off at max_tokens: that reply ends the loop', async () => {
+    const { create, sent } = scripted([[{ tool: 'search', input: { query: 'helium' } }]])
+    const cutOff: CreateMessage = async (request) => ({ ...(await create(request)), stop_reason: 'max_tokens' }) as Anthropic.Message
+    const asked = await agenticSearch('q', index, { create: cutOff, claude, embed })
+    expect(sent.length).toBe(1)
+    expect([asked.stopped, asked.toolCalls, asked.trace]).toEqual(['answered', 0, []])
+  })
+
   it('refuses a citation of a passage no tool returned', async () => {
     const { create } = scripted([[{ tool: 'read_page', input: { page: 385 } }], [{ text: 'It cracks at 245 psia [p366-1].' }]])
     const asked = await agenticSearch('q', index, { create, claude, embed })
