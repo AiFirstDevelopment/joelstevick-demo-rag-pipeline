@@ -1,0 +1,14 @@
+{
+  "total_usd": 0.6857,
+  "runs": [
+    {
+      "id": "2026-12-09T21-23-41-smoke",
+      "usd": 0.0824
+    },
+    {
+      "id": "2026-12-09T21-24-29-two-modes",
+      "usd": 0.6033,
+      "note": "stopped before it finished, to re-run on the merged widen and scoring fixes; no results written"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "run": "2026-12-09T21-23-41-smoke",
+  "spent_usd": 0.0824,
+  "not_run": [],
+  "results": [
+    {
+      "id": "ag-01",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Which opens at a lower pressure, the relief valve of the descent propulsion section's helium pressurization or the ascent propulsion section's, and what are their cracking pressures?",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking pressure 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking pressure 245 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent propulsion section's relief valve opens at the lower pressure. Its cracking pressure is 245 psia, while the descent section's is 260 psi.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        370,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3800,
+      "usd": 0.0186
+    },
+    {
+      "id": "ag-01",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Which opens at a lower pressure, the relief valve of the descent propulsion section's helium pressurization or the ascent propulsion section's, and what are their cracking pressures?",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking pressure 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking pressure 245 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent propulsion section's relief valve opens at the lower pressure.\n- **Ascent propulsion section:** its relief valve cracking pressure is 245 psia.\n- **Descent propulsion section:** its relief valve cracking pressure is 260 psi.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        376,
+        385
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 8342,
+      "usd": 0.0184,
+      "usage": {
+        "input_tokens": 6440,
+        "output_tokens": 234
+      },
+      "raw": "The ascent propulsion section's relief valve opens at the lower pressure.\n\n- **Ascent propulsion section:** its relief valve cracking pressure is 245 psia [p385-3, p376-1].\n- **Descent propulsion section:** its relief valve cracking pressure is 260 psi [p365-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propulsion helium pressurization relief valve cracking pressure"
+          },
+          "pages": [
+            385,
+            365,
+            370,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion helium pressurization relief valve cracking pressure"
+          },
+          "pages": [
+            376,
+            370,
+            385,
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-09",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Besides 115-volt, 400-cps power from the EPS, what d-c power does the DECA's power supply receive and from where, and what sync pulse rate do the EPS inverters receive?",
+      "facts": [
+        {
+          "fact": "From the ATCA",
+          "met": true
+        },
+        {
+          "fact": "+15 and -15 volts d-c",
+          "met": true
+        },
+        {
+          "fact": "6.4 kpps sync pulses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Besides the 115-volt, 400-cps power from the EPS, the DECA's power supply receives +15- and -15-volt d-c power from the ATCA. The EPS inverters receive sync pulses at 6.4 KPPS, sent from the PCMTEA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        428
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2902,
+      "usd": 0.0237
+    },
+    {
+      "id": "ag-09",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Besides 115-volt, 400-cps power from the EPS, what d-c power does the DECA's power supply receive and from where, and what sync pulse rate do the EPS inverters receive?",
+      "facts": [
+        {
+          "fact": "From the ATCA",
+          "met": true
+        },
+        {
+          "fact": "+15 and -15 volts d-c",
+          "met": true
+        },
+        {
+          "fact": "6.4 kpps sync pulses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The DECA's power supply also receives ±15 V d-c power from the ATCA. The EPS inverters receive sync pulses at 6.4 KPPS, sent from the PCMTEA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        428
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 9523,
+      "usd": 0.0217,
+      "usage": {
+        "input_tokens": 7885,
+        "output_tokens": 205
+      },
+      "raw": "The DECA's power supply also receives ±15 V d-c power from the ATCA [p184-5]. The EPS inverters receive sync pulses at 6.4 KPPS, sent from the PCMTEA [p428-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DECA power supply receives 115-volt 400-cps from EPS and d-c power"
+          },
+          "pages": [
+            184,
+            428
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "EPS inverters sync pulse rate from DECA"
+          },
+          "pages": [
+            428,
+            439,
+            184,
+            196
+          ]
+        }
+      ]
+    }
+  ]
+}
