@@ -111,6 +111,8 @@ interface Call {
   error?: string
 }
 const calls: Call[] = []
+// The streamed replies whose usage is still being read; each ask waits for them before it is costed.
+const usageReads: Promise<void>[] = []
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -118,12 +120,16 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   if (!url.startsWith('https://api.anthropic.com/')) return response
   const model = (JSON.parse(String(init?.body ?? '{}')) as { model: string }).model
 
-  // A streamed reply's usage is in its events; the clone is read to its end beside the caller's copy.
+  // A streamed reply's usage is in its events; the clone is read to its end beside the caller's
+  // copy, and the promise of that read is kept in `usageReads` so the ask can wait for it.
   if ((response.headers.get('content-type') ?? '').includes('text/event-stream')) {
-    response.clone().text().then((body) => {
+    const read = response.clone().text().then((body) => {
       const usage = usageOfStream(body)
       calls.push({ model, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens, stop_reason: usage.stop_reason, ...(usage.error ? { error: usage.error } : {}) })
-    }, (error) => calls.push({ model, input_tokens: 0, output_tokens: 0, stop_reason: null, error: String(error) }))
+    }, (error) => {
+      calls.push({ model, input_tokens: 0, output_tokens: 0, stop_reason: null, error: String(error) })
+    })
+    usageReads.push(read)
     return response
   }
 
@@ -210,8 +216,9 @@ for (const c of cases) {
     }
     const before = calls.length
     const asked = await askPages(c.question, indexes[mode], { claude: claudeFor(process.env.ANTHROPIC_API_KEY), stream: claudeStreamFor(process.env.ANTHROPIC_API_KEY), embed, image })
-    // The streamed call's usage lands once its clone has been read: wait for it.
-    for (let i = 0; i < 50 && calls.length < before + 2; i++) await new Promise((r) => setTimeout(r, 100))
+    // The streamed call's usage lands once its clone has been read: wait for every read this ask
+    // started. An ask with an empty pool made no streamed call, and there is nothing to wait for.
+    await Promise.all(usageReads.splice(0))
     const usd = cost(calls.slice(before))
     spent += usd
     saveLedger()
