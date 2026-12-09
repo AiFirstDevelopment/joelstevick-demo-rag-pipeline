@@ -269,8 +269,8 @@ flowchart LR
   pictures; a neighbour added only for context brings its words, not its picture.
 - `picturesFor` takes the page images of the passages the answer will be written from, once each, best passage first,
   at most three (`MAX_PICTURES`), each labelled with the page its image shows. An image costs
-  `ceil(width / 28) × ceil(height / 28)` input tokens: the corpus's page scans are 1,200 pixels wide and 1,524 to 1,554 tall, so each is 43 × 55 = 2,365 to
-  43 × 56 = 2,408 tokens.
+  `ceil(width / 28) × ceil(height / 28)` input tokens: the corpus's page scans are 1,200 pixels wide and 1,524 to
+  1,554 tall, so each is 43 × 55 = 2,365 to 43 × 56 = 2,408 tokens.
 - `answer` (models.ts) sends them before the passages, each after a line naming its page (`userContent`: a text
   block, then an image block), and adds `PICTURE_RULES` to the answer rules: read the picture, cite the passage
   from the same page. With no pictures the request is exactly what it was.
