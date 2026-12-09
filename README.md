@@ -256,15 +256,19 @@ flowchart LR
 - The reading is cached in [readings.json](evals/corpus/apollo-lm/readings.json), which is committed: the eval and
   the tests never call the vision model. A page already in the cache is skipped. Reading all 40 pages cost $1.61.
 - `readingText` turns a reading into one text, and from there it is an ordinary page: `chunkPage` cuts it, bge-m3
-  embeds it, BM25 and vector search find it. `pageChunks` gives each chunk the id `p<page>-<n>` and, when the page
-  held a diagram or a table, the page image's path (`Chunk.image`).
+  embeds it, BM25 and vector search find it. `pageChunks` numbers the chunks in page order, gives each one the id
+  `p<page>-<n>` and, when the page held a diagram or a table, its page image: the image's path and the page it
+  shows (`Chunk.image`, a `PageImage`).
 
 **Answer** (`askPages`, the Worker's stages over pages in memory):
 
-- Retrieval, the Haiku rerank and widen are the pipeline's own. `widen` keeps the chosen chunk's `image` when it
-  joins it with its neighbours.
+- Retrieval, the Haiku rerank and widen are the pipeline's own. `widen` joins a chosen chunk only with neighbours on
+  its own page or the page next to it, so two pages far apart in the handbook (184 and 200) never become one passage.
+  It keeps the chosen chunk's image, with the page that image shows, when it joins it with its neighbours; a
+  neighbour's image is not kept.
 - `picturesFor` takes the page images of the passages the answer will be written from, once each, best passage first,
-  at most three (`MAX_PICTURES`; a page image is about 1,600 input tokens).
+  at most three (`MAX_PICTURES`), each labelled with the page its image shows. An image costs
+  `ceil(width / 28) × ceil(height / 28)` input tokens: a 1,200 × 1,533 page scan is 43 × 55 = 2,365 tokens.
 - `answer` (models.ts) sends them before the passages, each after a line naming its page (`userContent`: a text
   block, then an image block), and adds `PICTURE_RULES` to the answer rules: read the picture, cite the passage
   from the same page. With no pictures the request is exactly what it was.
@@ -272,8 +276,19 @@ flowchart LR
   passage it cites. The check reads text, not pictures, so a figure the model reads off an image but the reading
   missed is refused rather than shown unchecked.
 
-**Baseline.** The same `askPages` with each page's OCR text from the Internet Archive (`ocr.json`) and no pictures:
-`mode: 'text'` in the eval. Only the pages' text and the pictures differ between the two.
+**Three modes.** The eval asks every question three ways, all through the same `askPages`:
+
+- **text-only**: each page's OCR text from the Internet Archive (`ocr.json`), no pictures: the baseline;
+- **reading**: the vision model's reading of each page, no pictures;
+- **multi-modal**: the vision model's reading, and the page images of diagram and table passages.
+
+Two things vary, the pages' text and the pictures, and each step between modes changes one of them: text-only to
+reading changes the text, reading to multi-modal adds the pictures.
+
+**Scoring** ([evals/multimodal/score.ts](evals/multimodal/score.ts)). A fact is stated when one of its match terms is
+in the shown answer as a whole term with its unit (`128 kpps`, `19°` and `45'`), so `12` does not match `120` and `5`
+does not match `0.5`. A case passes when every fact is stated and a passage the answer cites holds the question's
+page; an answer with the right figure cited to another page counts under "facts stated" but does not pass.
 
 **The golden set** ([evals/multimodal/cases.jsonl](evals/multimodal/cases.jsonl)): 20 questions whose answer is in a
 diagram or a scanned table (a relay's label, a valve between two parts, a note on a flow diagram, a table cell), each
@@ -281,26 +296,30 @@ written from the page image with its page and the label as printed, and 4 contro
 
 ```sh
 npm run ingest:pages                                  # only for pages not yet in readings.json; needs ANTHROPIC_API_KEY
-npm run eval:multimodal -- --label <name>             # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
+npm run eval:multimodal -- --label <name>             # all three modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
 npm test                                              # demo/tests/multimodal.test.ts: scripted models, cached readings
 ```
 
-The eval's spend is capped at $3 a run and $10 across its runs ([evals/runs/multimodal-ledger.json](evals/runs/multimodal-ledger.json)).
+The eval's spend is capped at $4 a run and $10 across its runs ([evals/runs/multimodal-ledger.json](evals/runs/multimodal-ledger.json)).
 
-Results of the committed run ([evals/runs/2026-12-09T20-47-26-multimodal/results.md](evals/runs/2026-12-09T20-47-26-multimodal/results.md), $1.36, 24 cases each asked both ways):
+Results of the committed run ([evals/runs/2026-12-09T21-02-43-three-modes/results.md](evals/runs/2026-12-09T21-02-43-three-modes/results.md), $1.73, 24 cases each asked three ways):
 
-<!-- numbers from evals/runs/2026-12-09T20-47-26-multimodal/results.json -->
-| mode | diagram (12) | table (8) | text controls (4) | all (24) | source page cited |
-|---|---|---|---|---|---|
-| text-only (OCR) | 6/12 | 8/8 | 4/4 | 18/24 | 18/24 |
-| multi-modal | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 |
+<!-- numbers from evals/runs/2026-12-09T21-02-43-three-modes/results.json -->
+| mode | diagram (12) | table (8) | text controls (4) | all (24) | facts stated | source page cited | spend |
+|---|---|---|---|---|---|---|---|
+| text-only (OCR) | 4/12 | 8/8 | 4/4 | 16/24 | 18/24 | 17/24 | $0.46 |
+| reading, no pictures | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.46 |
+| multi-modal | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.81 |
 
-What it shows: on diagrams the OCR baseline fails half the questions (a relay's label, a valve between two parts,
-a beam angle written with Greek letters and minute marks), and the multi-modal pipeline answers all of them. The
-scanned tables in this handbook are clean print, so the archive's OCR reads them well and both modes pass every table
-question; a poorer scan would separate them. Most of the gain comes from the vision model's reading at ingest: the
-pictures sent at answer time are the top three pictured passages' pages, and in several passing cases the question's
-own page was not among them. One run of 24 cases: repeat it before trusting a small difference.
+What it shows: on diagrams the OCR baseline passes 4 of 12 (it misses a relay's label, a valve between two parts, a
+beam angle written with Greek letters and minute marks); two more of its answers state the right figure but cite
+another page (mm-08's count of pilot valves from the text on page 348, mm-12's filter rating from the table on page
+385), so they do not pass. The vision model's reading alone passes all 24, and sending the page images as well
+passes the same 24: in this run the whole gain comes from the reading at ingest, and the pictures add nothing the
+eval measures while nearly doubling the answer's cost ($0.81 against $0.46). The multi-modal mode did send each
+picture question's own page image (20 of 20). The scanned tables in this handbook are clean print, so the archive's
+OCR reads them well and every mode passes every table question; a poorer scan would separate them. One run of 24
+cases: repeat it before trusting a small difference.
 
 ## Run it
 
