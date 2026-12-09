@@ -420,3 +420,53 @@ export function checkUnits(group: RawUnit[], given: Chunk[], question: string, c
 
   return { ok: true, units: group.map((unit, i) => ({ kind: unit.kind, text: texts[i] })), cited: sources }
 }
+
+/** A whole reply checked unit by unit (`checkReply`): what is shown, why the rest was not, and what the shown part cites. */
+export interface ReplyChecked {
+  /** Prose sentences joined, then each list item on a "- " line; empty when nothing passed. */
+  answer: string
+  /** The first failing group's reason, 'uncited' for a reply that ended on sentences without ids, 'empty' for nothing shown; null when the whole reply passed. */
+  refused: 'empty' | 'uncited' | 'ungrounded' | 'overlong' | null
+  cited: Chunk[]
+  /** Each shown unit with the passages its group cites: which sentence rests on which passage, for an eval to attribute each fact. */
+  shown: { kind: UnitKind; text: string; cited: Chunk[] }[]
+}
+
+/**
+ * A reply read whole and then checked as the Worker checks one as it streams: `units` cuts it into sentences and
+ * list lines; a sentence with no ids waits for the next one that has them; `checkUnits` checks each group against
+ * `given`; the first group that fails ends the answer, and what passed before it is what is shown. The single-shot
+ * ask over pages (multimodal.ts `askPages`) and agentic search (agentic.ts) both check their final reply here.
+ */
+export function checkReply(raw: string, given: Chunk[], question: string): ReplyChecked {
+  const shown: ReplyChecked['shown'] = []
+  const cited = new Set<Chunk>()
+  const counts: Counts = { prose: 0, items: 0 }
+  const held: RawUnit[] = []
+  let refused: ReplyChecked['refused'] = null
+  for (const unit of units(raw, true)) {
+    if (uncited(unit)) {
+      held.push(unit)
+      continue
+    }
+    const checked = checkUnits([...held.splice(0), unit], given, question, counts)
+    if (!checked.ok) {
+      refused = checked.reason
+      break
+    }
+    for (const one of checked.units) {
+      shown.push({ ...one, cited: checked.cited })
+      if (one.kind === 'item') counts.items++
+      else counts.prose++
+    }
+    for (const chunk of checked.cited) cited.add(chunk)
+  }
+
+  // A reply that ended on uncited sentences, or said nothing at all, is refused as the Worker refuses it.
+  if (refused === null && held.length > 0) refused = 'uncited'
+  if (refused === null && shown.length === 0) refused = 'empty'
+
+  const prose = shown.filter((unit) => unit.kind !== 'item').map((unit) => unit.text).join(' ')
+  const items = shown.filter((unit) => unit.kind === 'item').map((unit) => `- ${unit.text}`)
+  return { answer: [prose, ...items].filter(Boolean).join('\n'), refused, cited: [...cited], shown }
+}

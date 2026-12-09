@@ -1,0 +1,1489 @@
+{
+  "run": "2026-12-09T22-18-10-heldout-3",
+  "set": "heldout",
+  "spent_usd": 0.6916,
+  "not_run": [],
+  "results": [
+    {
+      "id": "ho-01",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "One switch failure in the explosive devices subsystem leaves the descent fuel and oxidizer tank pressure unchanged and eliminates descent engine testing. Which relay in the ED relay box does that switch energize?",
+      "facts": [
+        {
+          "fact": "The switch is the DES PRPLNT ISOL VLV switch",
+          "met": true
+        },
+        {
+          "fact": "It energizes relay K15",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The switch is the DES PRPLNT ISOL VLV switch. Its failure leaves fuel and oxidizer tank pressure unchanged, the descent compatibility valves do not open, and descent engine testing is eliminated. That switch energizes relay K15 in the ED relay box.",
+      "refused": null,
+      "raw": "The switch is the DES PRPLNT ISOL VLV switch. Its failure leaves fuel and oxidizer tank pressure unchanged, the descent compatibility valves do not open, and descent engine testing is eliminated [p609-1]. That switch energizes relay K15 in the ED relay box [p591-2, p597-4].",
+      "cited_pages": [
+        591,
+        597,
+        609
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4737,
+      "usd": 0.0193
+    },
+    {
+      "id": "ho-01",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "One switch failure in the explosive devices subsystem leaves the descent fuel and oxidizer tank pressure unchanged and eliminates descent engine testing. Which relay in the ED relay box does that switch energize?",
+      "facts": [
+        {
+          "fact": "The switch is the DES PRPLNT ISOL VLV switch",
+          "met": true
+        },
+        {
+          "fact": "It energizes relay K15",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The switch is the DES PRPLNT ISOL VLV switch. If it fails, the fuel and oxidizer tank pressure does not increase from the previous reading, the descent propulsion compatibility valves do not open, and descent engine testing is eliminated. This switch is labeled DESCENT TANK PROPELLANT COMPATIBILITY VALVES and energizes relay K15 in the ED relay box. K15's contacts route power to the descent engine propellant tank compatibility valves.",
+      "refused": null,
+      "cited_pages": [
+        591,
+        597,
+        609
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 11183,
+      "usd": 0.0231,
+      "usage": {
+        "input_tokens": 7602,
+        "output_tokens": 415
+      },
+      "raw": "The switch is the DES PRPLNT ISOL VLV switch. If it fails, the fuel and oxidizer tank pressure does not increase from the previous reading, the descent propulsion compatibility valves do not open, and descent engine testing is eliminated [p609-1]. This switch is labeled DESCENT TANK PROPELLANT COMPATIBILITY VALVES and energizes relay K15 in the ED relay box [p591-2]. K15's contacts route power to the descent engine propellant tank compatibility valves [p597-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ED relay box relay energized by switch; failure prevents descent tank pressurization"
+          },
+          "pages": [
+            597,
+            591
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "explosive devices subsystem switch failure descent engine testing not possible"
+          },
+          "pages": [
+            609,
+            597,
+            591
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-02",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "The descent helium that is warmed in the fuel/helium heat exchanger is released by an explosive isolation valve. Which ED relay fires that valve, and how long after the descent engine-on command?",
+      "facts": [
+        {
+          "fact": "Relay K9",
+          "met": true
+        },
+        {
+          "fact": "1.3 +/- 0.5 second delay",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The supercritical helium isolation valve is fired by relay K9 in the ED relay box. K9 is energized by the descent engine-on command from the CES, after a 1.3 ± 0.5 second delay.",
+      "refused": null,
+      "raw": "The supercritical helium isolation valve is fired by relay K9 in the ED relay box [p597-5]. K9 is energized by the descent engine-on command from the CES, after a 1.3 ± 0.5 second delay [p597-5, p591-3].",
+      "cited_pages": [
+        591,
+        597
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5008,
+      "usd": 0.02
+    },
+    {
+      "id": "ho-02",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "The descent helium that is warmed in the fuel/helium heat exchanger is released by an explosive isolation valve. Which ED relay fires that valve, and how long after the descent engine-on command?",
+      "facts": [
+        {
+          "fact": "Relay K9",
+          "met": false
+        },
+        {
+          "fact": "1.3 +/- 0.5 second delay",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "",
+      "refused": "ungrounded",
+      "cited_pages": [],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 10079,
+      "usd": 0.0205,
+      "usage": {
+        "input_tokens": 6908,
+        "output_tokens": 306
+      },
+      "raw": "Relay K9 fires the supercritical helium isolation valve, 1.3 ± 0.5 seconds after the descent engine-on command.\n\nThe passage describing the heat exchanger says it warms the supercritical helium to operating temperature [p354-1]. The ED relay box schematic shows K9 contacts routing power to the supercritical helium isolation valve [p597-4]. Relay coil K9 is energized by the descent engine-on command from the CES, with a 1.3 ± 0.5 second delay [p597-5].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent helium explosive isolation valve fired ED relay after engine-on command"
+          },
+          "pages": [
+            597,
+            591
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "fuel/helium heat exchanger supercritical helium descent pressurization"
+          },
+          "pages": [
+            354,
+            340,
+            597,
+            201,
+            370
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-03",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "On the ascent propulsion flow diagram, a fuel interconnect line leads from the ascent fuel feed to another subsystem. What is that subsystem's propellant tank working pressure?",
+      "facts": [
+        {
+          "fact": "The interconnect leads to the RCS",
+          "met": true
+        },
+        {
+          "fact": "RCS propellant tank working pressure 176 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The fuel interconnect line on the ascent propulsion flow diagram leads through a filter and a valve to the RCS. The RCS propellant tank working pressure is 176 psia.",
+      "refused": null,
+      "raw": "The fuel interconnect line on the ascent propulsion flow diagram leads through a filter and a valve to the RCS [p376-4]. The RCS propellant tank working pressure is 176 psia [p417-2].",
+      "cited_pages": [
+        376,
+        417
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5695,
+      "usd": 0.0217
+    },
+    {
+      "id": "ho-03",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "On the ascent propulsion flow diagram, a fuel interconnect line leads from the ascent fuel feed to another subsystem. What is that subsystem's propellant tank working pressure?",
+      "facts": [
+        {
+          "fact": "The interconnect leads to the RCS",
+          "met": false
+        },
+        {
+          "fact": "RCS propellant tank working pressure 176 psia",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "",
+      "refused": "ungrounded",
+      "cited_pages": [],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 7481,
+      "usd": 0.0192,
+      "usage": {
+        "input_tokens": 6875,
+        "output_tokens": 226
+      },
+      "raw": "The RCS figure is on page 417 and its label is \"Propellant tank working pressure\", so I'm citing that.\n\nThe ascent propulsion flow diagram shows the fuel interconnect line running through a filter and a valve to the RCS [p376-4]. The RCS propellant tank working pressure is 176 psia [p417-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion flow diagram fuel interconnect line"
+          },
+          "pages": [
+            376,
+            370,
+            597
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "RCS propellant tank working pressure"
+          },
+          "pages": [
+            370,
+            365,
+            417,
+            386
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-04",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "The latching valves that shut off descent helium flow in a leg whose pressure regulator fails open report their position on talkbacks. Through which circuit breaker are those talkbacks powered?",
+      "facts": [
+        {
+          "fact": "The valves are driven by the DESCENT He REG 1 and REG 2 switches/talkbacks",
+          "met": true
+        },
+        {
+          "fact": "Talkback panel powered through PROPUL TEMP/PRESS DISP-FLAGS breaker",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent helium isolation valves send their position to the DESCENT He REG 1 and REG 2 talkbacks. The engine control schematic shows the DESCENT He REG 1 and REG 2 indicators powered from the LMP's 28-VDC bus through the PROPUL TEMP/PRESS DISP-FLAGS circuit breaker. A separate propulsion diagram shows the PROPUL DISP/ENG OVRD LOGIC breaker supplying 28-VDC power to the descent section's \"indicators and talkbacks\" in general. The PROPUL DES He REG - VENT breaker powers the valves themselves, not the talkbacks.",
+      "refused": null,
+      "raw": "The descent helium isolation valves send their position to the DESCENT He REG 1 and REG 2 talkbacks [p354-2]. The engine control schematic shows the DESCENT He REG 1 and REG 2 indicators powered from the LMP's 28-VDC bus through the PROPUL TEMP/PRESS DISP-FLAGS circuit breaker [p201-1]. A separate propulsion diagram shows the PROPUL DISP/ENG OVRD LOGIC breaker supplying 28-VDC power to the descent section's \"indicators and talkbacks\" in general [p340-3]. The PROPUL DES He REG - VENT breaker powers the valves themselves, not the talkbacks [p340-3].",
+      "cited_pages": [
+        200,
+        201,
+        340,
+        354
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 7787,
+      "usd": 0.0301
+    },
+    {
+      "id": "ho-04",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "The latching valves that shut off descent helium flow in a leg whose pressure regulator fails open report their position on talkbacks. Through which circuit breaker are those talkbacks powered?",
+      "facts": [
+        {
+          "fact": "The valves are driven by the DESCENT He REG 1 and REG 2 switches/talkbacks",
+          "met": true
+        },
+        {
+          "fact": "Talkback panel powered through PROPUL TEMP/PRESS DISP-FLAGS breaker",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The talkbacks are powered through the PROPUL TEMP/PRESS DISP-FLAGS circuit breaker. The valves in question are the helium isolation solenoid valves. They are latching valves that shut off helium flow through one leg if its pressure regulator fails open. A position indicator switch in each valve feeds the DESCENT He REG 1 and REG 2 talkbacks.",
+      "refused": "overlong",
+      "cited_pages": [
+        200,
+        354
+      ],
+      "steps": 3,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 11209,
+      "usd": 0.0402,
+      "usage": {
+        "input_tokens": 14920,
+        "output_tokens": 693
+      },
+      "raw": "The talkbacks are powered through the PROPUL TEMP/PRESS DISP-FLAGS circuit breaker. [p200-4]\n\nThe valves in question are the helium isolation solenoid valves. They are latching valves that shut off helium flow through one leg if its pressure regulator fails open. A position indicator switch in each valve feeds the DESCENT He REG 1 and REG 2 talkbacks [p354-2]. On the descent engine control schematic, the indicator panel holding those talkbacks is powered from the LMP's 28-VDC bus through that breaker [p200-4].\n\nA second schematic, the descent propulsion electrical power diagram, lists a different breaker, PROPUL DISP/ENG OVRD LOGIC, for \"indicators and talkbacks\" power in general [p340-3]. It does not name the helium regulator talkbacks specifically, so I went with the breaker the schematic ties to them.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent helium latching valves talkback circuit breaker"
+          },
+          "pages": [
+            354,
+            201,
+            370,
+            340,
+            200
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "helium regulator fails open, squib valves, latching solenoid valves talkbacks"
+          },
+          "pages": [
+            354,
+            370,
+            201,
+            376,
+            340
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "read_page",
+          "input": {
+            "page": 200
+          },
+          "pages": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-05",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which assembly transfers the alignment optical telescope's angular measurements to the LM guidance computer, and how much does that assembly weigh?",
+      "facts": [
+        {
+          "fact": "Computer control and reticle dimmer assembly (CCRD)",
+          "met": true
+        },
+        {
+          "fact": "It weighs 3 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The computer control and reticle dimmer assembly (CCRD) transfers the alignment optical telescope's angular measurements to the LGC. It weighs 3 pounds.",
+      "refused": null,
+      "raw": "The computer control and reticle dimmer assembly (CCRD) transfers the alignment optical telescope's angular measurements to the LGC [p67-3]. It weighs 3 pounds [p307-2].",
+      "cited_pages": [
+        67,
+        307
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3494,
+      "usd": 0.0159
+    },
+    {
+      "id": "ho-05",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which assembly transfers the alignment optical telescope's angular measurements to the LM guidance computer, and how much does that assembly weigh?",
+      "facts": [
+        {
+          "fact": "Computer control and reticle dimmer assembly (CCRD)",
+          "met": true
+        },
+        {
+          "fact": "It weighs 3 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The computer control and reticle dimmer assembly (CCRD) transfers the alignment optical telescope's angular measurements to the LGC. It weighs 3 pounds.",
+      "refused": null,
+      "cited_pages": [
+        67,
+        307
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 7807,
+      "usd": 0.0192,
+      "usage": {
+        "input_tokens": 6964,
+        "output_tokens": 195
+      },
+      "raw": "The computer control and reticle dimmer assembly (CCRD) transfers the alignment optical telescope's angular measurements to the LGC [p67-3]. It weighs 3 pounds [p307-1, p307-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "alignment optical telescope angular measurements transferred to LGC coupling data unit"
+          },
+          "pages": [
+            67,
+            307,
+            39
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "AOT optical assembly weight"
+          },
+          "pages": [
+            307,
+            39,
+            67
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-06",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Telemetry measurement GG1040V is a reference voltage for one guidance assembly. How much does that assembly weigh?",
+      "facts": [
+        {
+          "fact": "GG1040V is the 120-vdc pulse torque reference voltage",
+          "met": true
+        },
+        {
+          "fact": "Pulse torque assembly weight 15 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "GG1040V is the 120-vdc pulse torque reference voltage. The assembly it belongs to is the pulse torque assembly, which weighs 15 pounds.",
+      "refused": null,
+      "raw": "GG1040V is the 120-vdc pulse torque reference voltage [p319-2]. The assembly it belongs to is the pulse torque assembly, which weighs 15 pounds [p307-2].",
+      "cited_pages": [
+        307,
+        319
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4673,
+      "usd": 0.0177
+    },
+    {
+      "id": "ho-06",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Telemetry measurement GG1040V is a reference voltage for one guidance assembly. How much does that assembly weigh?",
+      "facts": [
+        {
+          "fact": "GG1040V is the 120-vdc pulse torque reference voltage",
+          "met": true
+        },
+        {
+          "fact": "Pulse torque assembly weight 15 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The handbook doesn't say outright which assembly supplies GG1040V. I'm taking it to be the pulse torque assembly, because the measurement is the 120-vdc pulse torque reference voltage. The pulse torque assembly weighs 15 pounds.",
+      "refused": null,
+      "cited_pages": [
+        307,
+        319
+      ],
+      "steps": 5,
+      "tool_calls": 5,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 18757,
+      "usd": 0.0762,
+      "usage": {
+        "input_tokens": 31735,
+        "output_tokens": 578
+      },
+      "raw": "The handbook doesn't say outright which assembly supplies GG1040V. I'm taking it to be the pulse torque assembly, because the measurement is the 120-vdc pulse torque reference voltage [p319-2]. The pulse torque assembly weighs 15 pounds [p307-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "GG1040V reference voltage"
+          },
+          "pages": [
+            319,
+            461,
+            200,
+            609,
+            103
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "read_page",
+          "input": {
+            "page": 319
+          },
+          "pages": [
+            319
+          ]
+        },
+        {
+          "step": 3,
+          "tool": "search",
+          "input": {
+            "query": "120-vdc pulse torque reference voltage supplied by assembly"
+          },
+          "pages": [
+            319,
+            307,
+            103,
+            184,
+            461
+          ]
+        },
+        {
+          "step": 3,
+          "tool": "search",
+          "input": {
+            "query": "guidance assembly weight pounds"
+          },
+          "pages": [
+            307,
+            609,
+            311,
+            366
+          ]
+        },
+        {
+          "step": 4,
+          "tool": "search",
+          "input": {
+            "query": "pulse torque assembly IMU gyro accelerometer pulse torque reference"
+          },
+          "pages": [
+            319,
+            103,
+            307,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-07",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "The units that receive 6.4 kpps sync pulses from the PCMTEA are fed from the 28-volt d-c buses through circuit breakers of what rating?",
+      "facts": [
+        {
+          "fact": "The units are the inverters",
+          "met": true
+        },
+        {
+          "fact": "EPS INV 1 / INV 2 breakers are 30 AMP",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The PCMTEA sends the 6.4 kpps sync pulses to the inverters. Each inverter is fed through a 30 AMP circuit breaker: EPS INV 2 from the LMP's 28-VDC bus to inverter no. 2, and EPS INV 1 from the CDR's 28-VDC bus to inverter no. 1.",
+      "refused": null,
+      "raw": "The PCMTEA sends the 6.4 kpps sync pulses to the inverters [p428-3]. Each inverter is fed through a 30 AMP circuit breaker: EPS INV 2 from the LMP's 28-VDC bus to inverter no. 2, and EPS INV 1 from the CDR's 28-VDC bus to inverter no. 1 [p439-2].",
+      "cited_pages": [
+        428,
+        439
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5851,
+      "usd": 0.0182
+    },
+    {
+      "id": "ho-07",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "The units that receive 6.4 kpps sync pulses from the PCMTEA are fed from the 28-volt d-c buses through circuit breakers of what rating?",
+      "facts": [
+        {
+          "fact": "The units are the inverters",
+          "met": true
+        },
+        {
+          "fact": "EPS INV 1 / INV 2 breakers are 30 AMP",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The inverters, which receive the 6.4 kpps sync pulses from the PCMTEA, are fed from the 28-volt d-c buses through 30-amp circuit breakers. The LMP's bus feeds Inverter No. 2 through the EPS INV 2 breaker.",
+      "refused": "overlong",
+      "cited_pages": [
+        428,
+        439
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 10377,
+      "usd": 0.0296,
+      "usage": {
+        "input_tokens": 11235,
+        "output_tokens": 323
+      },
+      "raw": "The inverters, which receive the 6.4 kpps sync pulses from the PCMTEA, are fed from the 28-volt d-c buses through 30-amp circuit breakers [p428-3, p439-1, p439-4]. The LMP's bus feeds Inverter No. 2 through the EPS INV 2 breaker [p439-1]. The CDR's bus feeds Inverter No. 1 through the EPS INV 1 breaker [p439-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "6.4 kpps sync pulses from PCMTEA"
+          },
+          "pages": [
+            428,
+            340,
+            103,
+            196
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "inverter fed from 28 vdc bus through circuit breaker amp 6.4 kpps sync"
+          },
+          "pages": [
+            439,
+            428
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-08",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "In the ascent helium pressurization, one regulator normally holds the propellant tanks at their normal pressure after they are pressurized. Which regulator is it, and what outlet pressure, with tolerance, is it set to?",
+      "facts": [
+        {
+          "fact": "The upstream regulator in the primary flow path",
+          "met": true
+        },
+        {
+          "fact": "Primary upstream regulator outlet 184±4 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The upstream regulator in the primary flow path is the one that holds the propellant tanks at their normal pressure of 184 psia. It is set to an outlet pressure of 184±4 psia.",
+      "refused": null,
+      "raw": "The upstream regulator in the primary flow path is the one that holds the propellant tanks at their normal pressure of 184 psia [p370-2]. It is set to an outlet pressure of 184±4 psia [p385-2].",
+      "cited_pages": [
+        370,
+        385
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2505,
+      "usd": 0.0148
+    },
+    {
+      "id": "ho-08",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "In the ascent helium pressurization, one regulator normally holds the propellant tanks at their normal pressure after they are pressurized. Which regulator is it, and what outlet pressure, with tolerance, is it set to?",
+      "facts": [
+        {
+          "fact": "The upstream regulator in the primary flow path",
+          "met": true
+        },
+        {
+          "fact": "Primary upstream regulator outlet 184±4 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The upstream regulator in the primary flow path holds the propellant tanks at their normal pressure of 184 psia after pressurization. It is set to 184±4 psia.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        385
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 3942,
+      "usd": 0.0127,
+      "usage": {
+        "input_tokens": 4889,
+        "output_tokens": 131
+      },
+      "raw": "The upstream regulator in the primary flow path holds the propellant tanks at their normal pressure of 184 psia after pressurization [p370-2]. It is set to 184±4 psia [p385-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent helium pressurization regulator outlet pressure psig"
+          },
+          "pages": [
+            385,
+            376,
+            370
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-09",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Compare the relief valve cracking (venting) pressures of the descent propulsion pressurization, the ascent propulsion pressurization and the RCS helium relief valves.",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking 245 psia",
+          "met": true
+        },
+        {
+          "fact": "RCS relief valve venting 232 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The three relief valves crack at different pressures, listed here:\n- Descent propulsion pressurization: the relief valve cracking pressure is 260 psi.\n- Ascent propulsion pressurization: the relief valve cracking pressure is 245 psia.\n- RCS helium: the relief valve venting pressure is 232 psia.",
+      "refused": null,
+      "raw": "The three relief valves crack at different pressures, listed here:\n\n- Descent propulsion pressurization: the relief valve cracking pressure is 260 psi [p365-1].\n- Ascent propulsion pressurization: the relief valve cracking pressure is 245 psia [p385-3, p376-1, p370-5].\n- RCS helium: the relief valve venting pressure is 232 psia [p417-1].",
+      "cited_pages": [
+        365,
+        370,
+        376,
+        385,
+        386,
+        417
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2681,
+      "usd": 0.0185
+    },
+    {
+      "id": "ho-09",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Compare the relief valve cracking (venting) pressures of the descent propulsion pressurization, the ascent propulsion pressurization and the RCS helium relief valves.",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking 245 psia",
+          "met": true
+        },
+        {
+          "fact": "RCS relief valve venting 232 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent valve cracks at the highest pressure and the RCS valve at the lowest. The RCS valve's figure is labelled \"venting pressure\" rather than \"cracking pressure\".\n- **Descent propulsion:** the relief valve cracking pressure is 260 psi.\n- **Ascent propulsion:** the relief valve cracking pressure is 245 psia.\n- **RCS:** the relief valve venting pressure is 232 psia.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        385,
+        417
+      ],
+      "steps": 3,
+      "tool_calls": 5,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 14535,
+      "usd": 0.0482,
+      "usage": {
+        "input_tokens": 17789,
+        "output_tokens": 470
+      },
+      "raw": "The descent valve cracks at the highest pressure and the RCS valve at the lowest. The RCS valve's figure is labelled \"venting pressure\" rather than \"cracking pressure\".\n\n- **Descent propulsion:** the relief valve cracking pressure is 260 psi [p365-1].\n- **Ascent propulsion:** the relief valve cracking pressure is 245 psia [p385-3].\n- **RCS:** the relief valve venting pressure is 232 psia [p417-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propulsion helium relief valve cracking pressure"
+          },
+          "pages": [
+            365,
+            385,
+            370,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion helium relief valve vent pressure"
+          },
+          "pages": [
+            385,
+            370,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "RCS helium relief valve cracking pressure"
+          },
+          "pages": [
+            385,
+            370,
+            365
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "RCS propellant tank helium pressure relief valve psia"
+          },
+          "pages": [
+            417,
+            385,
+            365,
+            370
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "reaction control system relief valve opens reseats"
+          },
+          "pages": [
+            417,
+            365,
+            385,
+            370
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-10",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "What is the burst pressure of the descent propellant tanks versus the ascent propellant tanks?",
+      "facts": [
+        {
+          "fact": "Descent propellant tank burst 405 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent propellant tank burst 375 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant tanks have a burst pressure of 405 psia. The ascent propellant tanks have a burst pressure of 375 psia.",
+      "refused": null,
+      "raw": "The descent propellant tanks have a burst pressure of 405 psia [p365-3]. The ascent propellant tanks have a burst pressure of 375 psia [p386-2].",
+      "cited_pages": [
+        365,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2215,
+      "usd": 0.0198
+    },
+    {
+      "id": "ho-10",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "What is the burst pressure of the descent propellant tanks versus the ascent propellant tanks?",
+      "facts": [
+        {
+          "fact": "Descent propellant tank burst 405 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent propellant tank burst 375 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant tanks have a burst pressure of 405 psia. The ascent propellant tanks have a burst pressure of 375 psia.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 18030,
+      "usd": 0.0181,
+      "usage": {
+        "input_tokens": 6476,
+        "output_tokens": 170
+      },
+      "raw": "The descent propellant tanks have a burst pressure of 405 psia [p365-3]. The ascent propellant tanks have a burst pressure of 375 psia [p386-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant tank burst pressure"
+          },
+          "pages": [
+            365,
+            370,
+            417,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propellant tank burst pressure"
+          },
+          "pages": [
+            417,
+            386,
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-11",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Compare the combustion chamber pressure and the nozzle exit diameter of the descent engine and the ascent engine.",
+      "facts": [
+        {
+          "fact": "Descent chamber pressure 103.4 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent chamber pressure 120 psia",
+          "met": true
+        },
+        {
+          "fact": "Descent nozzle exit diameter 59 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent nozzle exit diameter 34 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The descent engine's nominal combustion chamber pressure is 103.4 psia.\n- The ascent engine's combustion chamber pressure is 120 psia.\n- The descent engine's nozzle exit diameter is 59 inches.\n- The ascent engine's nozzle exit diameter is 34 inches.",
+      "refused": null,
+      "raw": "- The descent engine's nominal combustion chamber pressure is 103.4 psia [p366-3].\n- The ascent engine's combustion chamber pressure is 120 psia [p386-3].\n- The descent engine's nozzle exit diameter is 59 inches [p366-3].\n- The ascent engine's nozzle exit diameter is 34 inches [p386-3].",
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3013,
+      "usd": 0.0187
+    },
+    {
+      "id": "ho-11",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Compare the combustion chamber pressure and the nozzle exit diameter of the descent engine and the ascent engine.",
+      "facts": [
+        {
+          "fact": "Descent chamber pressure 103.4 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent chamber pressure 120 psia",
+          "met": true
+        },
+        {
+          "fact": "Descent nozzle exit diameter 59 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent nozzle exit diameter 34 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine has the lower chamber pressure and the larger nozzle exit.\n- Combustion chamber pressure: the descent engine's nominal pressure is 103.4 psia. The ascent engine's is 120 psia.\n- Nozzle exit diameter: the descent engine's is 59 inches. The ascent engine's is 34 inches.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 11092,
+      "usd": 0.0231,
+      "usage": {
+        "input_tokens": 7656,
+        "output_tokens": 309
+      },
+      "raw": "The descent engine has the lower chamber pressure and the larger nozzle exit.\n\n- Combustion chamber pressure: the descent engine's nominal pressure is 103.4 psia [p366-3]. The ascent engine's is 120 psia [p386-3].\n- Nozzle exit diameter: the descent engine's is 59 inches [p366-3]. The ascent engine's is 34 inches [p386-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine combustion chamber pressure"
+          },
+          "pages": [
+            366,
+            386,
+            365
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine combustion chamber pressure"
+          },
+          "pages": [
+            376,
+            386,
+            366
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "nozzle exit diameter descent engine ascent engine"
+          },
+          "pages": [
+            366,
+            386,
+            376,
+            361,
+            511
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-12",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "What propellant bulk temperature limits apply before a descent engine start, and what propellant temperature range are the descent propellant tanks designed for?",
+      "facts": [
+        {
+          "fact": "Before start: +50° to +75° F",
+          "met": true
+        },
+        {
+          "fact": "Descent tank design range +50° to +90° F",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Before a descent engine start, the propellant bulk temperatures must be between +50° and +75° F. If those limits are exceeded, the resulting rough combustion may harm engine-component performance, and ullage pressure limits may be exceeded. The descent propellant tanks are designed for a propellant temperature range of +50° to +90° F.",
+      "refused": null,
+      "raw": "Before a descent engine start, the propellant bulk temperatures must be between +50° and +75° F [p366-1]. If those limits are exceeded, the resulting rough combustion may harm engine-component performance, and ullage pressure limits may be exceeded [p366-1]. The descent propellant tanks are designed for a propellant temperature range of +50° to +90° F [p366-1].",
+      "cited_pages": [
+        365,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3036,
+      "usd": 0.0193
+    },
+    {
+      "id": "ho-12",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "What propellant bulk temperature limits apply before a descent engine start, and what propellant temperature range are the descent propellant tanks designed for?",
+      "facts": [
+        {
+          "fact": "Before start: +50° to +75° F",
+          "met": true
+        },
+        {
+          "fact": "Descent tank design range +50° to +90° F",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Before a descent engine start, propellant bulk temperatures must be between +50° and +75° F. If these limits are exceeded, the resulting rough combustion may harm engine-component performance, and ullage pressure limits may be exceeded. The descent propellant tanks are listed with a propellant temperature range of +50° to +90° F and a nominal propellant temperature of +70° F.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        366
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 7712,
+      "usd": 0.0182,
+      "usage": {
+        "input_tokens": 6122,
+        "output_tokens": 257
+      },
+      "raw": "Before a descent engine start, propellant bulk temperatures must be between +50° and +75° F [p366-1]. If these limits are exceeded, the resulting rough combustion may harm engine-component performance, and ullage pressure limits may be exceeded [p366-2].\n\nThe descent propellant tanks are listed with a propellant temperature range of +50° to +90° F and a nominal propellant temperature of +70° F [p365-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine start propellant bulk temperature limits"
+          },
+          "pages": [
+            366,
+            386,
+            365,
+            417
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant tanks designed temperature range"
+          },
+          "pages": [
+            386,
+            365,
+            417,
+            366
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-13",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "When does the ascent propellant quantity caution light come on, and how much usable fuel does the ascent fuel tank hold?",
+      "facts": [
+        {
+          "fact": "ASC QTY light at 10 seconds of engine operation remaining",
+          "met": true
+        },
+        {
+          "fact": "Usable ascent fuel 1,937 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC QTY caution light comes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation. It is inhibited when the ascent engine is not operating. The ascent propulsion section lists usable fuel as 1,937 pounds.",
+      "refused": null,
+      "raw": "The ASC QTY caution light comes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation [p370-7]. It is inhibited when the ascent engine is not operating [p370-7]. The ascent propulsion section lists usable fuel as 1,937 pounds [p386-1].",
+      "cited_pages": [
+        370,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3095,
+      "usd": 0.0201
+    },
+    {
+      "id": "ho-13",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "When does the ascent propellant quantity caution light come on, and how much usable fuel does the ascent fuel tank hold?",
+      "facts": [
+        {
+          "fact": "ASC QTY light at 10 seconds of engine operation remaining",
+          "met": true
+        },
+        {
+          "fact": "Usable ascent fuel 1,937 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC QTY caution light comes on when the remaining propellant in either tank is enough for only 10 seconds of engine operation. It is inhibited when the ascent engine is not operating. The ascent fuel tank holds 1,937 pounds of usable fuel.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6375,
+      "usd": 0.0187,
+      "usage": {
+        "input_tokens": 6620,
+        "output_tokens": 218
+      },
+      "raw": "The ASC QTY caution light comes on when the remaining propellant in either tank is enough for only 10 seconds of engine operation [p370-7]. It is inhibited when the ascent engine is not operating [p370-7]. The ascent fuel tank holds 1,937 pounds of usable fuel [p386-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propellant quantity caution light"
+          },
+          "pages": [
+            370,
+            715,
+            386,
+            597
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent fuel tank usable fuel capacity"
+          },
+          "pages": [
+            386,
+            417,
+            365,
+            385,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-14",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "How long must the abort sensor assembly warm up before it is operated?",
+      "facts": [
+        {
+          "fact": "At least 25 minutes",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The abort sensor assembly must warm up for at least 25 minutes before operation. This is done in warmup mode, with the AGS STATUS switch on panel 6 set to STANDBY.",
+      "refused": null,
+      "raw": "The abort sensor assembly must warm up for at least 25 minutes before operation [p103-2]. This is done in warmup mode, with the AGS STATUS switch on panel 6 set to STANDBY [p103-2].",
+      "cited_pages": [
+        103
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3616,
+      "usd": 0.019
+    },
+    {
+      "id": "ho-14",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "How long must the abort sensor assembly warm up before it is operated?",
+      "facts": [
+        {
+          "fact": "At least 25 minutes",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The abort sensor assembly (ASA) must warm up for at least 25 minutes before it is operated. The warmup is done in warmup mode, with the AGS STATUS switch on panel 6 set to STANDBY.",
+      "refused": null,
+      "cited_pages": [
+        103
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 8263,
+      "usd": 0.018,
+      "usage": {
+        "input_tokens": 6436,
+        "output_tokens": 193
+      },
+      "raw": "The abort sensor assembly (ASA) must warm up for at least 25 minutes before it is operated [p103-2]. The warmup is done in warmup mode, with the AGS STATUS switch on panel 6 set to STANDBY [p103-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "abort sensor assembly warm up before operation"
+          },
+          "pages": [
+            103,
+            348,
+            461
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ASA warmup time minutes"
+          },
+          "pages": [
+            103,
+            385,
+            82,
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-15",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "What is the radiated power of the rendezvous radar transponder?",
+      "facts": [
+        {
+          "fact": "300 mw",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The rendezvous radar transponder has a radiated power of 300 mw.",
+      "refused": null,
+      "raw": "The rendezvous radar transponder has a radiated power of 300 mw [p311-1].",
+      "cited_pages": [
+        311
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2864,
+      "usd": 0.02
+    },
+    {
+      "id": "ho-15",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "What is the radiated power of the rendezvous radar transponder?",
+      "facts": [
+        {
+          "fact": "300 mw",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The radiated power of the rendezvous radar transponder is 300 mw.",
+      "refused": null,
+      "cited_pages": [
+        311
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4027,
+      "usd": 0.0136,
+      "usage": {
+        "input_tokens": 5457,
+        "output_tokens": 89
+      },
+      "raw": "The radiated power of the rendezvous radar transponder is 300 mw [p311-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "rendezvous radar transponder radiated power"
+          },
+          "pages": [
+            311,
+            39,
+            155,
+            428
+          ]
+        }
+      ]
+    }
+  ]
+}

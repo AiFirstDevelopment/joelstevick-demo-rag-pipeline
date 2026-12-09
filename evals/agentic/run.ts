@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// The agentic search eval: asks every case in evals/agentic/cases.jsonl two ways, over the same 40 pages of the
+// The agentic search eval: asks every case of a set two ways (--set original: evals/agentic/cases.jsonl, the 19
+// cases the agent's rules were tuned on; --set heldout: evals/agentic/heldout.jsonl, 15 cases written blind and never
+// used for tuning), over the same 40 pages of the
 // Apollo LM handbook (the vision model's readings, no pictures), and scores each (score.ts):
 //
 //   single-shot  `askPages` (demo/src/multimodal.ts): one retrieval on the question, the Haiku rerank, widen,
@@ -14,9 +16,9 @@
 // the same chunks, the same bge-m3 vectors, the same BM25. What differs is who decides what to search for.
 // Each agentic question's trace (every query it issued and every page it read) is kept in the run.
 //
-//   npm run eval:agentic -- --label <name> [--only ag-01,ct-02] [--budget 2]
+//   npm run eval:agentic -- --label <name> [--set heldout] [--only ag-01,ct-02] [--budget 2]
 //
-// Spend is capped: --budget dollars a run (at most 3), and $5 across every run in evals/runs/agentic-ledger.json.
+// Spend is capped: --budget dollars a run (at most 3), and $10 across every run in evals/runs/agentic-ledger.json.
 // A case is only started when what it may cost still fits (MOST_A_CASE); the cases not reached are recorded as
 // not run, never as passes.
 import Anthropic from '@anthropic-ai/sdk'
@@ -31,7 +33,7 @@ import { scoreCase, type Case } from './score'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
 const RUN_CAP = 3
-const TOTAL_CAP = 5
+const TOTAL_CAP = 10
 
 // $ per million tokens (input, output), Anthropic's list prices as of 2026-12-09. The agent (AGENT_MODEL) is the answer model, Sonnet 5.5.
 const PRICES: Record<string, [number, number]> = { [ANSWER_MODEL]: [2, 10], [RERANK_MODEL]: [0.1, 0.5] }
@@ -56,6 +58,9 @@ const label = args.label ?? 'run'
 const budget = Math.min(Number(args.budget ?? RUN_CAP), RUN_CAP)
 if (!(budget > 0)) throw new Error(`--budget must be a number of dollars up to ${RUN_CAP}`)
 const only = args.only ? new Set(args.only.split(',')) : null
+const SETS: Record<string, string> = { original: 'evals/agentic/cases.jsonl', heldout: 'evals/agentic/heldout.jsonl' }
+const set = args.set ?? 'original'
+if (!(set in SETS)) throw new Error(`--set must be one of ${Object.keys(SETS).join(', ')}`)
 
 const apiKey = process.env.ANTHROPIC_API_KEY
 if (!apiKey) {
@@ -143,7 +148,7 @@ const image = async (): Promise<Image> => {
 
 // ---- The run ----
 
-const cases = readFileSync('evals/agentic/cases.jsonl', 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as Case).filter((c) => only === null || only.has(c.id))
+const cases = readFileSync(SETS[set], 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as Case).filter((c) => only === null || only.has(c.id))
 const runId = `${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${label}`
 const runEntry = { id: runId, usd: 0 }
 ledger.runs.push(runEntry)
@@ -157,6 +162,8 @@ const saveLedger = () => {
 
 /** The pages the cited passages hold, each once, in order: a widened passage counts for each page in it. */
 const pagesOf = (cited: Chunk[]) => [...new Set(cited.flatMap(passagePages))].sort((a, b) => a - b)
+/** Each shown unit with the pages it cites, for scoring each fact against the sentence that states it. */
+const unitsOf = (shown: { text: string; cited: Chunk[] }[]) => shown.map((unit) => ({ text: unit.text, pages: pagesOf(unit.cited) }))
 
 const results: Record<string, unknown>[] = []
 const notRun: string[] = []
@@ -175,8 +182,8 @@ for (const c of cases) {
   const singleUsd = cost(calls.slice(before))
   const singleCited = pagesOf(single.cited)
   results.push({
-    id: c.id, kind: c.kind, mode: 'single-shot', question: c.question, ...scoreCase(c, single.answer, singleCited),
-    answer: single.answer, refused: single.refused, cited_pages: singleCited, steps: 1, tool_calls: 0, latency_ms: singleMs, usd: Number(singleUsd.toFixed(4)),
+    id: c.id, kind: c.kind, mode: 'single-shot', question: c.question, ...scoreCase(c, single.answer, singleCited, unitsOf(single.shown)),
+    answer: single.answer, refused: single.refused, raw: single.raw, cited_pages: singleCited, steps: 1, tool_calls: 0, latency_ms: singleMs, usd: Number(singleUsd.toFixed(4)),
   })
 
   // Agentic: the loop, its reranks traced by the fetch wrapper and its own calls by their usage.
@@ -187,8 +194,8 @@ for (const c of cases) {
   const agentUsd = cost(calls.slice(before)) + priced(AGENT_MODEL, agent.usage.input_tokens, agent.usage.output_tokens)
   const agentCited = pagesOf(agent.cited)
   results.push({
-    id: c.id, kind: c.kind, mode: 'agentic', question: c.question, ...scoreCase(c, agent.answer, agentCited),
-    answer: agent.answer, refused: agent.refused, cited_pages: agentCited, steps: agent.steps, tool_calls: agent.toolCalls, stopped: agent.stopped,
+    id: c.id, kind: c.kind, mode: 'agentic', question: c.question, ...scoreCase(c, agent.answer, agentCited, unitsOf(agent.shown)),
+    answer: agent.answer, refused: agent.refused, cited_pages: agentCited, steps: agent.steps, tool_calls: agent.toolCalls, stopped: agent.stopped, stop_reason: agent.stopReason,
     latency_ms: agentMs, usd: Number(agentUsd.toFixed(4)), usage: agent.usage, raw: agent.raw, trace: agent.trace,
   })
 
@@ -213,11 +220,11 @@ mkdirSync(dir, { recursive: true })
 const lines = [
   `# Agentic search eval: ${runId}`,
   '',
-  `${cases.length} cases (${cases.filter((c) => c.kind !== 'control').length} needing two or more pages, ${cases.filter((c) => c.kind === 'control').length} single-page controls), each asked single-shot and agentic. Spend $${spent.toFixed(2)} (cap $${budget}); ledger total $${(startTotal + spent).toFixed(2)} of $${TOTAL_CAP}.`,
+  `Set: ${set} (${SETS[set]}). ${cases.length} cases (${cases.filter((c) => c.kind !== 'control').length} needing two or more pages, ${cases.filter((c) => c.kind === 'control').length} single-page controls), each asked single-shot and agentic. Spend $${spent.toFixed(2)} (cap $${budget}); ledger total $${(startTotal + spent).toFixed(2)} of $${TOTAL_CAP}.`,
   `Models: agent and answer ${AGENT_MODEL}, rerank ${RERANK_MODEL}, embeddings bge-m3. Caps: ${MAX_STEPS} model calls and ${MAX_TOOL_CALLS} tool calls a question.`,
   notRun.length > 0 ? `Not run (budget): ${notRun.join(', ')}.` : 'Every case ran in both modes.',
   '',
-  'A pass is every fact stated (a whole term with its unit) and, for every fact, its page cited. Pages cited, steps, tool calls, latency and cost are means per question.',
+  'A pass is every fact stated (one of its match terms as a whole term) and, for every fact, a shown sentence stating it that cites its page. Pages cited, steps, tool calls, latency and cost are means per question.',
   '',
   '| mode | multi-page | controls | all | facts stated | every page cited | pages cited | steps | tool calls | latency | cost |',
   '|---|---|---|---|---|---|---|---|---|---|---|',
@@ -251,6 +258,6 @@ const lines = [
   ...rows.filter((r) => r.mode === 'single-shot').flatMap((r) => [`**${r.id}** (${r.pass ? 'pass' : 'fail'}): ${r.question}`, '', r.answer === '' ? `_nothing shown${r.refused ? `: ${r.refused}` : ''}_` : r.answer.split('\n').map((line) => `> ${line}`).join('\n'), '']),
 ]
 writeFileSync(`${dir}/results.md`, lines.join('\n') + '\n')
-writeFileSync(`${dir}/results.json`, JSON.stringify({ run: runId, spent_usd: Number(spent.toFixed(4)), not_run: notRun, results }, null, 2) + '\n')
+writeFileSync(`${dir}/results.json`, JSON.stringify({ run: runId, set, spent_usd: Number(spent.toFixed(4)), not_run: notRun, results }, null, 2) + '\n')
 console.log(`\n${dir}/results.md\n${MODES.map((mode) => `${mode} ${count(of(mode), 'pass')}`).join(', ')}, $${spent.toFixed(2)}`)
 process.exit(0)
