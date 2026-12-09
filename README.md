@@ -223,6 +223,85 @@ is how the runs were used to tune the pipeline.
 - The corpus in [evals/corpus/](evals/corpus/) is not MIT licensed (see [LICENSE](LICENSE)). The
   résumé has some personal details redacted, in the PDF and in the run results that quote it.
 
+## Multi-modal search: answering from diagrams and scanned tables
+
+Everything above reads a PDF's text layer. Much of what an engineer needs is not in text: it is a label on a
+schematic, an arrow between two boxes, a cell in a scanned table. OCR (reading the letters off the page image) gets
+the words but loses where they sit, so "which relay starts the engine" or "what is the second row's value" can't be
+answered from it. **Multi-modal search** gives the pipeline the pictures too: a vision model reads each page image
+into text at ingest, and the answer model is shown the page image itself when a passage comes from a diagram or a
+table. The code is [demo/src/multimodal.ts](demo/src/multimodal.ts); the corpus is 40 pages of NASA's *Apollo
+Operations Handbook, Lunar Module, Volume I* (1969, public domain, [evals/corpus/apollo-lm/](evals/corpus/apollo-lm/)):
+23 diagram pages, 14 table pages and 3 text pages.
+
+```mermaid
+flowchart LR
+  I["Page image<br/>n200.jpg"] -->|"readPage<br/>Claude Opus, once"| R["Reading<br/>text, tables, diagrams in words"]
+  R -->|"cached"| J[("readings.json")]
+  J -->|"readingText, chunkPage"| C["Chunks<br/>each keeps its page image"]
+  C -->|"bge-m3"| V["Vectors"]
+  Q["Question"] --> F["BM25 + vectors<br/>fused by rank"]
+  V --> F
+  F --> K["Rerank (Haiku), widen"]
+  K -->|"passages + the page images<br/>of diagram and table passages"| A["Answer (Sonnet)"]
+  A --> X["Every sentence checked<br/>check.ts"]
+```
+
+**Ingest** ([evals/multimodal/ingest.ts](evals/multimodal/ingest.ts), `npm run ingest:pages`):
+
+- `readPage` sends one page image to Claude Opus 5.5 (base64, labelled with its page) with structured output, and
+  gets back the page's running text, each table written out one row per line (`row | column: value`), and each
+  diagram described in sentences: every component with its label as printed, what connects to what, every figure.
+  The call goes through the official Anthropic SDK, wrapped as the pipeline's `Claude` so the tests can script it.
+- The reading is cached in [readings.json](evals/corpus/apollo-lm/readings.json), which is committed: the eval and
+  the tests never call the vision model. A page already in the cache is skipped. Reading all 40 pages cost $1.61.
+- `readingText` turns a reading into one text, and from there it is an ordinary page: `chunkPage` cuts it, bge-m3
+  embeds it, BM25 and vector search find it. `pageChunks` gives each chunk the id `p<page>-<n>` and, when the page
+  held a diagram or a table, the page image's path (`Chunk.image`).
+
+**Answer** (`askPages`, the Worker's stages over pages in memory):
+
+- Retrieval, the Haiku rerank and widen are the pipeline's own. `widen` keeps the chosen chunk's `image` when it
+  joins it with its neighbours.
+- `picturesFor` takes the page images of the passages the answer will be written from, once each, best passage first,
+  at most three (`MAX_PICTURES`; a page image is about 1,600 input tokens).
+- `answer` (models.ts) sends them before the passages, each after a line naming its page (`userContent`: a text
+  block, then an image block), and adds `PICTURE_RULES` to the answer rules: read the picture, cite the passage
+  from the same page. With no pictures the request is exactly what it was.
+- The checks are unchanged. Each sentence must cite passages it was given, and every figure in it must be in a
+  passage it cites. The check reads text, not pictures, so a figure the model reads off an image but the reading
+  missed is refused rather than shown unchecked.
+
+**Baseline.** The same `askPages` with each page's OCR text from the Internet Archive (`ocr.json`) and no pictures:
+`mode: 'text'` in the eval. Only the pages' text and the pictures differ between the two.
+
+**The golden set** ([evals/multimodal/cases.jsonl](evals/multimodal/cases.jsonl)): 20 questions whose answer is in a
+diagram or a scanned table (a relay's label, a valve between two parts, a note on a flow diagram, a table cell), each
+written from the page image with its page and the label as printed, and 4 control questions on running text.
+
+```sh
+npm run ingest:pages                                  # only for pages not yet in readings.json; needs ANTHROPIC_API_KEY
+npm run eval:multimodal -- --label <name>             # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
+npm test                                              # demo/tests/multimodal.test.ts: scripted models, cached readings
+```
+
+The eval's spend is capped at $3 a run and $10 across its runs ([evals/runs/multimodal-ledger.json](evals/runs/multimodal-ledger.json)).
+
+Results of the committed run ([evals/runs/2026-12-09T20-47-26-multimodal/results.md](evals/runs/2026-12-09T20-47-26-multimodal/results.md), $1.36, 24 cases each asked both ways):
+
+<!-- numbers from evals/runs/2026-12-09T20-47-26-multimodal/results.json -->
+| mode | diagram (12) | table (8) | text controls (4) | all (24) | source page cited |
+|---|---|---|---|---|---|
+| text-only (OCR) | 6/12 | 8/8 | 4/4 | 18/24 | 18/24 |
+| multi-modal | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 |
+
+What it shows: on diagrams the OCR baseline fails half the questions (a relay's label, a valve between two parts,
+a beam angle written with Greek letters and minute marks), and the multi-modal pipeline answers all of them. The
+scanned tables in this handbook are clean print, so the archive's OCR reads them well and both modes pass every table
+question; a poorer scan would separate them. Most of the gain comes from the vision model's reading at ingest: the
+pictures sent at answer time are the top three pictured passages' pages, and in several passing cases the question's
+own page was not among them. One run of 24 cases: repeat it before trusting a small difference.
+
 ## Run it
 
 ```sh
