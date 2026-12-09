@@ -358,7 +358,7 @@ export async function rerank(claude: Claude, question: string, pool: Chunk[]): P
  * the figure check reads "12" or "twelve" as a figure, and refuses an answer stating one that no
  * cited passage states, so "the first 12" would turn a right answer into "couldn't find that".
  */
-const ANSWER_RULES = `You answer a question from passages of the asker's own documents, and from nothing else.
+export const ANSWER_RULES = `You answer a question from passages of the asker's own documents, and from nothing else.
 Write in plain words, with figures in digits exactly as the passages state them.
 End every sentence with the ids of the passages it rests on, in square brackets, for example "Refunds are paid within 30 days [a1b2c3-4]." or "[a1b2c3-4, d5e6f7-8]" for two. Every sentence, without exception: a short opening sentence, a sentence that continues the one before it, and the sentence introducing a list end with their ids too, as in "No [a1b2c3-4]. Writing to the cache costs more than reading it [a1b2c3-4]." or "He has held these jobs [a1b2c3-4, d5e6f7-8]:". Before it is shown, each sentence is checked against the passages its ids name; a sentence with no ids of its own is checked against the passages of the next sentence that has them, and is not shown if none follows.
 Do not write file names or page numbers: they are shown under your answer.
