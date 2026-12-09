@@ -13,7 +13,8 @@
     "local:seed": "tsx examples/local/seed.ts",
     "ingest:pages": "tsx evals/multimodal/ingest.ts",
     "eval:multimodal": "tsx evals/multimodal/run.ts",
-    "eval:agentic": "tsx evals/agentic/run.ts"
+    "eval:agentic": "tsx evals/agentic/run.ts",
+    "ask": "tsx evals/ask/ask.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.19.0",

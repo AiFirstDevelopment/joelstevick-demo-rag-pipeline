@@ -22,21 +22,17 @@
 // A case is only started when what it may cost still fits (MOST_A_CASE); the cases not reached are recorded as
 // not run, never as passes.
 import Anthropic from '@anthropic-ai/sdk'
-import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { AGENT_MODEL, agenticSearch, MAX_STEPS, MAX_TOOL_CALLS } from '../../demo/src/agentic'
-import { ANSWER_MODEL, RERANK_MODEL, claudeFor, claudeStreamFor, type Embed, type Image } from '../../demo/src/models'
-import { askPages, indexPages, passagePages, readingText, type Page, type PageReading } from '../../demo/src/multimodal'
+import { RERANK_MODEL, claudeFor, claudeStreamFor, type Image } from '../../demo/src/models'
+import { askPages, indexPages, passagePages } from '../../demo/src/multimodal'
 import type { Chunk } from '../../demo/src/retrieval'
-import { usageOfStream } from '../trace'
+import { apolloPages, ledgerRun, priced, readLedger, startEmbedder, traceAnthropic } from '../apollo'
 import { scoreCase, type Case } from './score'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
 const RUN_CAP = 3
 const TOTAL_CAP = 10
-
-// $ per million tokens (input, output), Anthropic's list prices as of 2026-12-09. The agent (AGENT_MODEL) is the answer model, Sonnet 5.5.
-const PRICES: Record<string, [number, number]> = { [ANSWER_MODEL]: [2, 10], [RERANK_MODEL]: [0.1, 0.5] }
 
 // What one case may cost at most, held back before it starts: the agentic loop's MAX_STEPS calls, each with up to
 // about 25,000 input tokens (the rules, the question and every tool result so far) and its 4,096 output tokens,
@@ -45,8 +41,6 @@ const PRICES: Record<string, [number, number]> = { [ANSWER_MODEL]: [2, 10], [RER
 // It is an estimate, not a hard limit: very long tool results or the SDK's retries could pass it.
 const MOST_A_CASE = 0.8
 
-const CORPUS = 'evals/corpus/apollo-lm'
-const FILE = 'apollo-lm-handbook'
 const PORT = 8864
 
 // `--flag value` pairs.
@@ -70,74 +64,26 @@ if (!apiKey) {
 
 // The ledger of this eval's runs; no run starts once its total cap is reached.
 const ledgerPath = 'evals/runs/agentic-ledger.json'
-const ledger: { total_usd: number; runs: { id: string; usd: number }[] } = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : { total_usd: 0, runs: [] }
+const ledger = readLedger(ledgerPath)
 if (ledger.total_usd >= TOTAL_CAP) {
   console.error(`The agentic eval budget is spent: $${ledger.total_usd.toFixed(2)} of $${TOTAL_CAP}.`)
   process.exit(1)
 }
 
-// ---- The corpus: each page's reading as text, no pictures, the same for both modes ----
+// ---- The corpus: each page's reading as text, no pictures, the same for both modes (apollo.ts) ----
 
-const pageList = JSON.parse(readFileSync(`${CORPUS}/pages.json`, 'utf8')) as { n: number }[]
-const readings = (JSON.parse(readFileSync(`${CORPUS}/readings.json`, 'utf8')) as { pages: Record<string, { reading: PageReading }> }).pages
-const pages: Page[] = pageList.map((page) => ({ file: FILE, page: page.n, text: readingText(readings[page.n].reading) }))
+const pages = apolloPages().reading
 
-// ---- Tracing the reranker's and the single-shot answer's calls, as the multi-modal eval does ----
-
-interface Call {
-  model: string
-  input_tokens: number
-  output_tokens: number
-}
-const calls: Call[] = []
-const usageReads: Promise<void>[] = []
-const realFetch = globalThis.fetch
-globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-  const response = await realFetch(input, init)
-  if (!url.startsWith('https://api.anthropic.com/')) return response
-  const model = (JSON.parse(String(init?.body ?? '{}')) as { model: string }).model
-  // A streamed reply (the single-shot answer) carries its usage in its events: read a clone to its end.
-  if ((response.headers.get('content-type') ?? '').includes('text/event-stream')) {
-    usageReads.push(response.clone().text().then((body) => {
-      const usage = usageOfStream(body)
-      calls.push({ model, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens })
-    }, () => {
-      calls.push({ model, input_tokens: 0, output_tokens: 0 })
-    }))
-    return response
-  }
-  // A JSON reply (the reranker) carries it in the body.
-  const body = (await response.clone().json().catch(() => ({}))) as { usage?: { input_tokens?: number; output_tokens?: number } }
-  calls.push({ model, input_tokens: body.usage?.input_tokens ?? 0, output_tokens: body.usage?.output_tokens ?? 0 })
-  return response
-}
-const priced = (model: string, input: number, output: number) => ((PRICES[model]?.[0] ?? 0) * input + (PRICES[model]?.[1] ?? 0) * output) / 1e6
-const cost = (some: Call[]) => some.reduce((sum, c) => sum + priced(c.model, c.input_tokens, c.output_tokens), 0)
+// Every Anthropic call made through fetch (the reranker's and the single-shot answer's), with its tokens (apollo.ts).
+const trace = traceAnthropic()
 
 // The agent's calls go through the official SDK, with the unwrapped fetch: their usage is read from each
-// response (`AgentAnswer.usage`), so the wrapper above must not count them a second time.
-const client = new Anthropic({ apiKey, fetch: realFetch, maxRetries: 2, timeout: 120_000 })
+// response (`AgentAnswer.usage`), so the trace must not count them a second time.
+const client = new Anthropic({ apiKey, fetch: trace.realFetch, maxRetries: 2, timeout: 120_000 })
 
 // ---- The embedding Worker (bge-m3), the multi-modal eval's own ----
 
-const worker = spawn('npx', ['wrangler', 'dev', '-c', 'evals/multimodal/wrangler.toml', '--port', String(PORT), '--inspector-port', '9364'], { stdio: ['ignore', 'pipe', 'pipe'] })
-const log: string[] = []
-worker.stdout.on('data', (d) => log.push(String(d)))
-worker.stderr.on('data', (d) => log.push(String(d)))
-process.on('exit', () => worker.kill('SIGTERM'))
-
-const embed: Embed = async (texts) => {
-  const response = await realFetch(`http://localhost:${PORT}/embed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texts }) })
-  if (!response.ok) throw new Error(`embed ${response.status}: ${await response.text()}`)
-  return response.json()
-}
-for (let i = 0; ; i++) {
-  if (i > 120) throw new Error(`the embedding Worker did not start:\n${log.join('')}`)
-  if (await embed(['ready']).then(() => true, () => false)) break
-  await new Promise((r) => setTimeout(r, 1000))
-}
-
+const { embed, stop } = await startEmbedder(PORT, trace.realFetch)
 const index = await indexPages(pages, embed)
 console.log(`indexed: ${index.chunks.length} chunks`)
 
@@ -150,15 +96,9 @@ const image = async (): Promise<Image> => {
 
 const cases = readFileSync(SETS[set], 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as Case).filter((c) => only === null || only.has(c.id))
 const runId = `${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${label}`
-const runEntry = { id: runId, usd: 0 }
-ledger.runs.push(runEntry)
 const startTotal = ledger.total_usd
+const record = ledgerRun(ledgerPath, ledger, runId)
 let spent = 0
-const saveLedger = () => {
-  runEntry.usd = Number(spent.toFixed(4))
-  ledger.total_usd = Number((startTotal + spent).toFixed(4))
-  writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + '\n')
-}
 
 /** The pages the cited passages hold, each once, in order: a widened passage counts for each page in it. */
 const pagesOf = (cited: Chunk[]) => [...new Set(cited.flatMap(passagePages))].sort((a, b) => a - b)
@@ -174,12 +114,12 @@ for (const c of cases) {
   }
 
   // Single-shot: one retrieval on the question, one answer.
-  let before = calls.length
+  let before = trace.calls.length
   let started = Date.now()
   const single = await askPages(c.question, index, { claude: claudeFor(apiKey), stream: claudeStreamFor(apiKey), embed, image })
-  await Promise.all(usageReads.splice(0))
+  await trace.settle()
   const singleMs = Date.now() - started
-  const singleUsd = cost(calls.slice(before))
+  const singleUsd = trace.costSince(before)
   const singleCited = pagesOf(single.cited)
   results.push({
     id: c.id, kind: c.kind, mode: 'single-shot', question: c.question, ...scoreCase(c, single.answer, singleCited, unitsOf(single.shown)),
@@ -187,11 +127,11 @@ for (const c of cases) {
   })
 
   // Agentic: the loop, its reranks traced by the fetch wrapper and its own calls by their usage.
-  before = calls.length
+  before = trace.calls.length
   started = Date.now()
   const agent = await agenticSearch(c.question, index, { create: (params) => client.messages.create(params), claude: claudeFor(apiKey), embed })
   const agentMs = Date.now() - started
-  const agentUsd = cost(calls.slice(before)) + priced(AGENT_MODEL, agent.usage.input_tokens, agent.usage.output_tokens)
+  const agentUsd = trace.costSince(before) + priced(AGENT_MODEL, agent.usage.input_tokens, agent.usage.output_tokens)
   const agentCited = pagesOf(agent.cited)
   results.push({
     id: c.id, kind: c.kind, mode: 'agentic', question: c.question, ...scoreCase(c, agent.answer, agentCited, unitsOf(agent.shown)),
@@ -200,11 +140,11 @@ for (const c of cases) {
   })
 
   spent += singleUsd + agentUsd
-  saveLedger()
+  record(spent)
   const line = (r: Record<string, unknown>) => `${String(r.pass ? 'pass' : 'fail').padEnd(4)} pages ${JSON.stringify(r.cited_pages)}`
   console.log(`${c.id.padEnd(6)} single ${line(results[results.length - 2])}  agentic ${line(results[results.length - 1])} ${agent.steps} steps ${agent.toolCalls} calls $${(singleUsd + agentUsd).toFixed(3)}`)
 }
-worker.kill('SIGTERM')
+stop()
 
 // ---- The results ----
 
