@@ -310,24 +310,26 @@ npm test                                              # demo/tests/multimodal.te
 
 The eval's spend is capped at $4 a run and $10 across its runs ([evals/runs/multimodal-ledger.json](evals/runs/multimodal-ledger.json)).
 
-Results of the committed run ([evals/runs/2026-12-09T21-02-43-three-modes/results.md](evals/runs/2026-12-09T21-02-43-three-modes/results.md), $1.73, 24 cases each asked three ways):
+Results of the committed run ([evals/runs/2026-12-09T21-13-05-three-modes/results.md](evals/runs/2026-12-09T21-13-05-three-modes/results.md), $1.73, 24 cases each asked three ways):
 
-<!-- numbers from evals/runs/2026-12-09T21-02-43-three-modes/results.json -->
+<!-- numbers from evals/runs/2026-12-09T21-13-05-three-modes/results.json -->
 | mode | diagram (12) | table (8) | text controls (4) | all (24) | facts stated | source page cited | spend |
 |---|---|---|---|---|---|---|---|
-| text-only (OCR) | 4/12 | 8/8 | 4/4 | 16/24 | 18/24 | 17/24 | $0.46 |
+| text-only (OCR) | 5/12 | 8/8 | 4/4 | 17/24 | 18/24 | 18/24 | $0.46 |
 | reading, no pictures | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.46 |
 | multi-modal | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.81 |
 
-What it shows: on diagrams the OCR baseline passes 4 of 12 (it misses a relay's label, a valve between two parts, a
-beam angle written with Greek letters and minute marks); two more of its answers state the right figure but cite
-another page (mm-08's count of pilot valves from the text on page 348, mm-12's filter rating from the table on page
-385), so they do not pass. The vision model's reading alone passes all 24, and sending the page images as well
-passes the same 24: in this run the whole gain comes from the reading at ingest, and the pictures add nothing the
-eval measures while nearly doubling the answer's cost ($0.81 against $0.46). The multi-modal mode did send each
-picture question's own page image (20 of 20). The scanned tables in this handbook are clean print, so the archive's
-OCR reads them well and every mode passes every table question; a poorer scan would separate them. One run of 24
-cases: repeat it before trusting a small difference.
+What it shows: on diagrams the OCR baseline passes 5 of 12 (it misses a relay's label, a valve between two parts, a
+beam angle written with Greek letters and minute marks); one more of its answers states the right figure but cites
+another page (mm-12's filter rating from the table on page 385), so it does not pass. The vision model's reading alone
+passes all 24, and sending the page images as well passes the same 24: in this run the whole gain comes from the
+reading at ingest, and the pictures add nothing the eval measures while nearly doubling the answer's cost ($0.81
+against $0.46). The multi-modal mode did send each picture question's own page image (20 of 20); for mm-06 it sent
+the images of both page 200 and page 201, where the run before this fix sent page 200's alone. The scanned tables in this
+handbook are clean print, so the archive's OCR reads them well and every mode passes every table question; a poorer
+scan would separate them. Between this run and the one before it, OCR's mm-08 went from fail to pass (the same four
+pilot valves, cited this time to page 201 as well as page 348). One run of 24 cases is noisy: repeat it before trusting
+a small difference.
 
 ## Run it
 
