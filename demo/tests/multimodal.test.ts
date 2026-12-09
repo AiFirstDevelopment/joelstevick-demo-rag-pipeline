@@ -294,6 +294,8 @@ describe('scoring an answer against the golden set', () => {
 
   it('matches a figure with its unit, and a word with its plural but not a longer word', () => {
     expect(mentions('The divider receives 128 KPPS.', '128 kpps')).toBe(true)
+    expect(mentions('A 115-volt supply.', '115 volt')).toBe(true)
+    expect(mentions('A 115 volt supply.', '115-volt')).toBe(true)
     expect(mentions('It draws 44 watts dc.', '44 watt')).toBe(true)
     expect(mentions('A 128-bit word, 4 kpps.', '128 kpps')).toBe(false)
     expect(mentions('It shows fourteen.', 'four')).toBe(false)

@@ -289,7 +289,7 @@ reading changes the text, reading to multi-modal adds the pictures.
 
 **Scoring** ([evals/multimodal/score.ts](evals/multimodal/score.ts)). A fact is stated when one of its match terms is
 in the shown answer as a whole term with its unit (`128 kpps`, `19°` and `45'`), so `12` does not match `120` and `5`
-does not match `0.5`. A case passes when every fact is stated and a passage the answer cites holds the question's
+does not match `0.5`; case and hyphens do not matter (`115-volt` matches `115 volt`). A case passes when every fact is stated and a passage the answer cites holds the question's
 page; an answer with the right figure cited to another page counts under "facts stated" but does not pass.
 
 **The golden set** ([evals/multimodal/cases.jsonl](evals/multimodal/cases.jsonl)): 20 questions whose answer is in a
