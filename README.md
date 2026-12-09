@@ -343,88 +343,94 @@ the same 40 pages of the Apollo LM handbook as above, read by the vision model, 
 **The tools** ([TOOLS](demo/src/agentic.ts#L71), each with a description the model reads to decide when to call it,
 and a JSON Schema held with `strict: true`):
 
-- `search(query)` ([`searchTool`](demo/src/agentic.ts#L232)): the single-shot ask's own retrieval on the model's query
+- `search(query)` ([`searchTool`](demo/src/agentic.ts#L248)): the single-shot ask's own retrieval on the model's query
   instead of the question: the query's nearest chunks by bge-m3 fused with BM25's into a pool of 48, the Haiku rerank,
-  and the best 5 passages returned, each under its id and page (`[p365-2] (page 365)`).
-- `read_page(page)` ([`readPageTool`](demo/src/agentic.ts#L243)): every passage of one page, in order. For a page the
+  and the best 5 passages returned, each under its id and page (`[p365-2] (page 365)`), not widened. The single-shot
+  ask is given more per search: the reranker's best 12, each widened by its neighbouring chunks; the agent gets 5
+  unwidened passages a search and searches again or reads the page when it needs more.
+- `read_page(page)` ([`readPageTool`](demo/src/agentic.ts#L259)): every passage of one page, in order. For a page the
   corpus does not hold it returns an error that lists the pages it does.
 
-**The loop** ([`agenticSearch`](demo/src/agentic.ts#L146)) calls the Messages API through the official Anthropic SDK
+**The loop** ([`agenticSearch`](demo/src/agentic.ts#L152)) calls the Messages API through the official Anthropic SDK
 (`client.messages.create`), with the model, the agent's rules ([AGENT_RULES](demo/src/agentic.ts#L100): how to search
-and when to stop, then the pipeline's own answer rules), both tools and the whole conversation so far. Each reply
+and when to stop, then the pipeline's own answer rules, [ANSWER_RULES](demo/src/models.ts), word for word the rules the
+single-shot answer is written under), both tools and the whole conversation so far. Each reply
 either holds `tool_use` blocks or it does not:
 
-- With tool calls, the loop runs each one ([`runTool`](demo/src/agentic.ts#L214)), which checks the input against the
+- With tool calls, the loop runs each one ([`runTool`](demo/src/agentic.ts#L230)), which checks the input against the
   tool's schema first. The reply goes back into the conversation whole, and every call gets a `tool_result` with the
   same `tool_use_id`. A failed call (a page that is not there, an unknown tool, the embedding model down) becomes a
   result with `is_error: true` and the reason, so the model reads it and tries something else; the loop does not end.
 - Without tool calls, the reply is the answer, and the loop ends: the model has stopped itself. A reply that stopped
   for another reason (cut off at `max_tokens`, or a refusal) also ends the loop, and its tool calls are not run, since
-  one cut off mid-input would carry a partial input.
+  one cut off mid-input would carry a partial input. The run records its `stop_reason` and labels it `cut-off` or
+  `refusal` ([`stoppedBy`](demo/src/agentic.ts#L217)), not as an answer.
 
 **The caps**, in code, so the loop ends whatever the model does: at most 8 model calls (`MAX_STEPS`) and 12 tool calls
 (`MAX_TOOL_CALLS`) a question. A tool call past the budget is not run; it is answered with an error saying the
 budget is spent. When either cap is reached, the next call is sent with `tool_choice: {type: "none"}`
-([line 165](demo/src/agentic.ts#L165)), which lets the model answer but not call a tool, so a model that keeps searching
+([line 171](demo/src/agentic.ts#L171)), which lets the model answer but not call a tool, so a model that keeps searching
 still answers from what it found.
 
-**The answer is checked as every answer is** ([`checkReply`](demo/src/agentic.ts#L262), the same `units` and
-`checkUnits` as `askPages`): each sentence must cite passages a tool returned in this loop (a sentence without ids is
+**The answer is checked as every answer is** ([`checkReply`](demo/src/check.ts#L441), one function that `askPages`
+calls too): each sentence must cite passages a tool returned in this loop (a sentence without ids is
 held and checked with the next one that has them), and every figure in it must be in a passage it cites. The first
 sentence that fails ends the answer there.
 
 **The model** is Claude Sonnet 5.5, the pipeline's answer model, so the eval compares two ways of searching and not two
 models; it costs half what Opus 5.5 does, and a loop sends the whole conversation again on every call.
 
-**The golden set** ([evals/agentic/cases.jsonl](evals/agentic/cases.jsonl)): 16 questions whose answer is on two or
+**The golden sets.** The original set ([evals/agentic/cases.jsonl](evals/agentic/cases.jsonl)): 16 questions whose answer is on two or
 three pages, written by reading the pages: compare a value across two tables (the descent and ascent engines'
 nozzle diameters), follow a reference (the DECA's power supply takes d-c power from the ATCA; the EPS diagram gives
 the inverters' sync pulses), or combine a restriction in text with a figure in a table; and 3 single-page controls.
-Each fact names its page, and a test checks that one of its match terms is in that page's reading. **Scoring**
-([evals/agentic/score.ts](evals/agentic/score.ts)) states a fact as the multi-modal eval does (a whole term with its
-unit), and passes a case only when every fact is stated and every fact's page is cited. It reads the answer as shown:
-a case whose last sentence was refused still passes when what was shown before it holds every fact.
+The agent's rules were tuned on this set, by reading its failures, so it is not a fair test of them. The held-out set
+([evals/agentic/heldout.jsonl](evals/agentic/heldout.jsonl)): 15 questions written blind, from the corpus alone, by a
+writer that had seen no run and no failure, and not edited after any result: 8 multi-hop questions where the second
+lookup depends on what the first finds (the question names a switch or a line; only one page says which relay or
+part it is, and another page gives that part's value), 3 compare, 2 combine and 2 controls. Every figure's match term
+carries its unit. Each fact names its page and every other page that states it (`or_pages`), and a test checks that
+one of its match terms is in each of those pages' readings. **Scoring** ([evals/agentic/score.ts](evals/agentic/score.ts))
+states a fact as the multi-modal eval does (one of its match terms as a whole term, so `12` does not match `120`; the
+original set also has bare figures and names, `10,730` and `k14`), and passes a case only when every fact is stated
+and, for every fact, a shown sentence that states it cites its page: two facts with the same figure on two pages
+(ag-07's 333 psia) each need a sentence citing their own page. It reads the answer as shown: a case whose last
+sentence was refused still passes when what was shown before it holds every fact.
 
 ```sh
-npm run eval:agentic -- --label <name>   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
+npm run eval:agentic -- --label <name> [--set heldout]   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
 npm test                                 # demo/tests/agentic.test.ts: a scripted model returning tool_use blocks
 ```
 
-The eval's spend is capped at $3 a run and $5 across its runs ([evals/runs/agentic-ledger.json](evals/runs/agentic-ledger.json));
+The eval's spend is capped at $3 a run and $10 across its runs ([evals/runs/agentic-ledger.json](evals/runs/agentic-ledger.json));
 a case starts only when its most possible cost ($0.80) still fits. Each agentic question's trace, every query and every
 page read, is in the run.
 
-Results of the committed run ([evals/runs/2026-12-09T21-34-42-answer-rules/results.md](evals/runs/2026-12-09T21-34-42-answer-rules/results.md), $0.77, 19 cases each asked both ways):
+Both modes answer under the same rules: the two lines first written for the agent alone (at most four sentences; each
+figure as a passage prints it) are in ANSWER_RULES, and the prompts were frozen before these runs. Results, the
+held-out set run three times and the original set once:
 
-<!-- numbers from evals/runs/2026-12-09T21-34-42-answer-rules/results.json -->
-| mode | multi-page (16) | controls (3) | all (19) | every page cited | pages cited | steps | tool calls | latency | cost |
-|---|---|---|---|---|---|---|---|---|---|
-| single-shot | 14/16 | 3/3 | 17/19 | 17/19 | 2.4 | 1.0 | 0 | 3.3 s | $0.019 |
-| agentic | 16/16 | 3/3 | 19/19 | 19/19 | 2.1 | 2.1 | 2.2 | 8.6 s | $0.022 |
+<!-- numbers from evals/runs/2026-12-09T22-11-03-heldout-1, 2026-12-09T22-14-43-heldout-2, 2026-12-09T22-18-10-heldout-3 and 2026-12-09T22-21-59-original-shared-rules, results.json -->
+| set | mode | passes, mean | range | multi-hop (8), mean | steps | tool calls | latency | cost |
+|---|---|---|---|---|---|---|---|---|
+| held-out (15), 3 runs | single-shot | 14.7/15 | 14-15 | 7.7/8 | 1.0 | 0 | 4.1 s | $0.020 |
+| held-out (15), 3 runs | agentic | 12.7/15 | 12-13 | 6.7/8 | 2.3 | 2.3 | 9.4 s | $0.026 |
+| original (19), 1 run | single-shot | 18/19 | | | 1.0 | 0 | 3.5 s | $0.019 |
+| original (19), 1 run | agentic | 17/19 | | | 2.1 | 2.1 | 7.8 s | $0.021 |
 
-Steps, tool calls, pages cited, latency and cost are means per question. One real trace (ag-07, "Compare the propellant
-tank proof pressures of the reaction control subsystem, the ascent propulsion section and the descent propulsion
-section."): the model searched three times in its first reply, once per system, then read page 417, then answered.
+Steps, tool calls, latency and cost are means per question. The four runs cost $2.79.
 
-```
-step 1: search("RCS propellant tank proof pressure")                     -> pages 417, 365, 386
-step 1: search("ascent propulsion propellant tank proof pressure")       -> pages 365, 417, 386
-step 1: search("descent propulsion propellant tank proof pressure")      -> pages 365, 386, 417, 385
-step 2: read_page(417)                                                   -> page 417
-answer: RCS 333 psia; ascent 333 psia; descent 360 psia (cites pages 365, 386, 417)
-```
-
-What it shows: on this set the single-shot ask already cites both pages most of the time. Its two misses were answers
-cut short, not searches: ag-03 and ag-15 stopped at a sentence the check refused (`uncited` and `ungrounded`), so the
-second engine's figures were never shown. The agent passed all 19, splitting each
-comparison into one search per side, at 2.6 times the latency and 16% more cost ($0.022 against $0.019). Two of its
-passes (ag-07, ag-16) had a last sentence refused and not shown, as did two single-shot passes (ag-12, ag-16). The run before it
-([2026-12-09T21-28-13-two-modes](evals/runs/2026-12-09T21-28-13-two-modes/results.md)) is the other half of the
-story: there the agent passed 14 of 19 and single-shot all 19, because the agent's answers ran past four sentences or
-stated figures it had worked out ("25 inches wider"), which no passage prints, and the check refused them. Two lines
-were added to its rules (at most four sentences or a list; each figure as a passage prints it), and in the next run
-all five passed, though ag-16's answer still ran past four sentences and lost its last one. Two runs of 19
-cases: the difference between the modes is a few questions, so repeat before trusting it.
+What it shows: on questions it was not tuned on, agentic search does not beat the single-shot ask; it does slightly
+worse, two cases a run, at about 2.3 times the latency and 30% more cost. The gap is small and the runs vary by a case
+or two, so the honest reading is no gain, not a proven loss. On the original 19, with the rules now shared, the two
+modes are a case apart (18 and 17), within the noise; the earlier 19 against 17 for the agent came from rules only it
+had. Single-shot's one retrieval already brings back both pages for these questions, multi-hop ones included: it is
+given the reranker's best 12 passages, each widened by its neighbours, against the agent's 5 unwidened a search, on a
+40-page corpus where the second page is rarely far from the first. The agent's misses were not searches that failed:
+its traces found the pages, and it then wrote sentences the check refused, most often an uncited sentence about where
+it found a figure ("The RCS figure is on page 417 ... so I'm citing that."), held and refused with the next cited one
+(`ungrounded`), or a fifth sentence (`overlong`). A corpus too large for one search to cover, or questions whose second
+hop shares no words with the first, would test the agent where it should help; this set does not.
 
 ## Run it
 
