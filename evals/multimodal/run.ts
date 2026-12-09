@@ -22,7 +22,8 @@
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { ANSWER_MODEL, RERANK_MODEL, claudeFor, claudeStreamFor, type Embed, type Image } from '../../demo/src/models'
-import { askPages, indexPages, pictured, readingText, type Page, type PageAnswer, type PageIndex, type PageReading } from '../../demo/src/multimodal'
+import { askPages, indexPages, passagePages, pictured, readingText, type Page, type PageAnswer, type PageIndex, type PageReading } from '../../demo/src/multimodal'
+import type { Chunk } from '../../demo/src/retrieval'
 import { usageOfStream } from '../trace'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
@@ -165,8 +166,9 @@ const norm = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
 function score(c: Case, mode: string, asked: PageAnswer, usd: number) {
   const facts = c.required_facts.map((f) => ({ fact: f.fact, met: f.match.some((m) => norm(asked.answer).includes(norm(m))) }))
   const page = c.sources[0].page
-  // A widened passage spans pages `page` to `lastPage`.
-  const has = (chunks: { page: number; lastPage?: number }[]) => chunks.some((chunk) => chunk.page <= page && page <= (chunk.lastPage ?? chunk.page))
+  // Whether any of these passages holds the case's page: each passage's own list of pages
+  // (`passagePages`), so a widened passage counts only for pages whose text is in it.
+  const has = (chunks: Chunk[]) => chunks.some((chunk) => passagePages(chunk).includes(page))
   const answered = asked.answer !== ''
   return {
     id: c.id, mode, category: c.category, question: c.question,

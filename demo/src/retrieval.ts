@@ -21,6 +21,8 @@ export interface Chunk {
   seq?: number | null
   /** The last page of a widened passage that runs past `page`. */
   lastPage?: number
+  /** A widened passage only: every page its chunks came from, once each, in order. */
+  pages?: number[]
   /**
    * Multi-modal search only (multimodal.ts): the page image this chunk was read from, when the page
    * holds a diagram or a table, so the answer can be sent the picture as well as the words.

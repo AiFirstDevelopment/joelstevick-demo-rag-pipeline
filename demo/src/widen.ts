@@ -96,12 +96,15 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
     }
 
     // A run is one passage, under its given chunk's id, spanning the run's pages, the texts joined.
+    // `pages` lists each page once (a Set drops repeats and keeps the run's order), so a caller can
+    // ask which pages a passage holds without assuming every page from `page` to `lastPage` is in it.
     const pages = run.map((c) => c.page)
     passages.push({
       id: chunk.id,
       file: chunk.file,
       page: Math.min(...pages),
       lastPage: Math.max(...pages),
+      pages: [...new Set(pages)],
       text: run.map((c) => c.text).join('\n'),
       // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, with
       // the page it shows, so the answer still sees the picture the chosen chunk was read from.

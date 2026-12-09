@@ -196,6 +196,13 @@ export function nearest(index: PageIndex, values: Vector, topK: number): string[
     .map((hit) => hit.id)
 }
 
+/**
+ * The pages a passage's text came from: a widened passage lists them (`pages`, set by widen.ts);
+ * a chunk that was not widened is its one page. The eval reads it to ask whether a cited passage
+ * holds the page a question's answer is on.
+ */
+export const passagePages = (chunk: Chunk): number[] => chunk.pages ?? [chunk.page]
+
 /** At most this many page images go with one answer: each is about 1,600 input tokens, and three diagrams are more than one question needs. */
 export const MAX_PICTURES = 3
 

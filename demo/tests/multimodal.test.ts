@@ -10,7 +10,7 @@ import pagesList from '../../evals/corpus/apollo-lm/pages.json'
 import readingsFile from '../../evals/corpus/apollo-lm/readings.json'
 import { ANSWER_MODEL, claudeStreamFor, PICTURE_RULES, userContent, type Claude, type ClaudeStream, type Image } from '../src/models'
 import {
-  askPages, indexPages, MAX_PICTURES, pageChunks, pictured, picturesFor, readingText, readPage, VISION_MODEL, type Page, type PageReading,
+  askPages, indexPages, MAX_PICTURES, pageChunks, passagePages, pictured, picturesFor, readingText, readPage, VISION_MODEL, type Page, type PageReading,
 } from '../src/multimodal'
 import type { Chunk } from '../src/retrieval'
 import { widen } from '../src/widen'
@@ -164,6 +164,22 @@ describe('answer: page images go with the passages', () => {
     const [widened] = widen([all[1]], all)
     expect([widened.id, widened.page, widened.lastPage]).toEqual(['p201-1', 200, 201])
     expect(picturesFor([widened])).toEqual([{ image: 'n201.jpg', file: 'f', page: 201 }])
+  })
+
+  it('lists the pages a passage holds, so a cited passage counts only for pages whose text is in it', () => {
+    const all = pageChunks([
+      { file: 'f', page: 200, text: 'Sheet one.' },
+      { file: 'f', page: 201, text: 'Sheet two.' },
+      { file: 'f', page: 340, text: 'Something else.' },
+    ])
+    const [widened] = widen([all[0]], all)
+    expect(passagePages(widened)).toEqual([200, 201])
+    // A chunk that was not widened is its one page.
+    expect(passagePages(all[2])).toEqual([340])
+    // Pages 201 and 340 are given together but stay apart: no passage claims the pages between them.
+    const passages = widen([all[1], all[2]], all)
+    expect(passages.flatMap(passagePages)).toEqual([200, 201, 340])
+    expect(passages.some((passage) => passagePages(passage).includes(250))).toBe(false)
   })
 
   it('answers from a diagram page with its picture, its sentence checked against the passages', async () => {
