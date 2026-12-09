@@ -25,9 +25,10 @@
  *      states, and the sentence is not shown.
  *
  * `askPages` runs the stages in order over pages held in memory, for the eval harness
- * (evals/multimodal/run.ts) and the tests (demo/tests/multimodal.test.ts). With `mode: 'text'`
- * the same function answers from the archive's OCR text and sends no pictures: the baseline the
- * eval compares against.
+ * (evals/multimodal/run.ts) and the tests (demo/tests/multimodal.test.ts). It has no mode of its
+ * own: what it is given decides. Pages whose text is the archive's OCR and that carry no image
+ * give the eval's text-only baseline; the vision model's readings without their images give its
+ * reading mode; the readings with their images give multi-modal.
  */
 import { checkUnits, uncited, units, type Counts, type RawUnit } from './check'
 import { chunkPage } from './chunks'
@@ -203,7 +204,13 @@ export function nearest(index: PageIndex, values: Vector, topK: number): string[
  */
 export const passagePages = (chunk: Chunk): number[] => chunk.pages ?? [chunk.page]
 
-/** At most this many page images go with one answer: each is about 1,600 input tokens, and three diagrams are more than one question needs. */
+/**
+ * At most this many page images go with one answer. An image costs one input token per 28 × 28
+ * pixel tile: ceil(width / 28) × ceil(height / 28). A page scan of the corpus is 1,200 × 1,533
+ * pixels, within the answer model's limits (2,576 pixels on the long edge, 4,784 tokens), so it is
+ * sent as it is: ceil(1200 / 28) × ceil(1533 / 28) = 43 × 55 = 2,365 tokens. Three pages are about
+ * 7,100 tokens, and three diagrams are more than one question needs.
+ */
 export const MAX_PICTURES = 3
 
 /**
