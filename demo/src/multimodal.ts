@@ -206,10 +206,11 @@ export const passagePages = (chunk: Chunk): number[] => chunk.pages ?? [chunk.pa
 
 /**
  * At most this many page images go with one answer. An image costs one input token per 28 × 28
- * pixel tile: ceil(width / 28) × ceil(height / 28). A page scan of the corpus is 1,200 × 1,533
- * pixels, within the answer model's limits (2,576 pixels on the long edge, 4,784 tokens), so it is
- * sent as it is: ceil(1200 / 28) × ceil(1533 / 28) = 43 × 55 = 2,365 tokens. Three pages are about
- * 7,100 tokens, and three diagrams are more than one question needs.
+ * pixel tile: ceil(width / 28) × ceil(height / 28). The corpus's page scans are 1,200 pixels wide
+ * and 1,524 to 1,554 tall, within the answer model's limits (2,576 pixels on the long edge, 4,784
+ * tokens), so each is sent as it is: 43 tiles across (ceil(1200 / 28)) by 55 or 56 down
+ * (ceil(1524 / 28) = 55, ceil(1554 / 28) = 56), 2,365 to 2,408 tokens. Three pages are at most
+ * about 7,200 tokens, and three diagrams are more than one question needs.
  */
 export const MAX_PICTURES = 3
 
