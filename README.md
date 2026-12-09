@@ -414,7 +414,7 @@ held-out set run three times and the original set once:
 | set | mode | passes, mean | range | multi-hop (8), mean | steps | tool calls | latency | cost |
 |---|---|---|---|---|---|---|---|---|
 | held-out (15), 3 runs | single-shot | 14.7/15 | 14-15 | 7.7/8 | 1.0 | 0 | 4.1 s | $0.020 |
-| held-out (15), 3 runs | agentic | 12.7/15 | 12-13 | 6.7/8 | 2.3 | 2.3 | 9.4 s | $0.026 |
+| held-out (15), 3 runs | agentic | 12.7/15 | 12-13 | 6.7/8 | 2.4 | 2.3 | 9.4 s | $0.026 |
 | original (19), 1 run | single-shot | 18/19 | | | 1.0 | 0 | 3.5 s | $0.019 |
 | original (19), 1 run | agentic | 17/19 | | | 2.1 | 2.1 | 7.8 s | $0.021 |
 
@@ -427,9 +427,9 @@ modes are a case apart (18 and 17), within the noise; the earlier 19 against 17 
 had. Single-shot's one retrieval already brings back both pages for these questions, multi-hop ones included: it is
 given the reranker's best 12 passages, each widened by its neighbours, against the agent's 5 unwidened a search, on a
 40-page corpus where the second page is rarely far from the first. The agent's misses were not searches that failed:
-its traces found the pages, and it then wrote sentences the check refused, most often an uncited sentence about where
-it found a figure ("The RCS figure is on page 417 ... so I'm citing that."), held and refused with the next cited one
-(`ungrounded`), or a fifth sentence (`overlong`). A corpus too large for one search to cover, or questions whose second
+its traces found the pages, and it then wrote sentences the check refused, most often an uncited opening sentence,
+either a summary or a note on where it found a figure ("The RCS figure is on page 417 ... so I'm citing that."),
+checked with the next cited one and refused (`ungrounded`), or a fifth sentence (`overlong`). A corpus too large for one search to cover, or questions whose second
 hop shares no words with the first, would test the agent where it should help; this set does not.
 
 ## Run it
