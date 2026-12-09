@@ -10,9 +10,12 @@
     "eval": "node evals/run.mjs",
     "search": "tsx examples/search-loop/main.ts",
     "local": "wrangler d1 execute DB --local --file demo/schema.sql -c demo/wrangler.local.toml && wrangler dev -c demo/wrangler.local.toml",
-    "local:seed": "tsx examples/local/seed.ts"
+    "local:seed": "tsx examples/local/seed.ts",
+    "ingest:pages": "tsx evals/multimodal/ingest.ts",
+    "eval:multimodal": "tsx evals/multimodal/run.ts"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.19.0",
     "@cloudflare/vitest-pool-workers": "0.12.21",
     "@cloudflare/workers-oauth-provider": "1.2.4",
     "@cloudflare/workers-types": "4.20260702.1",

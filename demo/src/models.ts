@@ -24,7 +24,41 @@ export type Claude = (request: {
   timeoutMs: number
   /** How hard the model thinks, where the model's default does not fit. */
   effort?: 'low'
+  /** Pictures sent before the text, each after a line naming it (multimodal.ts). */
+  images?: LabelledImage[]
 }) => Promise<unknown>
+
+/**
+ * A picture for Claude to read, as the Messages API takes it inline: the image's bytes in base64
+ * and its media type. The page scans of the multi-modal corpus are JPEGs.
+ */
+export interface Image {
+  mediaType: 'image/jpeg' | 'image/png'
+  data: string
+}
+
+/** A picture and the line of text sent just before it, which tells the model what it is ("Page 200 of the handbook"). */
+export interface LabelledImage {
+  label: string
+  image: Image
+}
+
+/**
+ * The user turn's content. Text alone is a plain string, exactly as before pictures; with pictures
+ * it is a list of content blocks: for each picture a text block with its label, then the image
+ * block itself (`source.type` base64), and the prompt's text last, so the question comes after
+ * everything it is about.
+ */
+export function userContent(user: string, images: LabelledImage[] = []): string | unknown[] {
+  if (images.length === 0) return user
+  return [
+    ...images.flatMap(({ label, image }) => [
+      { type: 'text', text: label },
+      { type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } },
+    ]),
+    { type: 'text', text: user },
+  ]
+}
 
 /**
  * Claude's reply as it is written: the text, a piece at a time, through the Messages API's
@@ -39,6 +73,8 @@ export type ClaudeStream = (request: {
   user: string
   maxTokens: number
   timeoutMs: number
+  /** Pictures sent before the text (`userContent`): the page images of the passages that come from a diagram or a table. */
+  images?: LabelledImage[]
 }) => AsyncIterable<string>
 
 /** An embedding: one text as a point in the embedding model's space (bge-m3: 1,024 numbers). */
@@ -68,7 +104,7 @@ export interface Models {
 
 /** Claude through the Messages API, with structured output and no retries. */
 export function claudeFor(apiKey: string | undefined): Claude {
-  return async ({ model, system, user, schema, maxTokens, timeoutMs, effort }) => {
+  return async ({ model, system, user, schema, maxTokens, timeoutMs, effort, images }) => {
     // No key: throw at once, so the caller degrades exactly as it does when the model fails.
     if (apiKey === undefined || apiKey === '') throw new Error('no ANTHROPIC_API_KEY')
 
@@ -82,7 +118,8 @@ export function claudeFor(apiKey: string | undefined): Claude {
         model,
         max_tokens: maxTokens,
         system,
-        messages: [{ role: 'user', content: user }],
+        // The prompt, with any pictures before it (`userContent`).
+        messages: [{ role: 'user', content: userContent(user, images) }],
         // Structured output: the schema makes the reply JSON of this shape, so `JSON.parse` below is enough.
         output_config: { format: { type: 'json_schema', schema }, ...(effort === undefined ? {} : { effort }) },
       }),
@@ -117,7 +154,7 @@ export function claudeFor(apiKey: string | undefined): Claude {
  * event (the API overloaded mid-reply) throws, which the caller treats as the model failing.
  */
 export function claudeStreamFor(apiKey: string | undefined): ClaudeStream {
-  return async function* ({ model, system, user, maxTokens, timeoutMs }) {
+  return async function* ({ model, system, user, maxTokens, timeoutMs, images }) {
     // No key: throw on the stream's first read, so the caller degrades exactly as it does when the model fails.
     if (apiKey === undefined || apiKey === '') throw new Error('no ANTHROPIC_API_KEY')
 
@@ -129,7 +166,8 @@ export function claudeStreamFor(apiKey: string | undefined): ClaudeStream {
       signal: AbortSignal.timeout(timeoutMs),
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       // No `output_config`: the answer is plain text with inline citations (ANSWER_RULES), not JSON.
-      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }], stream: true }),
+      // The prompt goes with any pictures before it (`userContent`): a plain string when there are none.
+      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: userContent(user, images) }], stream: true }),
     })
 
     // An error reply (a bad key, a rate limit) is one JSON body, not a stream; its message is kept.
@@ -331,11 +369,20 @@ If no passage answers the question, write nothing at all.
 Never write that the passages or the documents do not say something: you see only some of them, so write nothing instead.`
 
 /**
+ * Added to the answer rules when page images go with the passages (multimodal.ts). A passage read
+ * from a diagram or a table is a description of it in words; the picture itself is attached too,
+ * so the model can read what the description left out. The answer still cites passages, never the
+ * picture, because the check in check.ts can only read text: a figure taken from the picture must
+ * also be in the passage it cites, or the sentence is not shown.
+ */
+export const PICTURE_RULES = `Some passages were read from a page with a diagram or a table. The image of each such page is attached before the question, labelled with its file and page. Look at the image to answer: read its labels, lines and table cells. Cite the passages from that same page.`
+
+/**
  * Sonnet's answer as it is written, unchecked: text with inline citations, a piece at a time.
  * Nothing is read here: the stream is returned for app.ts to iterate, and the call to the model
  * only starts when it does. Throws (out of the caller's `for await`) when the model fails.
  */
-export function answer(stream: ClaudeStream, question: string, given: Chunk[]): AsyncIterable<string> {
+export function answer(stream: ClaudeStream, question: string, given: Chunk[], images: LabelledImage[] = []): AsyncIterable<string> {
   // A widened passage that runs past its first page is labelled with the range of pages.
   const pages = (chunk: Chunk) => (chunk.lastPage !== undefined && chunk.lastPage > chunk.page ? `pages ${chunk.page}–${chunk.lastPage}` : `page ${chunk.page}`)
 
@@ -345,8 +392,11 @@ export function answer(stream: ClaudeStream, question: string, given: Chunk[]): 
   // Hand back the stream; nothing is sent until the caller starts reading it.
   return stream({
     model: ANSWER_MODEL,
-    system: ANSWER_RULES,
+    // With page images, the rules say how to use them; without, the rules are as they always were.
+    system: images.length > 0 ? `${ANSWER_RULES}\n${PICTURE_RULES}` : ANSWER_RULES,
     user: `Question: ${question}\n\nPassages:\n\n${listed}`,
+    // The page images (multimodal.ts, `picturesFor`), sent before the text; none for an ordinary ask.
+    ...(images.length > 0 ? { images } : {}),
     // Sonnet 5.5 thinks before answering, inside this limit: 600 left answers within a few
     // tokens of being cut off (eval questions book-14, book-15).
     maxTokens: 2000,
