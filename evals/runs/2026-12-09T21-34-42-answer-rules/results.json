@@ -1,0 +1,1819 @@
+{
+  "run": "2026-12-09T21-34-42-answer-rules",
+  "spent_usd": 0.7728,
+  "not_run": [],
+  "results": [
+    {
+      "id": "ag-01",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Which opens at a lower pressure, the relief valve of the descent propulsion section's helium pressurization or the ascent propulsion section's, and what are their cracking pressures?",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking pressure 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking pressure 245 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent propulsion section's relief valve opens at the lower pressure. Its cracking pressure is 245 psia, while the descent section's relief valve cracks at 260 psi.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        370,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3580,
+      "usd": 0.0186
+    },
+    {
+      "id": "ag-01",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Which opens at a lower pressure, the relief valve of the descent propulsion section's helium pressurization or the ascent propulsion section's, and what are their cracking pressures?",
+      "facts": [
+        {
+          "fact": "Descent relief valve cracking pressure 260 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent relief valve cracking pressure 245 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent propulsion section's relief valve opens at the lower pressure. Its cracking pressure is 245 psia. The descent propulsion section's relief valve assembly has a cracking pressure of 260 psi.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        376,
+        385
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 7899,
+      "usd": 0.0189,
+      "usage": {
+        "input_tokens": 6337,
+        "output_tokens": 298
+      },
+      "raw": "The ascent propulsion section's relief valve opens at the lower pressure. Its cracking pressure is 245 psia [p385-3, p376-1]. The descent propulsion section's relief valve assembly has a cracking pressure of 260 psi [p365-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propulsion helium relief valve cracking pressure"
+          },
+          "pages": [
+            365,
+            385,
+            370,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion helium relief valve cracking pressure"
+          },
+          "pages": [
+            385,
+            376,
+            370,
+            354
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-02",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "How much usable oxidizer do the descent and the ascent propellant tanks hold?",
+      "facts": [
+        {
+          "fact": "Descent usable oxidizer 10,730 pounds",
+          "met": true
+        },
+        {
+          "fact": "Ascent usable oxidizer 3,087 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant tanks hold 10,730 pounds of usable oxidizer. The ascent propellant tanks hold 3,087 pounds of usable oxidizer.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3053,
+      "usd": 0.0202
+    },
+    {
+      "id": "ag-02",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "How much usable oxidizer do the descent and the ascent propellant tanks hold?",
+      "facts": [
+        {
+          "fact": "Descent usable oxidizer 10,730 pounds",
+          "met": true
+        },
+        {
+          "fact": "Ascent usable oxidizer 3,087 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The handbook lists these usable oxidizer figures for the propellant tanks:\n- **Descent:** 10,730 pounds.\n- **Ascent:** 3,087 pounds.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 6987,
+      "usd": 0.0191,
+      "usage": {
+        "input_tokens": 6969,
+        "output_tokens": 211
+      },
+      "raw": "The handbook lists these usable oxidizer figures for the propellant tanks:\n- **Descent:** 10,730 pounds [p365-2].\n- **Ascent:** 3,087 pounds [p386-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant tank usable oxidizer capacity"
+          },
+          "pages": [
+            365,
+            386,
+            417,
+            597,
+            370
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propellant tank usable oxidizer capacity"
+          },
+          "pages": [
+            386,
+            365,
+            417,
+            597,
+            385
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-03",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "What is the combustion chamber pressure of the descent engine, and of the ascent engine?",
+      "facts": [
+        {
+          "fact": "Descent engine 103.4 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine 120 psia",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The descent engine's nominal combustion chamber pressure is 103.4 psia.",
+      "refused": "uncited",
+      "cited_pages": [
+        365,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2938,
+      "usd": 0.0174
+    },
+    {
+      "id": "ag-03",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "What is the combustion chamber pressure of the descent engine, and of the ascent engine?",
+      "facts": [
+        {
+          "fact": "Descent engine 103.4 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine 120 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The descent engine's nominal combustion chamber pressure is 103.4 psia.\n- The ascent engine's combustion chamber pressure is 120 psia.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        376,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 6947,
+      "usd": 0.017,
+      "usage": {
+        "input_tokens": 6053,
+        "output_tokens": 182
+      },
+      "raw": "- The descent engine's nominal combustion chamber pressure is 103.4 psia [p366-3].\n- The ascent engine's combustion chamber pressure is 120 psia [p386-3, p376-5].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine combustion chamber pressure"
+          },
+          "pages": [
+            366,
+            386,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine combustion chamber pressure"
+          },
+          "pages": [
+            376,
+            386,
+            366
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-04",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Setting the ENG ARM switch to DES arms the descent engine. Which valves in the descent engine assembly does that open, and which block of the descent engine control assembly receives the DESCENT ENGINE ARM signal from the S&C control assembly?",
+      "facts": [
+        {
+          "fact": "The actuator isolation valves open",
+          "met": true
+        },
+        {
+          "fact": "The engine control logic block",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Setting the ENG ARM switch to DES opens the solenoid-operated actuator isolation valves (the pre-valves), which let actuation fuel flow to the pilot valves just before they open. The four pilot valves do not open until the START pushbutton is pressed or an engine-on command is initiated. The DESCENT ENGINE ARM signal from the S&C control assembly goes to the ENGINE CONTROL LOGIC block of the descent engine control assembly. An ENABLE signal derived from that arm line also goes to the POWER SUPPLY block.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        348
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3744,
+      "usd": 0.0226
+    },
+    {
+      "id": "ag-04",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Setting the ENG ARM switch to DES arms the descent engine. Which valves in the descent engine assembly does that open, and which block of the descent engine control assembly receives the DESCENT ENGINE ARM signal from the S&C control assembly?",
+      "facts": [
+        {
+          "fact": "The actuator isolation valves open",
+          "met": true
+        },
+        {
+          "fact": "The engine control logic block",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Setting the switch to DES opens the two actuator isolation valves (pre-valves). They are solenoid-operated and arranged in parallel for redundancy. Opening them lets actuation fuel flow to the four pilot valves just before those valves open. The DESCENT ENGINE ARM signal from the S&C control assembly goes into the ENGINE CONTROL LOGIC block of the DECA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        348
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 8079,
+      "usd": 0.0203,
+      "usage": {
+        "input_tokens": 7094,
+        "output_tokens": 278
+      },
+      "raw": "Setting the switch to DES opens the two actuator isolation valves (pre-valves). They are solenoid-operated and arranged in parallel for redundancy. Opening them lets actuation fuel flow to the four pilot valves just before those valves open [p348-1, p348-3].\n\nThe DESCENT ENGINE ARM signal from the S&C control assembly goes into the ENGINE CONTROL LOGIC block of the DECA [p184-5].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ENG ARM switch DES descent engine arm valves open"
+          },
+          "pages": [
+            348,
+            196,
+            200
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DESCENT ENGINE ARM signal S&C control assembly DECA"
+          },
+          "pages": [
+            200,
+            196,
+            184
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-05",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "In what throttle range must the descent engine not be operated, and between what throttle settings do its flow control valves pass from cavitating to not cavitating?",
+      "facts": [
+        {
+          "fact": "Not between 65%",
+          "met": true
+        },
+        {
+          "fact": "and 92.5%",
+          "met": true
+        },
+        {
+          "fact": "Transition between 70%",
+          "met": true
+        },
+        {
+          "fact": "and 80%",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine must not be operated in the throttling range of 65% to 92.5%. In that range the cavitating venturis of the flow control valves behave unpredictably, which can give an improper fuel-oxidizer mixture ratio, excessive engine erosion and early combustion chamber burn-through. The flow control valves go from cavitation to noncavitation between 70% and 80% throttle.",
+      "refused": null,
+      "cited_pages": [
+        348,
+        365,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3471,
+      "usd": 0.0174
+    },
+    {
+      "id": "ag-05",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "In what throttle range must the descent engine not be operated, and between what throttle settings do its flow control valves pass from cavitating to not cavitating?",
+      "facts": [
+        {
+          "fact": "Not between 65%",
+          "met": true
+        },
+        {
+          "fact": "and 92.5%",
+          "met": true
+        },
+        {
+          "fact": "Transition between 70%",
+          "met": true
+        },
+        {
+          "fact": "and 80%",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine must not be operated in the 65% to 92.5% throttling range. In that range the cavitating venturis of the flow control valves become unpredictable. This can give an improper fuel-oxidizer mixture ratio, which causes excessive engine erosion and early combustion chamber burn-through. The flow control valves change between cavitation and noncavitation between 70% and 80% throttle.",
+      "refused": null,
+      "cited_pages": [
+        348,
+        366
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 8501,
+      "usd": 0.0182,
+      "usage": {
+        "input_tokens": 6239,
+        "output_tokens": 255
+      },
+      "raw": "The descent engine must not be operated in the 65% to 92.5% throttling range. In that range the cavitating venturis of the flow control valves become unpredictable. This can give an improper fuel-oxidizer mixture ratio, which causes excessive engine erosion and early combustion chamber burn-through [p366-2].\n\nThe flow control valves change between cavitation and noncavitation between 70% and 80% throttle [p348-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine throttle range must not be operated"
+          },
+          "pages": [
+            366,
+            196,
+            348,
+            184
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "flow control valves cavitating venturi throttle setting"
+          },
+          "pages": [
+            348,
+            366,
+            201
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-06",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "Above what helium manifold pressure does the ASC HI REG caution light come on, and what is the maximum lockup pressure of the ascent helium pressure regulator assemblies?",
+      "facts": [
+        {
+          "fact": "220 psia turns on ASC HI REG",
+          "met": true
+        },
+        {
+          "fact": "Maximum lockup 203 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC HI REG caution light comes on when pressure in the ascent helium manifold rises above 220 psia, which happens if both regulators in the same flow path fail open. The maximum lockup pressure of the ascent helium pressure regulator assemblies is 203 psia.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        385
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3142,
+      "usd": 0.0181
+    },
+    {
+      "id": "ag-06",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "Above what helium manifold pressure does the ASC HI REG caution light come on, and what is the maximum lockup pressure of the ascent helium pressure regulator assemblies?",
+      "facts": [
+        {
+          "fact": "220 psia turns on ASC HI REG",
+          "met": true
+        },
+        {
+          "fact": "Maximum lockup 203 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC HI REG caution light comes on when helium manifold pressure rises above 220 psia. This happens if both regulators in the same flow path fail open. The maximum lockup pressure of the helium pressure regulator assemblies is 203 psia.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        385
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 10565,
+      "usd": 0.0187,
+      "usage": {
+        "input_tokens": 6670,
+        "output_tokens": 217
+      },
+      "raw": "The ASC HI REG caution light comes on when helium manifold pressure rises above 220 psia. This happens if both regulators in the same flow path fail open [p370-3]. The maximum lockup pressure of the helium pressure regulator assemblies is 203 psia [p385-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ASC HI REG caution light helium manifold pressure"
+          },
+          "pages": [
+            370,
+            376,
+            385
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent helium pressure regulator maximum lockup pressure"
+          },
+          "pages": [
+            385,
+            370,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-07",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Compare the propellant tank proof pressures of the reaction control subsystem, the ascent propulsion section and the descent propulsion section.",
+      "facts": [
+        {
+          "fact": "RCS tanks 333 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent tanks 333 psia",
+          "met": true
+        },
+        {
+          "fact": "Descent tanks 360 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The reaction control subsystem and the ascent propulsion section have the same propellant tank proof pressure, and the descent propulsion section's is higher.\n- Reaction control subsystem: 333 psia.\n- Ascent propulsion section: 333 psia.\n- Descent propulsion section: 360 psia.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        385,
+        386,
+        417
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2797,
+      "usd": 0.0174
+    },
+    {
+      "id": "ag-07",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Compare the propellant tank proof pressures of the reaction control subsystem, the ascent propulsion section and the descent propulsion section.",
+      "facts": [
+        {
+          "fact": "RCS tanks 333 psia",
+          "met": true
+        },
+        {
+          "fact": "Ascent tanks 333 psia",
+          "met": true
+        },
+        {
+          "fact": "Descent tanks 360 psia",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Proof pressures of the propellant tanks:\n- Reaction control subsystem: 333 psia.\n- Ascent propulsion section: 333 psia.\n- Descent propulsion section: 360 psia.",
+      "refused": "uncited",
+      "cited_pages": [
+        365,
+        386,
+        417
+      ],
+      "steps": 3,
+      "tool_calls": 4,
+      "stopped": "answered",
+      "latency_ms": 9995,
+      "usd": 0.0409,
+      "usage": {
+        "input_tokens": 16227,
+        "output_tokens": 366
+      },
+      "raw": "Proof pressures of the propellant tanks:\n- Reaction control subsystem: 333 psia [p417-3].\n- Ascent propulsion section: 333 psia [p386-2].\n- Descent propulsion section: 360 psia [p365-2].\n\nThe reaction control and ascent tanks have the same proof pressure, and the descent tanks have the highest.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "RCS propellant tank proof pressure"
+          },
+          "pages": [
+            417,
+            365,
+            386
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion propellant tank proof pressure"
+          },
+          "pages": [
+            365,
+            417,
+            386
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propulsion propellant tank proof pressure"
+          },
+          "pages": [
+            365,
+            386,
+            417,
+            385
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "read_page",
+          "input": {
+            "page": 417
+          },
+          "pages": [
+            417
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-08",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "What is the landing radar's maximum power consumption, how many beams does its velocity sensor use, and at what angle is its antenna tilted in position No. 1?",
+      "facts": [
+        {
+          "fact": "147 watts dc maximum",
+          "met": true
+        },
+        {
+          "fact": "Three-beam velocity sensor",
+          "met": true
+        },
+        {
+          "fact": "Antenna tilt 24 degrees",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The landing radar uses up to 147 watts dc at maximum. Its velocity sensor is a continuous-wave, three-beam unit. In antenna position No. 1, the antenna is tilted 24° with respect to the LM X-axis.",
+      "refused": null,
+      "cited_pages": [
+        171,
+        311
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3104,
+      "usd": 0.0158
+    },
+    {
+      "id": "ag-08",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "What is the landing radar's maximum power consumption, how many beams does its velocity sensor use, and at what angle is its antenna tilted in position No. 1?",
+      "facts": [
+        {
+          "fact": "147 watts dc maximum",
+          "met": true
+        },
+        {
+          "fact": "Three-beam velocity sensor",
+          "met": true
+        },
+        {
+          "fact": "Antenna tilt 24 degrees",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The landing radar's maximum power consumption is 147 watts dc, against 125 watts dc nominal.\n- Its velocity sensor is continuous-wave and uses three beams.\n- In antenna position No. 1 (powered descent), the antenna boresight is oriented 24° with respect to the LM X-axis.",
+      "refused": null,
+      "cited_pages": [
+        171,
+        311
+      ],
+      "steps": 2,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "latency_ms": 9898,
+      "usd": 0.0274,
+      "usage": {
+        "input_tokens": 9632,
+        "output_tokens": 289
+      },
+      "raw": "- The landing radar's maximum power consumption is 147 watts dc, against 125 watts dc nominal [p311-2].\n- Its velocity sensor is continuous-wave and uses three beams [p311-2].\n- In antenna position No. 1 (powered descent), the antenna boresight is oriented 24° with respect to the LM X-axis [p171-2, p171-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing radar power consumption"
+          },
+          "pages": [
+            311,
+            39,
+            171,
+            461
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing radar velocity sensor beams"
+          },
+          "pages": [
+            311,
+            171
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing radar antenna position No. 1 tilt angle"
+          },
+          "pages": [
+            171,
+            39,
+            155
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-09",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Besides 115-volt, 400-cps power from the EPS, what d-c power does the DECA's power supply receive and from where, and what sync pulse rate do the EPS inverters receive?",
+      "facts": [
+        {
+          "fact": "From the ATCA",
+          "met": true
+        },
+        {
+          "fact": "+15 and -15 volts d-c",
+          "met": true
+        },
+        {
+          "fact": "6.4 kpps sync pulses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Besides the 115-volt, 400-cps power from the EPS, the DECA's power supply receives +15 and -15 volts of d-c power from the ATCA. The EPS inverters receive sync pulses at 6.4 KPPS, sent from the PCMTEA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        428
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3301,
+      "usd": 0.0214
+    },
+    {
+      "id": "ag-09",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Besides 115-volt, 400-cps power from the EPS, what d-c power does the DECA's power supply receive and from where, and what sync pulse rate do the EPS inverters receive?",
+      "facts": [
+        {
+          "fact": "From the ATCA",
+          "met": true
+        },
+        {
+          "fact": "+15 and -15 volts d-c",
+          "met": true
+        },
+        {
+          "fact": "6.4 kpps sync pulses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The DECA's power supply also receives +15- and -15-volt d-c power from the ATCA. The EPS inverters receive sync pulses at 6.4 KPPS from the PCMTEA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        428
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 5906,
+      "usd": 0.0213,
+      "usage": {
+        "input_tokens": 7843,
+        "output_tokens": 199
+      },
+      "raw": "The DECA's power supply also receives +15- and -15-volt d-c power from the ATCA [p184-5]. The EPS inverters receive sync pulses at 6.4 KPPS from the PCMTEA [p428-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DECA power supply receives 115-volt 400-cps and d-c power from"
+          },
+          "pages": [
+            184,
+            428,
+            461
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "EPS inverters sync pulse rate"
+          },
+          "pages": [
+            439,
+            428
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-10",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which relay in the ED relay box does the DES START switch energize, and which valve in the descent helium pressurization section does its command open?",
+      "facts": [
+        {
+          "fact": "Relay K14",
+          "met": true
+        },
+        {
+          "fact": "The ambient helium isolation valve",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The DES START switch energizes relay K14 in the ED relay box. K14's contacts route power to the ambient helium isolation valve. In the descent helium pressurization section, the switch's command opens the AMB He ISOL VLV, the ambient helium isolation valve.",
+      "refused": null,
+      "cited_pages": [
+        340,
+        591,
+        597
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3076,
+      "usd": 0.0188
+    },
+    {
+      "id": "ag-10",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which relay in the ED relay box does the DES START switch energize, and which valve in the descent helium pressurization section does its command open?",
+      "facts": [
+        {
+          "fact": "Relay K14",
+          "met": true
+        },
+        {
+          "fact": "The ambient helium isolation valve",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The DES START switch energizes relay K14 in the ED relay box. K14's contacts route power to the ambient helium isolation valve. The He PRESS DES START switch sends the AMB He ISOL VLV OPEN CMD to that valve.",
+      "refused": null,
+      "cited_pages": [
+        340,
+        591,
+        597
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 9640,
+      "usd": 0.0208,
+      "usage": {
+        "input_tokens": 7444,
+        "output_tokens": 221
+      },
+      "raw": "The DES START switch energizes relay K14 in the ED relay box [p591-2]. K14's contacts route power to the ambient helium isolation valve [p597-4]. The He PRESS DES START switch sends the AMB He ISOL VLV OPEN CMD to that valve [p340-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DES START switch energizes relay ED relay box"
+          },
+          "pages": [
+            591,
+            597,
+            340
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent helium pressurization valve opened by ED relay descent engine start"
+          },
+          "pages": [
+            591,
+            597
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-11",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "What is the open-circuit voltage of the ED batteries, and what is the operating voltage limit of the LM's d-c circuit breakers?",
+      "facts": [
+        {
+          "fact": "ED battery 37.1 volts",
+          "met": true
+        },
+        {
+          "fact": "D-C breaker limit 32.5 volts",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ED batteries (systems A and B) have an open-circuit voltage of 37.1 volts dc. The LM's d-c circuit breakers have an operating voltage of 28 volts and an operating voltage limit of 32.5 volts.",
+      "refused": null,
+      "cited_pages": [
+        461,
+        609
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3131,
+      "usd": 0.02
+    },
+    {
+      "id": "ag-11",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "What is the open-circuit voltage of the ED batteries, and what is the operating voltage limit of the LM's d-c circuit breakers?",
+      "facts": [
+        {
+          "fact": "ED battery 37.1 volts",
+          "met": true
+        },
+        {
+          "fact": "D-C breaker limit 32.5 volts",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ED batteries (systems A and B) have an open-circuit voltage of 37.1 volts dc. The LM's d-c circuit breakers have an operating voltage limit of 32.5 volts, against a nominal operating voltage of 28 volts.",
+      "refused": null,
+      "cited_pages": [
+        461,
+        609
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 6863,
+      "usd": 0.0201,
+      "usage": {
+        "input_tokens": 7251,
+        "output_tokens": 209
+      },
+      "raw": "The ED batteries (systems A and B) have an open-circuit voltage of 37.1 volts dc [p609-3]. The LM's d-c circuit breakers have an operating voltage limit of 32.5 volts, against a nominal operating voltage of 28 volts [p461-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ED batteries open-circuit voltage"
+          },
+          "pages": [
+            609,
+            461,
+            591,
+            597
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "d-c circuit breakers operating voltage limit"
+          },
+          "pages": [
+            461,
+            428
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-12",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Compare the nozzle exit diameters and overall lengths of the descent engine and the ascent engine.",
+      "facts": [
+        {
+          "fact": "Descent nozzle 59 inches",
+          "met": true
+        },
+        {
+          "fact": "Descent length 85 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent nozzle 34 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent length 47 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine has a nozzle exit diameter of 59 inches and an overall length of 85 inches. The ascent engine has a nozzle exit diameter of 34 inches and an overall length of 47 inches.",
+      "refused": "ungrounded",
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3816,
+      "usd": 0.0214
+    },
+    {
+      "id": "ag-12",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Compare the nozzle exit diameters and overall lengths of the descent engine and the ascent engine.",
+      "facts": [
+        {
+          "fact": "Descent nozzle 59 inches",
+          "met": true
+        },
+        {
+          "fact": "Descent length 85 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent nozzle 34 inches",
+          "met": true
+        },
+        {
+          "fact": "Ascent length 47 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine is larger on both measures:\n- Descent engine: nozzle exit diameter 59 inches and overall length 85 inches.\n- Ascent engine: nozzle exit diameter 34 inches and overall length 47 inches.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 12202,
+      "usd": 0.0175,
+      "usage": {
+        "input_tokens": 6167,
+        "output_tokens": 208
+      },
+      "raw": "The descent engine is larger on both measures:\n\n- Descent engine: nozzle exit diameter 59 inches and overall length 85 inches [p366-3].\n- Ascent engine: nozzle exit diameter 34 inches and overall length 47 inches [p386-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine nozzle exit diameter overall length"
+          },
+          "pages": [
+            366,
+            386,
+            361,
+            196
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine nozzle exit diameter overall length"
+          },
+          "pages": [
+            386,
+            366,
+            376,
+            361
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-13",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "What absolute filtration do the descent propellant filters provide, and the ascent engine's propellant filters?",
+      "facts": [
+        {
+          "fact": "Descent 60 microns absolute",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine 200 microns absolute",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The descent propellant filters provide 60 microns absolute filtration.\n- The ascent engine's propellant filters provide 200 microns absolute filtration.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        366,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3670,
+      "usd": 0.0192
+    },
+    {
+      "id": "ag-13",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "What absolute filtration do the descent propellant filters provide, and the ascent engine's propellant filters?",
+      "facts": [
+        {
+          "fact": "Descent 60 microns absolute",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine 200 microns absolute",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant filters provide 60 microns of absolute filtration, with a nominal filtration of 40 microns. The ascent engine's propellant filters provide 200 microns of absolute filtration, with a nominal filtration of 175 microns.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 8387,
+      "usd": 0.0181,
+      "usage": {
+        "input_tokens": 6437,
+        "output_tokens": 211
+      },
+      "raw": "The descent propellant filters provide 60 microns of absolute filtration, with a nominal filtration of 40 microns [p365-3]. The ascent engine's propellant filters provide 200 microns of absolute filtration, with a nominal filtration of 175 microns [p386-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant filter absolute filtration microns"
+          },
+          "pages": [
+            365,
+            386,
+            385
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine propellant filter absolute filtration microns"
+          },
+          "pages": [
+            365,
+            386,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-14",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "In the pulse mode, how far must the ACA be moved from detent to command an impulse, and what is the shortest pulse an RCS thruster fires?",
+      "facts": [
+        {
+          "fact": "Beyond 2.5 degrees",
+          "met": true
+        },
+        {
+          "fact": "13 milliseconds minimum pulse",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "In the pulse mode, the ACA must be moved beyond 2.5° from the detent position to command an impulse. It must be brought back to detent between each impulse command. The shortest pulse an RCS thruster fires is 13 milliseconds, at 21 volts.",
+      "refused": null,
+      "cited_pages": [
+        196,
+        405
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3418,
+      "usd": 0.0173
+    },
+    {
+      "id": "ag-14",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "In the pulse mode, how far must the ACA be moved from detent to command an impulse, and what is the shortest pulse an RCS thruster fires?",
+      "facts": [
+        {
+          "fact": "Beyond 2.5 degrees",
+          "met": true
+        },
+        {
+          "fact": "13 milliseconds minimum pulse",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "In pulse mode, the ACA must be moved beyond 2.5° from the detent to command an impulse. It must be returned briefly to detent between impulse commands. The shortest pulse an RCS thruster (TCA) fires is 13 milliseconds, at 21 volts.",
+      "refused": null,
+      "cited_pages": [
+        196,
+        405
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 7889,
+      "usd": 0.0185,
+      "usage": {
+        "input_tokens": 6422,
+        "output_tokens": 222
+      },
+      "raw": "In pulse mode, the ACA must be moved beyond 2.5° from the detent to command an impulse. It must be returned briefly to detent between impulse commands [p196-2]. The shortest pulse an RCS thruster (TCA) fires is 13 milliseconds, at 21 volts [p405-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "pulse mode ACA moved out of detent impulse"
+          },
+          "pages": [
+            196,
+            184
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "minimum impulse RCS thruster pulse duration"
+          },
+          "pages": [
+            405,
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-15",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "How does the ascent engine's thrust compare with the descent engine's thrust at full throttle and at minimum?",
+      "facts": [
+        {
+          "fact": "Ascent 3,500 pounds",
+          "met": true
+        },
+        {
+          "fact": "Descent full throttle 9,870 pounds",
+          "met": false
+        },
+        {
+          "fact": "Descent minimum 1,050 pounds",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The ascent engine produces 3,500 pounds of thrust.",
+      "refused": "ungrounded",
+      "cited_pages": [
+        376,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3578,
+      "usd": 0.0208
+    },
+    {
+      "id": "ag-15",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "How does the ascent engine's thrust compare with the descent engine's thrust at full throttle and at minimum?",
+      "facts": [
+        {
+          "fact": "Ascent 3,500 pounds",
+          "met": true
+        },
+        {
+          "fact": "Descent full throttle 9,870 pounds",
+          "met": true
+        },
+        {
+          "fact": "Descent minimum 1,050 pounds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent engine has a single fixed thrust of 3,500 pounds, and the passages give no throttle range for it. The descent engine is throttleable. Its nominal full-throttle thrust is 9,870 pounds (94%), and its minimum thrust is 1,050 pounds (10%).\n- **Full throttle:** the descent engine's 9,870 pounds is above the ascent engine's 3,500 pounds.\n- **Minimum:** the descent engine's 1,050 pounds is below the ascent engine's 3,500 pounds.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 8087,
+      "usd": 0.0202,
+      "usage": {
+        "input_tokens": 6828,
+        "output_tokens": 326
+      },
+      "raw": "The ascent engine has a single fixed thrust of 3,500 pounds, and the passages give no throttle range for it [p386-2]. The descent engine is throttleable. Its nominal full-throttle thrust is 9,870 pounds (94%), and its minimum thrust is 1,050 pounds (10%) [p366-3].\n\n- **Full throttle:** the descent engine's 9,870 pounds is above the ascent engine's 3,500 pounds [p366-3, p386-2].\n- **Minimum:** the descent engine's 1,050 pounds is below the ascent engine's 3,500 pounds [p366-3, p386-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine thrust lbs"
+          },
+          "pages": [
+            376,
+            386,
+            385,
+            366
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine thrust full throttle minimum throttle"
+          },
+          "pages": [
+            366,
+            386,
+            348,
+            365,
+            184
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ag-16",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "What fires the descent propellant pressurization with supercritical helium, after what delay, and what does the supercritical helium pass through on its way to the propellant tanks?",
+      "facts": [
+        {
+          "fact": "A descent engine-on command, after 1.3 seconds",
+          "met": true
+        },
+        {
+          "fact": "The fuel/helium heat exchanger",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant pressurization with supercritical helium is fired by the DESCENT ENGINE - ON command, after a 1.3 ± 0.5 second delay. That input energizes relay K9. The K9 contacts route power to the supercritical helium isolation valve. On its way to the propellant tanks, the supercritical helium passes through the fuel/helium heat exchanger.",
+      "refused": "overlong",
+      "cited_pages": [
+        200,
+        201,
+        591,
+        597
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5201,
+      "usd": 0.0211
+    },
+    {
+      "id": "ag-16",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "What fires the descent propellant pressurization with supercritical helium, after what delay, and what does the supercritical helium pass through on its way to the propellant tanks?",
+      "facts": [
+        {
+          "fact": "A descent engine-on command, after 1.3 seconds",
+          "met": true
+        },
+        {
+          "fact": "The fuel/helium heat exchanger",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine-on command from the CES fires the supercritical helium pressurization. It energizes relay K9 after a delay of 1.3 ± 0.5 seconds. The K9 contacts send power to the supercritical helium isolation valve. On its way to the propellant tanks, the supercritical helium passes through that isolation valve (labelled SHe ISOL VLV) and the fuel/helium heat exchanger.",
+      "refused": "overlong",
+      "cited_pages": [
+        201,
+        591,
+        597
+      ],
+      "steps": 3,
+      "tool_calls": 4,
+      "stopped": "answered",
+      "latency_ms": 16944,
+      "usd": 0.0457,
+      "usage": {
+        "input_tokens": 16424,
+        "output_tokens": 609
+      },
+      "raw": "The descent engine-on command from the CES fires the supercritical helium pressurization. It energizes relay K9 after a delay of 1.3 ± 0.5 seconds [p591-3, p597-5]. The K9 contacts send power to the supercritical helium isolation valve [p597-4].\n\nOn its way to the propellant tanks, the supercritical helium passes through that isolation valve (labelled SHe ISOL VLV) and the fuel/helium heat exchanger [p201-3]. The heat exchanger has two helium passes, and it warms the helium to operating temperature by transferring heat from the fuel [p354-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "supercritical helium pressurization descent propellant tanks squib valve delay"
+          },
+          "pages": [
+            370,
+            597,
+            591
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "supercritical helium path heat exchanger regulator to propellant tanks"
+          },
+          "pages": [
+            201,
+            370,
+            376
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "descent engine start relay K9 supercritical helium pressurization 1.3 second delay"
+          },
+          "pages": [
+            597,
+            591
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "supercritical helium tank burst disc heat exchanger descent propellant tanks flow"
+          },
+          "pages": [
+            354,
+            201,
+            597,
+            591
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ct-01",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "What is the transient voltage recovery time of the LM's a-c circuit breakers?",
+      "facts": [
+        {
+          "fact": "170 milliseconds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The transient voltage recovery time of the LM's a-c circuit breakers is 170 milliseconds.",
+      "refused": null,
+      "cited_pages": [
+        461
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2261,
+      "usd": 0.0161
+    },
+    {
+      "id": "ct-01",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "What is the transient voltage recovery time of the LM's a-c circuit breakers?",
+      "facts": [
+        {
+          "fact": "170 milliseconds",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The transient voltage recovery time for the LM's a-c circuit breakers is 170 milliseconds.",
+      "refused": null,
+      "cited_pages": [
+        461
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 7351,
+      "usd": 0.0209,
+      "usage": {
+        "input_tokens": 7894,
+        "output_tokens": 153
+      },
+      "raw": "The transient voltage recovery time for the LM's a-c circuit breakers is 170 milliseconds [p461-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "a-c bus transient voltage recovery time"
+          },
+          "pages": [
+            461,
+            428
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "AC circuit breakers transient recovery"
+          },
+          "pages": [
+            461,
+            428,
+            439
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ct-02",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "Which DSKY alarm code means the descent ignition algorithm is not converging?",
+      "facts": [
+        {
+          "fact": "01412",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Alarm code 01412 means the descent ignition algorithm is nonconverging.",
+      "refused": null,
+      "cited_pages": [
+        91
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2332,
+      "usd": 0.0177
+    },
+    {
+      "id": "ct-02",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "Which DSKY alarm code means the descent ignition algorithm is not converging?",
+      "facts": [
+        {
+          "fact": "01412",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Alarm code 01412 means the descent ignition algorithm is not converging. The DSKY alarm code table lists it as \"Descent ignition algorithm nonconverging\".",
+      "refused": null,
+      "cited_pages": [
+        91
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "latency_ms": 6634,
+      "usd": 0.0184,
+      "usage": {
+        "input_tokens": 6634,
+        "output_tokens": 176
+      },
+      "raw": "Alarm code 01412 means the descent ignition algorithm is not converging. The DSKY alarm code table lists it as \"Descent ignition algorithm nonconverging\" [p91-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent ignition algorithm not converging alarm code"
+          },
+          "pages": [
+            91,
+            196,
+            366,
+            609
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DSKY program alarm codes list"
+          },
+          "pages": [
+            91,
+            82,
+            78
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ct-03",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "What color is the LM's starboard docking light?",
+      "facts": [
+        {
+          "fact": "Aviation green",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The LM's starboard docking light is aviation green. It is an incandescent light with a fixed brightness of 0.15 candlepower minimum.",
+      "refused": null,
+      "cited_pages": [
+        715
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2466,
+      "usd": 0.0171
+    },
+    {
+      "id": "ct-03",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "What color is the LM's starboard docking light?",
+      "facts": [
+        {
+          "fact": "Aviation green",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The LM's starboard docking light is aviation green. It is an incandescent light with a fixed brightness of 0.15 candlepower minimum.",
+      "refused": null,
+      "cited_pages": [
+        715
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "latency_ms": 4236,
+      "usd": 0.0124,
+      "usage": {
+        "input_tokens": 4826,
+        "output_tokens": 110
+      },
+      "raw": "The LM's starboard docking light is aviation green [p715-2]. It is an incandescent light with a fixed brightness of 0.15 candlepower minimum [p715-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "starboard docking light color"
+          },
+          "pages": [
+            715
+          ]
+        }
+      ]
+    }
+  ]
+}

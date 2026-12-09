@@ -240,7 +240,7 @@ const lines = [
   ...rows.filter((r) => r.mode === 'agentic').flatMap((r) => [
     `**${r.id}** (${r.pass ? 'pass' : 'fail'}, ${r.stopped}): ${r.question}`,
     '',
-    ...(r.trace ?? []).map((t) => `${t.step}. ${t.tool}(${t.tool === 'search' ? JSON.stringify(t.input.query) : t.input.page}) -> ${t.error ? `error: ${t.error}` : `pages ${t.pages.join(', ') || 'none'}`}`),
+    ...(r.trace ?? []).map((t) => `- step ${t.step}: ${t.tool}(${t.tool === 'search' ? JSON.stringify(t.input.query) : t.input.page}) -> ${t.error ? `error: ${t.error}` : `pages ${t.pages.join(', ') || 'none'}`}`),
     '',
     r.answer === '' ? `_nothing shown${r.refused ? `: ${r.refused}` : ''}_` : r.answer.split('\n').map((line) => `> ${line}`).join('\n'),
     '',

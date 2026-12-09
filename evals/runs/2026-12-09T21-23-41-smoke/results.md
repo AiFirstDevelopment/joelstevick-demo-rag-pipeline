@@ -20,8 +20,8 @@ A pass is every fact stated (a whole term with its unit) and, for every fact, it
 
 **ag-01** (pass, answered): Which opens at a lower pressure, the relief valve of the descent propulsion section's helium pressurization or the ascent propulsion section's, and what are their cracking pressures?
 
-1. search("descent propulsion helium pressurization relief valve cracking pressure") -> pages 385, 365, 370, 376
-1. search("ascent propulsion helium pressurization relief valve cracking pressure") -> pages 376, 370, 385, 365
+- step 1: search("descent propulsion helium pressurization relief valve cracking pressure") -> pages 385, 365, 370, 376
+- step 1: search("ascent propulsion helium pressurization relief valve cracking pressure") -> pages 376, 370, 385, 365
 
 > The ascent propulsion section's relief valve opens at the lower pressure.
 > - **Ascent propulsion section:** its relief valve cracking pressure is 245 psia.
@@ -29,8 +29,8 @@ A pass is every fact stated (a whole term with its unit) and, for every fact, it
 
 **ag-09** (pass, answered): Besides 115-volt, 400-cps power from the EPS, what d-c power does the DECA's power supply receive and from where, and what sync pulse rate do the EPS inverters receive?
 
-1. search("DECA power supply receives 115-volt 400-cps from EPS and d-c power") -> pages 184, 428
-1. search("EPS inverters sync pulse rate from DECA") -> pages 428, 439, 184, 196
+- step 1: search("DECA power supply receives 115-volt 400-cps from EPS and d-c power") -> pages 184, 428
+- step 1: search("EPS inverters sync pulse rate from DECA") -> pages 428, 439, 184, 196
 
 > The DECA's power supply also receives ±15 V d-c power from the ATCA. The EPS inverters receive sync pulses at 6.4 KPPS, sent from the PCMTEA.
 
