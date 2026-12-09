@@ -76,6 +76,33 @@ describe('ingest: a page image read into text', () => {
     expect(chunks.map((chunk) => chunk.image)).toEqual(['pages/n200.jpg', 'pages/n200.jpg', undefined])
   })
 
+  it('numbers chunks in page order, whatever order the pages come in', () => {
+    // pages.json lists the corpus by kind, so page 715 (a table) comes before page 196 (text).
+    const chunks = pageChunks([
+      { file: 'f', page: 715, text: 'Lights.' },
+      { file: 'f', page: 196, text: 'Pulse mode.' },
+      { file: 'f', page: 200, text: 'Relays.' },
+    ])
+    expect(chunks.map((chunk) => [chunk.id, chunk.seq])).toEqual([['p196-1', 0], ['p200-1', 1], ['p715-1', 2]])
+  })
+
+  it('widens only within a page or onto the page next to it, never across a gap in the pages', () => {
+    const all = pageChunks([
+      { file: 'f', page: 184, text: 'Block diagram.' },
+      { file: 'f', page: 200, text: 'Sheet one.' },
+      { file: 'f', page: 201, text: 'Sheet two.' },
+      { file: 'f', page: 340, text: 'Something else.' },
+    ])
+    const byId = (id: string) => all.find((chunk) => chunk.id === id) as Chunk
+    // p200-1's neighbours by seq are p184-1 and p201-1: only page 201 adjoins page 200.
+    const [widened] = widen([byId('p200-1')], all)
+    expect(widened.text).toBe('Sheet one.\nSheet two.')
+    expect([widened.page, widened.lastPage]).toEqual([200, 201])
+    // Two given chunks next to each other by seq but 140 pages apart stay two passages.
+    expect(widen([byId('p201-1'), byId('p340-1')], all).map((passage) => passage.id)).toEqual(['p201-1', 'p340-1'])
+    expect(widen([byId('p340-1')], all)[0].text).toBe('Something else.')
+  })
+
   it('has every page of the corpus read and cached, so no run or test calls the vision model', () => {
     expect(pages).toHaveLength(40)
     for (const page of pages) {

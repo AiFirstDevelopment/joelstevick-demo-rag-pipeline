@@ -128,11 +128,15 @@ export interface Page {
  *
  * An id is `p<page>-<n>`, which the answer's citation markers can copy and check.ts can read back
  * (`[p200-1]`). `seq` counts on through each file, as the Worker stores it, so `widen` can join a
- * chosen chunk with its neighbours.
+ * chosen chunk with its neighbours. The pages are numbered in page order whatever order they come
+ * in (the corpus's pages.json lists them by kind: diagrams, then tables, then text), so the chunk
+ * after a page's last is the next page's first; `widen` then joins only pages that adjoin.
  */
 export function pageChunks(pages: Page[]): Chunk[] {
   const seqs = new Map<string, number>()
-  return pages.flatMap((page) =>
+  // A copy sorted by page number; `sort` keeps pages with the same number in the order given.
+  const inOrder = [...pages].sort((a, b) => a.page - b.page)
+  return inOrder.flatMap((page) =>
     chunkPage(page.text).map((text, i) => {
       const seq = seqs.get(page.file) ?? 0
       seqs.set(page.file, seq + 1)
