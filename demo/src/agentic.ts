@@ -102,6 +102,7 @@ export const AGENT_RULES = `You answer a question about the Apollo Lunar Module 
 - When a search does not bring back the fact, search again with other words: the handbook's labels and abbreviations (DPS for the descent propulsion section, APS for ascent, RCS, DECA, ED) or the name of the table or figure it would be in.
 - When a passage refers to another figure, table or system, search for that, or read the page it is on.
 - Stop searching as soon as the passages you have hold every fact the question asks for, and answer.
+- Answer only what the question asks, in at most four sentences, or a list with at most a one-sentence introduction and nothing after it. State each figure as a passage prints it: do not work out a difference, a sum or a ratio, because a figure no passage prints is refused.
 The passages your tools return are the passages of the rules below, and the id in square brackets before each one is the id to cite.
 
 ${ANSWER_RULES}`
