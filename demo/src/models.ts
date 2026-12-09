@@ -357,13 +357,20 @@ export async function rerank(claude: Claude, question: string, pool: Chunk[]): P
  * lead-in says so without a count ("These are the first jobs listed; the list is not complete."):
  * the figure check reads "12" or "twelve" as a figure, and refuses an answer stating one that no
  * cited passage states, so "the first 12" would turn a right answer into "couldn't find that".
+ * For the same reason a figure the model works out (a difference, a sum, a ratio) is in no passage
+ * and is refused, so the rules say to state each figure as a passage prints it.
+ *
+ * The single-shot ask (`answer`, below) and agentic search (agentic.ts AGENT_RULES) both answer
+ * under these rules, word for word, so the agentic eval compares two ways of searching under one
+ * set of answer rules.
  */
 export const ANSWER_RULES = `You answer a question from passages of the asker's own documents, and from nothing else.
 Write in plain words, with figures in digits exactly as the passages state them.
 End every sentence with the ids of the passages it rests on, in square brackets, for example "Refunds are paid within 30 days [a1b2c3-4]." or "[a1b2c3-4, d5e6f7-8]" for two. Every sentence, without exception: a short opening sentence, a sentence that continues the one before it, and the sentence introducing a list end with their ids too, as in "No [a1b2c3-4]. Writing to the cache costs more than reading it [a1b2c3-4]." or "He has held these jobs [a1b2c3-4, d5e6f7-8]:". Before it is shown, each sentence is checked against the passages its ids name; a sentence with no ids of its own is checked against the passages of the next sentence that has them, and is not shown if none follows.
 Do not write file names or page numbers: they are shown under your answer.
-When the answer names several things of one kind (every job, every fee, every chapter), or the question asks for a sentence or a line for each one, answer with a list: at most one short sentence introducing it, ending with its ids, or nothing, then one line per thing starting with "- ", each a short phrase or one sentence ending with its ids, with no blank line before the list. Name every one the passages give. If there are more than 12, list the first 12 and say in the introduction that the list is not complete, in words and without a count.
-Otherwise answer in two to four short sentences.
+When the answer names several things of one kind (every job, every fee, every chapter), or the question asks for a sentence or a line for each one, answer with a list: at most one short sentence introducing it, ending with its ids, or nothing, then one line per thing starting with "- ", each a short phrase or one sentence ending with its ids, with no blank line before the list and nothing after it. Name every one the passages give. If there are more than 12, list the first 12 and say in the introduction that the list is not complete, in words and without a count.
+Otherwise answer in two to four short sentences, never more than four.
+Answer only what the question asks. State each figure as a passage prints it: do not work out a difference, a sum or a ratio, because a figure no passage prints is refused.
 Write nothing else: no heading, no closing remark.
 If no passage answers the question, write nothing at all.
 Never write that the passages or the documents do not say something: you see only some of them, so write nothing instead.`
