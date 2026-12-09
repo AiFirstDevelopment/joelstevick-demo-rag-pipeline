@@ -153,7 +153,27 @@ describe('answer: page images go with the passages', () => {
     const [widened] = widen([all[1]], all)
     expect(widened.lastPage).toBe(7)
     expect(widened.text.length).toBeGreaterThan(all[1].text.length)
-    expect(widened.image).toEqual({ ref: 'n7.jpg', page: 7 })
+    expect(widened.images).toEqual([{ ref: 'n7.jpg', page: 7 }])
+  })
+
+  it('keeps both pictures when two chosen chunks on adjacent pages join into one passage', () => {
+    const all = pageChunks([
+      { file: 'f', page: 200, text: 'One. '.repeat(400), image: 'n200.jpg' },
+      { file: 'f', page: 201, text: 'Two. '.repeat(400), image: 'n201.jpg' },
+    ])
+    // The last chunk of page 200 and the first of page 201, both chosen: one passage, two pictures.
+    const last200 = all.filter((chunk) => chunk.page === 200).at(-1)!
+    const first201 = all.find((chunk) => chunk.page === 201)!
+    const passages = widen([last200, first201], all)
+    expect(passages).toHaveLength(1)
+    expect(passages[0].images).toEqual([{ ref: 'n200.jpg', page: 200 }, { ref: 'n201.jpg', page: 201 }])
+    expect(picturesFor(passages)).toEqual([
+      { image: 'n200.jpg', file: 'f', page: 200 },
+      { image: 'n201.jpg', file: 'f', page: 201 },
+    ])
+    // A neighbour added only for context does not bring its picture: page 201's first chunk alone
+    // widens back onto page 200's last, and only page 201's image goes.
+    expect(picturesFor(widen([first201], all))).toEqual([{ image: 'n201.jpg', file: 'f', page: 201 }])
   })
 
   it('labels a widened passage picture with the page the image shows, not the passage first page', () => {
@@ -274,6 +294,8 @@ describe('scoring an answer against the golden set', () => {
 
   it('matches a figure with its unit, and a word with its plural but not a longer word', () => {
     expect(mentions('The divider receives 128 KPPS.', '128 kpps')).toBe(true)
+    expect(mentions('A 115-volt supply.', '115 volt')).toBe(true)
+    expect(mentions('A 115 volt supply.', '115-volt')).toBe(true)
     expect(mentions('It draws 44 watts dc.', '44 watt')).toBe(true)
     expect(mentions('A 128-bit word, 4 kpps.', '128 kpps')).toBe(false)
     expect(mentions('It shows fourteen.', 'four')).toBe(false)

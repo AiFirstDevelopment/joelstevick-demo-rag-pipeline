@@ -97,9 +97,15 @@ Search the file for `ASK` to see each stage.
 | 1 | [app.ts:548](demo/src/app.ts#L548) | validate the question |
 | 2 | [app.ts:552](demo/src/app.ts#L552) | reserve one of the ten questions, atomically |
 | 3-4 | [app.ts:682](demo/src/app.ts#L682) | [`retrieval`](demo/src/app.ts#L481): read every chunk from D1, embed the question and query Vectorize, then [`fuseKeywordAndVector`](demo/src/retrieval.ts#L131) runs BM25 and merges both rankings by reciprocal rank fusion |
-| 5 | [app.ts:705](demo/src/app.ts#L705) | [`rerank`](demo/src/models.ts#L258): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L27) adds each chosen chunk's neighbours under a character budget |
+| 5 | [app.ts:705](demo/src/app.ts#L705) | [`rerank`](demo/src/models.ts#L258): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L38) adds each chosen chunk's neighbours under a character budget |
 | 6-7 | [app.ts:715](demo/src/app.ts#L715) | [`answer`](demo/src/models.ts#L338): Claude Sonnet streams its answer from those passages only, each sentence ending with the ids it cites; [`units`](demo/src/check.ts#L295) cuts the text so far into complete sentences and list items, and [`checkUnits`](demo/src/check.ts#L384) checks each one as it completes: every cited id was given and every figure appears in a cited passage. A unit that passes is released; the first that fails ends the answer there, and if nothing passed the fallback is shown |
 | 8 | [app.ts:837](demo/src/app.ts#L837) | return the answer with each source's stored text, never the model's paraphrase |
+
+`widen` joins a chosen chunk only with neighbours on its own page or the page next to it
+([`adjacent`](demo/src/widen.ts#L30)). In an uploaded PDF the chunks on either side of a page with no text (a
+full-page figure or a scan with no text layer) are next to each other in the file's order but two pages apart, so
+they no longer join: the text before that page and the text after it are not one passage, and the page between them,
+which the passage would seem to span, contributed nothing to it.
 
 Retrieval is split on purpose: everything that reaches a service and can fail (D1, the embedding
 model, Vectorize) is in `retrieval`, with its fallbacks, so `fuseKeywordAndVector` stays a pure function of
@@ -264,11 +270,13 @@ flowchart LR
 
 - Retrieval, the Haiku rerank and widen are the pipeline's own. `widen` joins a chosen chunk only with neighbours on
   its own page or the page next to it, so two pages far apart in the handbook (184 and 200) never become one passage.
-  It keeps the chosen chunk's image, with the page that image shows, when it joins it with its neighbours; a
-  neighbour's image is not kept.
+  A widened passage keeps the image of every chosen chunk in it (`images`), each with the page it shows, so two chosen
+  chunks on pages side by side (the last of page 200 and the first of 201) join into one passage and keep both
+  pictures; a neighbour added only for context brings its words, not its picture.
 - `picturesFor` takes the page images of the passages the answer will be written from, once each, best passage first,
   at most three (`MAX_PICTURES`), each labelled with the page its image shows. An image costs
-  `ceil(width / 28) × ceil(height / 28)` input tokens: a 1,200 × 1,533 page scan is 43 × 55 = 2,365 tokens.
+  `ceil(width / 28) × ceil(height / 28)` input tokens: the corpus's page scans are 1,200 pixels wide and 1,524 to
+  1,554 tall, so each is 43 × 55 = 2,365 to 43 × 56 = 2,408 tokens.
 - `answer` (models.ts) sends them before the passages, each after a line naming its page (`userContent`: a text
   block, then an image block), and adds `PICTURE_RULES` to the answer rules: read the picture, cite the passage
   from the same page. With no pictures the request is exactly what it was.
@@ -287,7 +295,7 @@ reading changes the text, reading to multi-modal adds the pictures.
 
 **Scoring** ([evals/multimodal/score.ts](evals/multimodal/score.ts)). A fact is stated when one of its match terms is
 in the shown answer as a whole term with its unit (`128 kpps`, `19°` and `45'`), so `12` does not match `120` and `5`
-does not match `0.5`. A case passes when every fact is stated and a passage the answer cites holds the question's
+does not match `0.5`; case and hyphens do not matter (`115-volt` matches `115 volt`). A case passes when every fact is stated and a passage the answer cites holds the question's
 page; an answer with the right figure cited to another page counts under "facts stated" but does not pass.
 
 **The golden set** ([evals/multimodal/cases.jsonl](evals/multimodal/cases.jsonl)): 20 questions whose answer is in a
@@ -302,24 +310,26 @@ npm test                                              # demo/tests/multimodal.te
 
 The eval's spend is capped at $4 a run and $10 across its runs ([evals/runs/multimodal-ledger.json](evals/runs/multimodal-ledger.json)).
 
-Results of the committed run ([evals/runs/2026-12-09T21-02-43-three-modes/results.md](evals/runs/2026-12-09T21-02-43-three-modes/results.md), $1.73, 24 cases each asked three ways):
+Results of the committed run ([evals/runs/2026-12-09T21-13-05-three-modes/results.md](evals/runs/2026-12-09T21-13-05-three-modes/results.md), $1.73, 24 cases each asked three ways):
 
-<!-- numbers from evals/runs/2026-12-09T21-02-43-three-modes/results.json -->
+<!-- numbers from evals/runs/2026-12-09T21-13-05-three-modes/results.json -->
 | mode | diagram (12) | table (8) | text controls (4) | all (24) | facts stated | source page cited | spend |
 |---|---|---|---|---|---|---|---|
-| text-only (OCR) | 4/12 | 8/8 | 4/4 | 16/24 | 18/24 | 17/24 | $0.46 |
+| text-only (OCR) | 5/12 | 8/8 | 4/4 | 17/24 | 18/24 | 18/24 | $0.46 |
 | reading, no pictures | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.46 |
 | multi-modal | 12/12 | 8/8 | 4/4 | 24/24 | 24/24 | 24/24 | $0.81 |
 
-What it shows: on diagrams the OCR baseline passes 4 of 12 (it misses a relay's label, a valve between two parts, a
-beam angle written with Greek letters and minute marks); two more of its answers state the right figure but cite
-another page (mm-08's count of pilot valves from the text on page 348, mm-12's filter rating from the table on page
-385), so they do not pass. The vision model's reading alone passes all 24, and sending the page images as well
-passes the same 24: in this run the whole gain comes from the reading at ingest, and the pictures add nothing the
-eval measures while nearly doubling the answer's cost ($0.81 against $0.46). The multi-modal mode did send each
-picture question's own page image (20 of 20). The scanned tables in this handbook are clean print, so the archive's
-OCR reads them well and every mode passes every table question; a poorer scan would separate them. One run of 24
-cases: repeat it before trusting a small difference.
+What it shows: on diagrams the OCR baseline passes 5 of 12 (it misses a relay's label, a valve between two parts, a
+beam angle written with Greek letters and minute marks); one more of its answers states the right figure but cites
+another page (mm-12's filter rating from the table on page 385), so it does not pass. The vision model's reading alone
+passes all 24, and sending the page images as well passes the same 24: in this run the whole gain comes from the
+reading at ingest, and the pictures add nothing the eval measures while nearly doubling the answer's cost ($0.81
+against $0.46). The multi-modal mode did send each picture question's own page image (20 of 20); for mm-06 it sent
+the images of both page 200 and page 201, where the run before this fix sent page 200's alone. The scanned tables in this
+handbook are clean print, so the archive's OCR reads them well and every mode passes every table question; a poorer
+scan would separate them. Between this run and the one before it, OCR's mm-08 went from fail to pass (the same four
+pilot valves, cited this time to page 201 as well as page 348). One run of 24 cases is noisy: repeat it before trusting
+a small difference.
 
 ## Run it
 

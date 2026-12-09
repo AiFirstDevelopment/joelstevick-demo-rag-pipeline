@@ -206,26 +206,32 @@ export const passagePages = (chunk: Chunk): number[] => chunk.pages ?? [chunk.pa
 
 /**
  * At most this many page images go with one answer. An image costs one input token per 28 × 28
- * pixel tile: ceil(width / 28) × ceil(height / 28). A page scan of the corpus is 1,200 × 1,533
- * pixels, within the answer model's limits (2,576 pixels on the long edge, 4,784 tokens), so it is
- * sent as it is: ceil(1200 / 28) × ceil(1533 / 28) = 43 × 55 = 2,365 tokens. Three pages are about
- * 7,100 tokens, and three diagrams are more than one question needs.
+ * pixel tile: ceil(width / 28) × ceil(height / 28). The corpus's page scans are 1,200 pixels wide
+ * and 1,524 to 1,554 tall, within the answer model's limits (2,576 pixels on the long edge, 4,784
+ * tokens), so each is sent as it is: 43 tiles across (ceil(1200 / 28)) by 55 or 56 down
+ * (ceil(1524 / 28) = 55, ceil(1554 / 28) = 56), 2,365 to 2,408 tokens. Three pages are at most
+ * about 7,200 tokens, and three diagrams are more than one question needs.
  */
 export const MAX_PICTURES = 3
 
 /**
  * ANSWER · the page images to send with these passages: the image of each page a passage was read
  * from, when that page holds a diagram or a table, once each, in the passages' order (the
- * reranker's, best first), at most MAX_PICTURES. Each picture's `page` is the page its image
- * shows (`Chunk.image.page`), not the passage's first page, which after widening may be another.
+ * reranker's, best first), at most MAX_PICTURES. A widened passage carries a list (`images`, one
+ * per chosen chunk in it with a picture, set by widen.ts); a passage that was not widened carries
+ * its chunk's one `image`. Each picture's `page` is the page its image shows (`PageImage.page`),
+ * not the passage's first page, which after widening may be another.
  */
 export function picturesFor(given: Chunk[]): { image: string; file: string; page: number }[] {
   const pictures: { image: string; file: string; page: number }[] = []
   for (const chunk of given) {
-    // No image, or this page's image is already going: nothing to add.
-    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image?.ref)) continue
-    pictures.push({ image: chunk.image.ref, file: chunk.file, page: chunk.image.page })
-    if (pictures.length === MAX_PICTURES) break
+    // The passage's images: its list when widened, else its one image, else none.
+    for (const image of chunk.images ?? (chunk.image === undefined ? [] : [chunk.image])) {
+      // This page's image is already going: nothing to add.
+      if (pictures.some((picture) => picture.image === image.ref)) continue
+      pictures.push({ image: image.ref, file: chunk.file, page: image.page })
+      if (pictures.length === MAX_PICTURES) return pictures
+    }
   }
   return pictures
 }

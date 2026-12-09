@@ -9,11 +9,13 @@
 // Kept apart from run.ts, which calls the models when it loads, so the tests can import it.
 
 /**
- * Text as the match compares it: lower-cased, every run of whitespace one space, and the
- * typographic prime marks (′ ″) and curly quotes written as the plain ' and " that the cases use.
+ * Text as the match compares it: lower-cased, every hyphen a space (so "115-volt" matches
+ * "115 volt"), every run of whitespace one space, and the typographic prime marks (′ ″) and curly
+ * quotes written as the plain ' and " that the cases use. The hyphen goes before the spaces are
+ * collapsed, so "115 - volt" is one space too.
  */
 export function norm(text: string): string {
-  return text.replace(/[′‘’]/g, "'").replace(/[″“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase()
+  return text.replace(/[′‘’]/g, "'").replace(/[″“”]/g, '"').replace(/[-‐‑]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 
 /** A string with every character a regular expression treats as special escaped, so it matches only itself. */
@@ -30,7 +32,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  *     no further letter or digit, so "four" does not match "fourteen";
  *   - starts or ends with anything else ("19°", "45'", "(4)"): that character is its own edge.
  *
- * Both sides go through `norm` first, so case, spacing and prime marks do not matter.
+ * Both sides go through `norm` first, so case, spacing, hyphens and prime marks do not matter.
  */
 export function mentions(answer: string, term: string): boolean {
   const t = norm(term)

@@ -1,0 +1,1994 @@
+{
+  "run": "2026-12-09T21-13-05-three-modes",
+  "spent_usd": 1.7261,
+  "not_run": [],
+  "results": [
+    {
+      "id": "mm-01",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In the descent engine control assembly block diagram, which block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "facts": [
+        {
+          "fact": "Engine control logic",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [],
+      "usd": 0.022972
+    },
+    {
+      "id": "mm-01",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In the descent engine control assembly block diagram, which block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The ENGINE CONTROL LOGIC block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly. It outputs ENGINE ON and ENGINE ARM to the descent engine.",
+      "refused": null,
+      "raw": "The ENGINE CONTROL LOGIC block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly [p184-5]. It outputs ENGINE ON and ENGINE ARM to the descent engine [p184-5].",
+      "facts": [
+        {
+          "fact": "Engine control logic",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p184-5"
+      ],
+      "usd": 0.0201565
+    },
+    {
+      "id": "mm-01",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In the descent engine control assembly block diagram, which block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The ENGINE CONTROL LOGIC block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly. It outputs ENGINE ON and ENGINE ARM to the descent engine.",
+      "refused": null,
+      "raw": "The ENGINE CONTROL LOGIC block takes the ON-OFF COMMAND and DESCENT ENGINE ARM signals from the S&C control assembly [p184-5]. It outputs ENGINE ON and ENGINE ARM to the descent engine [p184-5].",
+      "facts": [
+        {
+          "fact": "Engine control logic",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        184,
+        200,
+        39
+      ],
+      "cited": [
+        "p184-5"
+      ],
+      "usd": 0.0347105
+    },
+    {
+      "id": "mm-02",
+      "mode": "text",
+      "category": "diagram",
+      "question": "What power does the DECA power supply receive from the EPS?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The only passage that speaks to this is the DECA block diagram, which shows the DECA's d-c power supply taking plus and minus 15 volts from the EPS, passed on to the internal circuits of the DECA. The same diagram shows 115 V, 400 CPS power going to the gimbal drive actuators.",
+      "refused": null,
+      "raw": "The only passage that speaks to this is the DECA block diagram, which shows the DECA's d-c power supply taking plus and minus 15 volts from the EPS, passed on to the internal circuits of the DECA [p184-1]. The same diagram shows 115 V, 400 CPS power going to the gimbal drive actuators [p184-1].",
+      "facts": [
+        {
+          "fact": "115 volts",
+          "met": true
+        },
+        {
+          "fact": "400 cps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p184-1"
+      ],
+      "usd": 0.018175
+    },
+    {
+      "id": "mm-02",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "What power does the DECA power supply receive from the EPS?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The DECA power supply receives 115V, 400 CPS power from the EPS. It also receives +15- and -15-volt d-c power from the ATCA, and it sends 115V, 400 CPS on to the GDA.",
+      "refused": null,
+      "raw": "The DECA power supply receives 115V, 400 CPS power from the EPS [p184-5]. It also receives +15- and -15-volt d-c power from the ATCA, and it sends 115V, 400 CPS on to the GDA [p184-5].",
+      "facts": [
+        {
+          "fact": "115 volts",
+          "met": true
+        },
+        {
+          "fact": "400 cps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p184-5"
+      ],
+      "usd": 0.019565100000000002
+    },
+    {
+      "id": "mm-02",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "What power does the DECA power supply receive from the EPS?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The DECA power supply receives 115V, 400 CPS power from the EPS. The same diagram shows the separate +28 VDC from the EPS going to the engine control logic block rather than the power supply.",
+      "refused": null,
+      "raw": "The DECA power supply receives 115V, 400 CPS power from the EPS [p184-5]. The same diagram shows the separate +28 VDC from the EPS going to the engine control logic block rather than the power supply [p184-5].",
+      "facts": [
+        {
+          "fact": "115 volts",
+          "met": true
+        },
+        {
+          "fact": "400 cps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        184,
+        428,
+        461
+      ],
+      "cited": [
+        "p184-5"
+      ],
+      "usd": 0.0341351
+    },
+    {
+      "id": "mm-03",
+      "mode": "text",
+      "category": "diagram",
+      "question": "At what rate does the abort sensor assembly's frequency divider receive pulses from the AEA?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The frequency divider in the abort sensor assembly receives pulses from the AEA at 128 kpps.",
+      "refused": null,
+      "raw": "The frequency divider in the abort sensor assembly receives pulses from the AEA at 128 kpps [p103-2].",
+      "facts": [
+        {
+          "fact": "128 kpps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p103-2"
+      ],
+      "usd": 0.018144399999999998
+    },
+    {
+      "id": "mm-03",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "At what rate does the abort sensor assembly's frequency divider receive pulses from the AEA?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The frequency divider in the abort sensor assembly receives a 128 KPPS signal from the AEA.",
+      "refused": null,
+      "raw": "The frequency divider in the abort sensor assembly receives a 128 KPPS signal from the AEA [p103-3].",
+      "facts": [
+        {
+          "fact": "128 kpps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p103-3"
+      ],
+      "usd": 0.018902000000000002
+    },
+    {
+      "id": "mm-03",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "At what rate does the abort sensor assembly's frequency divider receive pulses from the AEA?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The frequency divider receives pulses from the AEA at 128 KPPS (kilopulses per second).",
+      "refused": null,
+      "raw": "The frequency divider receives pulses from the AEA at 128 KPPS (kilopulses per second) [p103-3].",
+      "facts": [
+        {
+          "fact": "128 kpps",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        103,
+        138,
+        405
+      ],
+      "cited": [
+        "p103-3"
+      ],
+      "usd": 0.033628
+    },
+    {
+      "id": "mm-04",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In the canted thrust selection logic, what thrust vector does the AEA assume when the APS discrete is APS OFF?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector. The figure's labels show the AEA assuming a noncanted vector going to the steering logic in that case, and a canted vector in the steering equations when the APS discrete is on.",
+      "refused": null,
+      "raw": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector [p138-2]. The figure's labels show the AEA assuming a noncanted vector going to the steering logic in that case, and a canted vector in the steering equations when the APS discrete is on [p138-2].",
+      "facts": [
+        {
+          "fact": "a noncanted thrust vector",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p138-2"
+      ],
+      "usd": 0.0148423
+    },
+    {
+      "id": "mm-04",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In the canted thrust selection logic, what thrust vector does the AEA assume when the APS discrete is APS OFF?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector. This is the case when address 411 holds +00000, which is the DPS or RCS selection. If the APS-on discrete is received, the AEA assumes the canted thrust direction whatever the selection.",
+      "refused": null,
+      "raw": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector [p138-3]. This is the case when address 411 holds +00000, which is the DPS or RCS selection [p138-3]. If the APS-on discrete is received, the AEA assumes the canted thrust direction whatever the selection [p138-3].",
+      "facts": [
+        {
+          "fact": "a noncanted thrust vector",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p138-3"
+      ],
+      "usd": 0.0206694
+    },
+    {
+      "id": "mm-04",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In the canted thrust selection logic, what thrust vector does the AEA assume when the APS discrete is APS OFF?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector.",
+      "refused": null,
+      "raw": "When the APS discrete is APS OFF, the AEA assumes a noncanted thrust vector [p138-3].",
+      "facts": [
+        {
+          "fact": "a noncanted thrust vector",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        138,
+        184,
+        405
+      ],
+      "cited": [
+        "p138-3"
+      ],
+      "usd": 0.0345694
+    },
+    {
+      "id": "mm-05",
+      "mode": "text",
+      "category": "diagram",
+      "question": "What is the beam angle gamma in the landing radar's beam configuration?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "The beam angle gamma appears to be 13° 59' 22\". The figure text is garbled, so the Greek letters are hard to read. I matched gamma to this value by its position in the listed beam angles.",
+      "refused": null,
+      "raw": "The beam angle gamma appears to be 13° 59' 22\" [p171-3]. The figure text is garbled, so the Greek letters are hard to read. I matched gamma to this value by its position in the listed beam angles [p171-3].",
+      "facts": [
+        {
+          "fact": "19 degrees",
+          "met": false
+        },
+        {
+          "fact": "45 minutes",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p171-3"
+      ],
+      "usd": 0.0244949
+    },
+    {
+      "id": "mm-05",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "What is the beam angle gamma in the landing radar's beam configuration?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The figure's beam angle legend gives Γ (gamma) as 19° 45' 00\".",
+      "refused": null,
+      "raw": "The figure's beam angle legend gives Γ (gamma) as 19° 45' 00\" [p171-3].",
+      "facts": [
+        {
+          "fact": "19 degrees",
+          "met": true
+        },
+        {
+          "fact": "45 minutes",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p171-3"
+      ],
+      "usd": 0.017713100000000002
+    },
+    {
+      "id": "mm-05",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "What is the beam angle gamma in the landing radar's beam configuration?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The beam angle Γ (gamma) is 19° 45' 00\" in the landing radar's beam configuration.",
+      "refused": null,
+      "raw": "The beam angle Γ (gamma) is 19° 45' 00\" in the landing radar's beam configuration [p171-3].",
+      "facts": [
+        {
+          "fact": "19 degrees",
+          "met": true
+        },
+        {
+          "fact": "45 minutes",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        171,
+        39,
+        311
+      ],
+      "cited": [
+        "p171-3"
+      ],
+      "usd": 0.0324021
+    },
+    {
+      "id": "mm-06",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In the descent engine control schematic, which relay is labelled MANUAL DES ENG START?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "facts": [
+        {
+          "fact": "K7",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [],
+      "usd": 0.0177678
+    },
+    {
+      "id": "mm-06",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In the descent engine control schematic, which relay is labelled MANUAL DES ENG START?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Relay K7 is the one labelled MANUAL DES ENG START in the descent engine control schematic. It sits inside the Descent Engine Control Assembly.",
+      "refused": null,
+      "raw": "Relay K7 is the one labelled MANUAL DES ENG START in the descent engine control schematic [p200-1]. It sits inside the Descent Engine Control Assembly [p200-1].",
+      "facts": [
+        {
+          "fact": "K7",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p200-1"
+      ],
+      "usd": 0.0216887
+    },
+    {
+      "id": "mm-06",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In the descent engine control schematic, which relay is labelled MANUAL DES ENG START?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Relay K7 is the one labelled MANUAL DES ENG START in the descent engine control schematic.",
+      "refused": null,
+      "raw": "Relay K7 is the one labelled MANUAL DES ENG START in the descent engine control schematic [p200-1].",
+      "facts": [
+        {
+          "fact": "K7",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        200,
+        201,
+        597
+      ],
+      "cited": [
+        "p200-1"
+      ],
+      "usd": 0.035992699999999996
+    },
+    {
+      "id": "mm-07",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In sheet 2 of the descent engine control schematic, which valve sits between the supercritical helium tank and the fuel/helium heat exchanger?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "facts": [
+        {
+          "fact": "the SHe isolation valve",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [],
+      "usd": 0.020896199999999997
+    },
+    {
+      "id": "mm-07",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In sheet 2 of the descent engine control schematic, which valve sits between the supercritical helium tank and the fuel/helium heat exchanger?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The SHe ISOL VLV (the supercritical helium isolation valve) sits there. On sheet 2, the SUPER CRITICAL HELIUM tank feeds the SHe ISOL VLV, and the supercritical helium then passes through the FUEL/ HELIUM HEAT EXCHANGER. The valve is controlled from RELAY BOX B.",
+      "refused": null,
+      "raw": "The SHe ISOL VLV (the supercritical helium isolation valve) sits there. On sheet 2, the SUPER CRITICAL HELIUM tank feeds the SHe ISOL VLV, and the supercritical helium then passes through the FUEL/ HELIUM HEAT EXCHANGER [p201-1]. The valve is controlled from RELAY BOX B [p201-1].",
+      "facts": [
+        {
+          "fact": "the SHe isolation valve",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p201-1"
+      ],
+      "usd": 0.023135199999999998
+    },
+    {
+      "id": "mm-07",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In sheet 2 of the descent engine control schematic, which valve sits between the supercritical helium tank and the fuel/helium heat exchanger?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The valve between the supercritical helium tank and the fuel/helium heat exchanger is the SHe ISOL VLV (supercritical helium isolation valve). In the schematic, the supercritical helium tank feeds this valve, it is controlled from Relay Box B, and the helium then passes through the heat exchanger.",
+      "refused": null,
+      "raw": "The valve between the supercritical helium tank and the fuel/helium heat exchanger is the SHe ISOL VLV (supercritical helium isolation valve) [p201-1]. In the schematic, the supercritical helium tank feeds this valve, it is controlled from Relay Box B, and the helium then passes through the heat exchanger [p201-1].",
+      "facts": [
+        {
+          "fact": "the SHe isolation valve",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        201,
+        354,
+        340
+      ],
+      "cited": [
+        "p201-1"
+      ],
+      "usd": 0.0368292
+    },
+    {
+      "id": "mm-08",
+      "mode": "text",
+      "category": "diagram",
+      "question": "How many propellant shutoff pilot valves does sheet 2 of the descent engine control schematic show?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The descent engine assembly has four solenoid-operated pilot valves, which open together to let actuation fuel open the propellant shutoff valves. Sheet 2 of the schematic carries the engine's valve and actuator isolation valve labels.",
+      "refused": null,
+      "raw": "The descent engine assembly has four solenoid-operated pilot valves, which open together to let actuation fuel open the propellant shutoff valves [p348-1]. Sheet 2 of the schematic carries the engine's valve and actuator isolation valve labels [p201-1].",
+      "facts": [
+        {
+          "fact": "four",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p348-1",
+        "p201-1"
+      ],
+      "usd": 0.018474900000000002
+    },
+    {
+      "id": "mm-08",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "How many propellant shutoff pilot valves does sheet 2 of the descent engine control schematic show?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Sheet 2 of the descent engine control schematic shows 4 propellant shutoff pilot valves, labeled \"PRPLNT SHUTOFF PILOT VLVS (4)\".",
+      "refused": null,
+      "raw": "Sheet 2 of the descent engine control schematic shows 4 propellant shutoff pilot valves, labeled \"PRPLNT SHUTOFF PILOT VLVS (4)\" [p201-3].",
+      "facts": [
+        {
+          "fact": "four",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p201-3"
+      ],
+      "usd": 0.0189952
+    },
+    {
+      "id": "mm-08",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "How many propellant shutoff pilot valves does sheet 2 of the descent engine control schematic show?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Sheet 2 of 2 of the descent engine control schematic shows four propellant shutoff pilot valves, labeled \"PRPLNT SHUTOFF PILOT VLVS (4)\". The engine description also says the fuel line feeds four solenoid-operated pilot valves.",
+      "refused": null,
+      "raw": "Sheet 2 of 2 of the descent engine control schematic shows four propellant shutoff pilot valves, labeled \"PRPLNT SHUTOFF PILOT VLVS (4)\" [p201-3]. The engine description also says the fuel line feeds four solenoid-operated pilot valves [p348-1].",
+      "facts": [
+        {
+          "fact": "four",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        201,
+        200,
+        597
+      ],
+      "cited": [
+        "p201-3",
+        "p348-1"
+      ],
+      "usd": 0.0341212
+    },
+    {
+      "id": "mm-09",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In the RCS helium pressure regulator assembly, what is at the outlet after the secondary regulator?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "facts": [
+        {
+          "fact": "a flow limiter",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [],
+      "usd": 0.0242277
+    },
+    {
+      "id": "mm-09",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In the RCS helium pressure regulator assembly, what is at the outlet after the secondary regulator?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "At the outlet, after the secondary regulator, the helium leaves through a flow limiter.",
+      "refused": null,
+      "raw": "At the outlet, after the secondary regulator, the helium leaves through a flow limiter [p412-2].",
+      "facts": [
+        {
+          "fact": "a flow limiter",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p412-2"
+      ],
+      "usd": 0.020447399999999998
+    },
+    {
+      "id": "mm-09",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In the RCS helium pressure regulator assembly, what is at the outlet after the secondary regulator?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "A flow limiter sits at the outlet after the secondary regulator. The secondary regulator's regulated pressure (Pr) flows out through this flow limiter to the OUTLET on the right of the assembly.",
+      "refused": null,
+      "raw": "A flow limiter sits at the outlet after the secondary regulator [p412-2]. The secondary regulator's regulated pressure (Pr) flows out through this flow limiter to the OUTLET on the right of the assembly [p412-2].",
+      "facts": [
+        {
+          "fact": "a flow limiter",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        412,
+        385,
+        417
+      ],
+      "cited": [
+        "p412-2"
+      ],
+      "usd": 0.035613399999999996
+    },
+    {
+      "id": "mm-10",
+      "mode": "text",
+      "category": "diagram",
+      "question": "In the RCS relief valve assembly, which part does the punch pierce, just downstream of the inlet?",
+      "status": "fail",
+      "facts_met": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "facts": [
+        {
+          "fact": "the burst disk",
+          "met": false
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [],
+      "usd": 0.0199443
+    },
+    {
+      "id": "mm-10",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "In the RCS relief valve assembly, which part does the punch pierce, just downstream of the inlet?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The punch pierces the burst disk, which sits just downstream of the inlet in the RCS relief valve assembly. The punch is a cone-shaped part located downstream of the burst disk.",
+      "refused": null,
+      "raw": "The punch pierces the burst disk, which sits just downstream of the inlet in the RCS relief valve assembly [p412-3]. The punch is a cone-shaped part located downstream of the burst disk [p412-3].",
+      "facts": [
+        {
+          "fact": "the burst disk",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p412-3"
+      ],
+      "usd": 0.0168584
+    },
+    {
+      "id": "mm-10",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "In the RCS relief valve assembly, which part does the punch pierce, just downstream of the inlet?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The punch pierces the burst disk, which sits just downstream of the inlet in the RCS relief valve assembly. The punch is a cone-shaped part located downstream of the burst disk.",
+      "refused": null,
+      "raw": "The punch pierces the burst disk, which sits just downstream of the inlet in the RCS relief valve assembly [p412-3]. The punch is a cone-shaped part located downstream of the burst disk [p412-3].",
+      "facts": [
+        {
+          "fact": "the burst disk",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        412,
+        354,
+        506
+      ],
+      "cited": [
+        "p412-3"
+      ],
+      "usd": 0.0315844
+    },
+    {
+      "id": "mm-11",
+      "mode": "text",
+      "category": "diagram",
+      "question": "What burst disk rupture pressure do the notes on the ascent propulsion simplified functional flow diagram give?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia.",
+      "refused": null,
+      "raw": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia [p376-1].",
+      "facts": [
+        {
+          "fact": "238 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p376-1"
+      ],
+      "usd": 0.017964499999999998
+    },
+    {
+      "id": "mm-11",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "What burst disk rupture pressure do the notes on the ascent propulsion simplified functional flow diagram give?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia.",
+      "refused": null,
+      "raw": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia [p376-1].",
+      "facts": [
+        {
+          "fact": "238 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p376-1"
+      ],
+      "usd": 0.0191954
+    },
+    {
+      "id": "mm-11",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "What burst disk rupture pressure do the notes on the ascent propulsion simplified functional flow diagram give?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia.",
+      "refused": null,
+      "raw": "The notes on the ascent propulsion simplified functional flow diagram give a burst disk rupture pressure of 238 psia [p376-1].",
+      "facts": [
+        {
+          "fact": "238 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        376,
+        365,
+        417
+      ],
+      "cited": [
+        "p376-1"
+      ],
+      "usd": 0.033835399999999995
+    },
+    {
+      "id": "mm-12",
+      "mode": "text",
+      "category": "diagram",
+      "question": "What filter rating is shown in the helium line below helium tank No. 2 in the ascent propulsion flow diagram?",
+      "status": "fail",
+      "facts_met": true,
+      "answer": "The ascent propulsion helium filters are rated at 5 microns nominal and 15 microns absolute. A filter in each helium flow path traps debris from the explosive valve.",
+      "refused": null,
+      "raw": "The ascent propulsion helium filters are rated at 5 microns nominal and 15 microns absolute [p385-1]. A filter in each helium flow path traps debris from the explosive valve [p370-1].",
+      "facts": [
+        {
+          "fact": "15 microns absolute",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": false,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p385-1",
+        "p370-1"
+      ],
+      "usd": 0.0212715
+    },
+    {
+      "id": "mm-12",
+      "mode": "reading",
+      "category": "diagram",
+      "question": "What filter rating is shown in the helium line below helium tank No. 2 in the ascent propulsion flow diagram?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The helium line below helium tank No. 2 shows a 15 MICRONS ABS filter, placed after the explosive valve. This agrees with the performance table, which gives the helium filters an absolute filtration of 15 microns.",
+      "refused": null,
+      "raw": "The helium line below helium tank No. 2 shows a 15 MICRONS ABS filter, placed after the explosive valve [p376-2]. This agrees with the performance table, which gives the helium filters an absolute filtration of 15 microns [p385-1].",
+      "facts": [
+        {
+          "fact": "15 microns absolute",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p376-2",
+        "p385-1"
+      ],
+      "usd": 0.0188308
+    },
+    {
+      "id": "mm-12",
+      "mode": "multimodal",
+      "category": "diagram",
+      "question": "What filter rating is shown in the helium line below helium tank No. 2 in the ascent propulsion flow diagram?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The helium line below helium tank No. 2 has a filter marked \"15 MICRONS ABS\". The handbook's performance table gives the same figure as the absolute filtration for the helium filters, 15 microns.",
+      "refused": null,
+      "raw": "The helium line below helium tank No. 2 has a filter marked \"15 MICRONS ABS\" [p376-2]. The handbook's performance table gives the same figure as the absolute filtration for the helium filters, 15 microns [p385-1].",
+      "facts": [
+        {
+          "fact": "15 microns absolute",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        376,
+        385,
+        201
+      ],
+      "cited": [
+        "p376-2",
+        "p385-1"
+      ],
+      "usd": 0.033334800000000005
+    },
+    {
+      "id": "mm-13",
+      "mode": "text",
+      "category": "table",
+      "question": "What is the rendezvous radar transponder's radiated power?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The rendezvous radar transponder's radiated power is 300 mw.",
+      "refused": null,
+      "raw": "The rendezvous radar transponder's radiated power is 300 mw [p311-1].",
+      "facts": [
+        {
+          "fact": "300 mw",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p311-1"
+      ],
+      "usd": 0.0208639
+    },
+    {
+      "id": "mm-13",
+      "mode": "reading",
+      "category": "table",
+      "question": "What is the rendezvous radar transponder's radiated power?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The rendezvous radar transponder's radiated power is 300 mw.",
+      "refused": null,
+      "raw": "The rendezvous radar transponder's radiated power is 300 mw [p311-1].",
+      "facts": [
+        {
+          "fact": "300 mw",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p311-1"
+      ],
+      "usd": 0.0199676
+    },
+    {
+      "id": "mm-13",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What is the rendezvous radar transponder's radiated power?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The rendezvous radar transponder's radiated power is 300 mw.",
+      "refused": null,
+      "raw": "The rendezvous radar transponder's radiated power is 300 mw [p311-1].",
+      "facts": [
+        {
+          "fact": "300 mw",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        311,
+        39,
+        155
+      ],
+      "cited": [
+        "p311-1"
+      ],
+      "usd": 0.0346071
+    },
+    {
+      "id": "mm-14",
+      "mode": "text",
+      "category": "table",
+      "question": "What is the landing radar's heater power consumption?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The landing radar's heater power consumption is 44 watts dc at maximum.",
+      "refused": null,
+      "raw": "The landing radar's heater power consumption is 44 watts dc at maximum [p311-2].",
+      "facts": [
+        {
+          "fact": "44 watts dc maximum",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p311-2"
+      ],
+      "usd": 0.0207783
+    },
+    {
+      "id": "mm-14",
+      "mode": "reading",
+      "category": "table",
+      "question": "What is the landing radar's heater power consumption?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The landing radar's heater power consumption is 44 watts dc at maximum.",
+      "refused": null,
+      "raw": "The landing radar's heater power consumption is 44 watts dc at maximum [p311-2].",
+      "facts": [
+        {
+          "fact": "44 watts dc maximum",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p311-2"
+      ],
+      "usd": 0.021566600000000002
+    },
+    {
+      "id": "mm-14",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What is the landing radar's heater power consumption?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The landing radar's heater power consumption is 44 watts dc (maximum).",
+      "refused": null,
+      "raw": "The landing radar's heater power consumption is 44 watts dc (maximum) [p311-2].",
+      "facts": [
+        {
+          "fact": "44 watts dc maximum",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        311,
+        103,
+        39
+      ],
+      "cited": [
+        "p311-2"
+      ],
+      "usd": 0.0362166
+    },
+    {
+      "id": "mm-15",
+      "mode": "text",
+      "category": "table",
+      "question": "What color is the LM's port docking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The port docking light is aviation red. It is an incandescent light with a rated capacity of 0.15 candlepower minimum and a fixed brightness setting.",
+      "refused": null,
+      "raw": "The port docking light is aviation red [p715-1]. It is an incandescent light with a rated capacity of 0.15 candlepower minimum and a fixed brightness setting [p715-1].",
+      "facts": [
+        {
+          "fact": "aviation red",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-1"
+      ],
+      "usd": 0.018261899999999998
+    },
+    {
+      "id": "mm-15",
+      "mode": "reading",
+      "category": "table",
+      "question": "What color is the LM's port docking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LM's port docking light is aviation red. It is an incandescent light with a fixed brightness of 0.15 candlepower minimum.",
+      "refused": null,
+      "raw": "The LM's port docking light is aviation red [p715-1]. It is an incandescent light with a fixed brightness of 0.15 candlepower minimum [p715-1].",
+      "facts": [
+        {
+          "fact": "aviation red",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-1"
+      ],
+      "usd": 0.018032600000000003
+    },
+    {
+      "id": "mm-15",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What color is the LM's port docking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The port docking light is aviation red.",
+      "refused": null,
+      "raw": "The port docking light is aviation red [p715-1].",
+      "facts": [
+        {
+          "fact": "aviation red",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        715,
+        439,
+        67
+      ],
+      "cited": [
+        "p715-1"
+      ],
+      "usd": 0.0323686
+    },
+    {
+      "id": "mm-16",
+      "mode": "text",
+      "category": "table",
+      "question": "How bright is the LM's tracking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LM's tracking light is rated at 9,000 effective beam candlepower. It is a gaseous discharge light with white color and a fixed brightness, so it cannot be adjusted.",
+      "refused": null,
+      "raw": "The LM's tracking light is rated at 9,000 effective beam candlepower [p715-1]. It is a gaseous discharge light with white color and a fixed brightness, so it cannot be adjusted [p715-1].",
+      "facts": [
+        {
+          "fact": "9,000 effective beam candlepower",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-1"
+      ],
+      "usd": 0.0195721
+    },
+    {
+      "id": "mm-16",
+      "mode": "reading",
+      "category": "table",
+      "question": "How bright is the LM's tracking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LM's tracking light is rated at 9,000 effective beam candlepower. It is a white gaseous discharge light with a fixed brightness setting.",
+      "refused": null,
+      "raw": "The LM's tracking light is rated at 9,000 effective beam candlepower [p715-2]. It is a white gaseous discharge light with a fixed brightness setting [p715-2].",
+      "facts": [
+        {
+          "fact": "9,000 effective beam candlepower",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-2"
+      ],
+      "usd": 0.0178691
+    },
+    {
+      "id": "mm-16",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "How bright is the LM's tracking light?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The tracking light is rated at 9,000 effective beam candlepower. It is a white light, lit by gaseous discharge, and its brightness is fixed.",
+      "refused": null,
+      "raw": "The tracking light is rated at 9,000 effective beam candlepower [p715-2]. It is a white light, lit by gaseous discharge, and its brightness is fixed [p715-2].",
+      "facts": [
+        {
+          "fact": "9,000 effective beam candlepower",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        715,
+        67,
+        39
+      ],
+      "cited": [
+        "p715-2"
+      ],
+      "usd": 0.032605100000000005
+    },
+    {
+      "id": "mm-17",
+      "mode": "text",
+      "category": "table",
+      "question": "What color are the LUNAR CONTACT lights?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LUNAR CONTACT lights are blue. They are integral incandescent lights with a fixed brightness, set against a nonspecular gray background.",
+      "refused": null,
+      "raw": "The LUNAR CONTACT lights are blue [p715-2]. They are integral incandescent lights with a fixed brightness, set against a nonspecular gray background [p715-2].",
+      "facts": [
+        {
+          "fact": "blue",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-2"
+      ],
+      "usd": 0.0189226
+    },
+    {
+      "id": "mm-17",
+      "mode": "reading",
+      "category": "table",
+      "question": "What color are the LUNAR CONTACT lights?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LUNAR CONTACT lights are blue.",
+      "refused": null,
+      "raw": "The LUNAR CONTACT lights are blue [p715-4].",
+      "facts": [
+        {
+          "fact": "blue",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p715-4"
+      ],
+      "usd": 0.0185801
+    },
+    {
+      "id": "mm-17",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What color are the LUNAR CONTACT lights?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The LUNAR CONTACT lights are blue. They are lit by an integral incandescent method with a fixed brightness.",
+      "refused": null,
+      "raw": "The LUNAR CONTACT lights are blue [p715-4]. They are lit by an integral incandescent method with a fixed brightness [p715-4].",
+      "facts": [
+        {
+          "fact": "blue",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        715,
+        200,
+        91
+      ],
+      "cited": [
+        "p715-4"
+      ],
+      "usd": 0.033500100000000005
+    },
+    {
+      "id": "mm-18",
+      "mode": "text",
+      "category": "table",
+      "question": "What does DSKY alarm code 01412 mean?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging.",
+      "refused": null,
+      "raw": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging [p91-2].",
+      "facts": [
+        {
+          "fact": "descent ignition algorithm nonconverging",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p91-2"
+      ],
+      "usd": 0.0157137
+    },
+    {
+      "id": "mm-18",
+      "mode": "reading",
+      "category": "table",
+      "question": "What does DSKY alarm code 01412 mean?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging.",
+      "refused": null,
+      "raw": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging [p91-1].",
+      "facts": [
+        {
+          "fact": "descent ignition algorithm nonconverging",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p91-1"
+      ],
+      "usd": 0.0187239
+    },
+    {
+      "id": "mm-18",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What does DSKY alarm code 01412 mean?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging.",
+      "refused": null,
+      "raw": "DSKY alarm code 01412 means the descent ignition algorithm is nonconverging [p91-1].",
+      "facts": [
+        {
+          "fact": "descent ignition algorithm nonconverging",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        91,
+        82,
+        67
+      ],
+      "cited": [
+        "p91-1"
+      ],
+      "usd": 0.0334499
+    },
+    {
+      "id": "mm-19",
+      "mode": "text",
+      "category": "table",
+      "question": "What is Rigel's code in the planet and star codes table?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Rigel (Beta Orionis) has code 12 in the planet and star codes table.",
+      "refused": null,
+      "raw": "Rigel (Beta Orionis) has code 12 in the planet and star codes table [p91-3].",
+      "facts": [
+        {
+          "fact": "12",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p91-3"
+      ],
+      "usd": 0.0198762
+    },
+    {
+      "id": "mm-19",
+      "mode": "reading",
+      "category": "table",
+      "question": "What is Rigel's code in the planet and star codes table?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Rigel (Beta Orionis) has code 12 in the planet and star codes table.",
+      "refused": null,
+      "raw": "Rigel (Beta Orionis) has code 12 in the planet and star codes table [p91-4].",
+      "facts": [
+        {
+          "fact": "12",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p91-4"
+      ],
+      "usd": 0.0179149
+    },
+    {
+      "id": "mm-19",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What is Rigel's code in the planet and star codes table?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Rigel (Beta Orionis) has code 12 in the planet and star codes table.",
+      "refused": null,
+      "raw": "Rigel (Beta Orionis) has code 12 in the planet and star codes table [p91-4].",
+      "facts": [
+        {
+          "fact": "12",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        91,
+        82,
+        78
+      ],
+      "cited": [
+        "p91-4"
+      ],
+      "usd": 0.0326399
+    },
+    {
+      "id": "mm-20",
+      "mode": "text",
+      "category": "table",
+      "question": "What is the a-c circuit breaker's transient voltage recovery time?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds.",
+      "refused": null,
+      "raw": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds [p461-1].",
+      "facts": [
+        {
+          "fact": "170 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p461-1"
+      ],
+      "usd": 0.020740900000000003
+    },
+    {
+      "id": "mm-20",
+      "mode": "reading",
+      "category": "table",
+      "question": "What is the a-c circuit breaker's transient voltage recovery time?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds.",
+      "refused": null,
+      "raw": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds [p461-3].",
+      "facts": [
+        {
+          "fact": "170 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p461-3"
+      ],
+      "usd": 0.019071400000000002
+    },
+    {
+      "id": "mm-20",
+      "mode": "multimodal",
+      "category": "table",
+      "question": "What is the a-c circuit breaker's transient voltage recovery time?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds.",
+      "refused": null,
+      "raw": "The a-c circuit breaker's transient voltage recovery time is 170 milliseconds [p461-3].",
+      "facts": [
+        {
+          "fact": "170 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": true,
+      "pictures": [
+        461,
+        405,
+        428
+      ],
+      "cited": [
+        "p461-3"
+      ],
+      "usd": 0.0337974
+    },
+    {
+      "id": "tx-01",
+      "mode": "text",
+      "category": "text",
+      "question": "Which DSKY verb selects the pulse mode of attitude control?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Verb 76 selects the pulse mode, also called minimum impulse control. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode.",
+      "refused": null,
+      "raw": "Verb 76 selects the pulse mode, also called minimum impulse control [p196-2]. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode [p196-2].",
+      "facts": [
+        {
+          "fact": "verb 76",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p196-2"
+      ],
+      "usd": 0.0168336
+    },
+    {
+      "id": "tx-01",
+      "mode": "reading",
+      "category": "text",
+      "question": "Which DSKY verb selects the pulse mode of attitude control?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Verb 76 selects the pulse mode, which is minimum impulse control. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode.",
+      "refused": null,
+      "raw": "Verb 76 selects the pulse mode, which is minimum impulse control [p196-3]. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode [p196-3].",
+      "facts": [
+        {
+          "fact": "verb 76",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p196-3"
+      ],
+      "usd": 0.0167584
+    },
+    {
+      "id": "tx-01",
+      "mode": "multimodal",
+      "category": "text",
+      "question": "Which DSKY verb selects the pulse mode of attitude control?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "Verb 76 selects the pulse mode, also called minimum impulse control. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode.",
+      "refused": null,
+      "raw": "Verb 76 selects the pulse mode, also called minimum impulse control [p196-3]. It is entered on the DSKY when the PGNS is in control and operating in the attitude hold mode [p196-3].",
+      "facts": [
+        {
+          "fact": "verb 76",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [
+        184,
+        78,
+        405
+      ],
+      "cited": [
+        "p196-3"
+      ],
+      "usd": 0.0313984
+    },
+    {
+      "id": "tx-02",
+      "mode": "text",
+      "category": "text",
+      "question": "In pulse mode, how many minimum impulses a second can be commanded at most?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "In pulse mode, minimum impulses can be commanded at a maximum rate of approximately five per second. Each impulse needs the ACA to move beyond 2.5° from the detent position, and it must be returned momentarily to detent between impulse commands.",
+      "refused": null,
+      "raw": "In pulse mode, minimum impulses can be commanded at a maximum rate of approximately five per second [p196-3]. Each impulse needs the ACA to move beyond 2.5° from the detent position, and it must be returned momentarily to detent between impulse commands [p196-3].",
+      "facts": [
+        {
+          "fact": "about five a second",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p196-3"
+      ],
+      "usd": 0.0188746
+    },
+    {
+      "id": "tx-02",
+      "mode": "reading",
+      "category": "text",
+      "question": "In pulse mode, how many minimum impulses a second can be commanded at most?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The most that can be commanded is approximately five minimum impulses per second. This applies to pulse mode (minimum impulse control), where the LGC commands one minimum impulse burn for each ACA movement beyond 2.5° from detent. The ACA must be returned momentarily to the detent position between each impulse command.",
+      "refused": null,
+      "raw": "The most that can be commanded is approximately five minimum impulses per second [p196-3]. This applies to pulse mode (minimum impulse control), where the LGC commands one minimum impulse burn for each ACA movement beyond 2.5° from detent [p196-3]. The ACA must be returned momentarily to the detent position between each impulse command [p196-3].",
+      "facts": [
+        {
+          "fact": "about five a second",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p196-3"
+      ],
+      "usd": 0.0196403
+    },
+    {
+      "id": "tx-02",
+      "mode": "multimodal",
+      "category": "text",
+      "question": "In pulse mode, how many minimum impulses a second can be commanded at most?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The maximum rate at which minimum impulses can be commanded is approximately five per second. This applies to pulse mode, where the LGC commands one minimum impulse burn for each ACA movement beyond 2.5° from detent. The ACA must be returned briefly to the detent position between impulse commands.",
+      "refused": null,
+      "raw": "The maximum rate at which minimum impulses can be commanded is approximately five per second [p196-3]. This applies to pulse mode, where the LGC commands one minimum impulse burn for each ACA movement beyond 2.5° from detent [p196-3]. The ACA must be returned briefly to the detent position between impulse commands [p196-3].",
+      "facts": [
+        {
+          "fact": "about five a second",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [
+        405,
+        184,
+        103
+      ],
+      "cited": [
+        "p196-3"
+      ],
+      "usd": 0.034237300000000005
+    },
+    {
+      "id": "tx-03",
+      "mode": "text",
+      "category": "text",
+      "question": "How long before the fuel does the oxidizer reach the descent engine's injector?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to create this lead. This prevents a fuel lead, which would cause rough engine starts.",
+      "refused": null,
+      "raw": "The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel [p348-2]. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to create this lead [p348-2]. This prevents a fuel lead, which would cause rough engine starts [p348-2].",
+      "facts": [
+        {
+          "fact": "40 to 50 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p348-2"
+      ],
+      "usd": 0.0143608
+    },
+    {
+      "id": "tx-03",
+      "mode": "reading",
+      "category": "text",
+      "question": "How long before the fuel does the oxidizer reach the descent engine's injector?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to produce this lead. This prevents a fuel lead, which would cause rough engine starts.",
+      "refused": null,
+      "raw": "The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel [p348-2]. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to produce this lead [p348-2]. This prevents a fuel lead, which would cause rough engine starts [p348-2].",
+      "facts": [
+        {
+          "fact": "40 to 50 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p348-2"
+      ],
+      "usd": 0.015674300000000002
+    },
+    {
+      "id": "tx-03",
+      "mode": "multimodal",
+      "category": "text",
+      "question": "How long before the fuel does the oxidizer reach the descent engine's injector?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The oxidizer reaches the descent engine's injector between 40 and 50 milliseconds before the fuel. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to create this lead, which prevents a fuel lead that would cause rough engine starts.",
+      "refused": null,
+      "raw": "The oxidizer reaches the descent engine's injector between 40 and 50 milliseconds before the fuel [p348-2]. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to create this lead, which prevents a fuel lead that would cause rough engine starts [p348-2].",
+      "facts": [
+        {
+          "fact": "40 to 50 milliseconds",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [
+        361,
+        366,
+        376
+      ],
+      "cited": [
+        "p348-2"
+      ],
+      "usd": 0.0302843
+    },
+    {
+      "id": "tx-04",
+      "mode": "text",
+      "category": "text",
+      "question": "Above what helium manifold pressure does the ASC HI REG caution light come on?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia. This happens if both regulators in the same flow path fail open.",
+      "refused": null,
+      "raw": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia [p370-3]. This happens if both regulators in the same flow path fail open [p370-3].",
+      "facts": [
+        {
+          "fact": "220 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p370-3"
+      ],
+      "usd": 0.0145947
+    },
+    {
+      "id": "tx-04",
+      "mode": "reading",
+      "category": "text",
+      "question": "Above what helium manifold pressure does the ASC HI REG caution light come on?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia. This happens if both regulators in the same flow path fail open.",
+      "refused": null,
+      "raw": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia [p370-3]. This happens if both regulators in the same flow path fail open [p370-3].",
+      "facts": [
+        {
+          "fact": "220 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [],
+      "cited": [
+        "p370-3"
+      ],
+      "usd": 0.0186022
+    },
+    {
+      "id": "tx-04",
+      "mode": "multimodal",
+      "category": "text",
+      "question": "Above what helium manifold pressure does the ASC HI REG caution light come on?",
+      "status": "pass",
+      "facts_met": true,
+      "answer": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia. This happens if both regulators in the same flow path fail open.",
+      "refused": null,
+      "raw": "The ASC HI REG caution light comes on when pressure in the helium manifold rises above 220 psia [p370-3]. This happens if both regulators in the same flow path fail open [p370-3].",
+      "facts": [
+        {
+          "fact": "220 psia",
+          "met": true
+        }
+      ],
+      "page_in_pool": true,
+      "page_in_context": true,
+      "page_cited": true,
+      "picture_sent": false,
+      "pictures": [
+        376,
+        597,
+        201
+      ],
+      "cited": [
+        "p370-3"
+      ],
+      "usd": 0.0331562
+    }
+  ]
+}
