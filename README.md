@@ -97,9 +97,15 @@ Search the file for `ASK` to see each stage.
 | 1 | [app.ts:548](demo/src/app.ts#L548) | validate the question |
 | 2 | [app.ts:552](demo/src/app.ts#L552) | reserve one of the ten questions, atomically |
 | 3-4 | [app.ts:682](demo/src/app.ts#L682) | [`retrieval`](demo/src/app.ts#L481): read every chunk from D1, embed the question and query Vectorize, then [`fuseKeywordAndVector`](demo/src/retrieval.ts#L131) runs BM25 and merges both rankings by reciprocal rank fusion |
-| 5 | [app.ts:705](demo/src/app.ts#L705) | [`rerank`](demo/src/models.ts#L258): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L27) adds each chosen chunk's neighbours under a character budget |
+| 5 | [app.ts:705](demo/src/app.ts#L705) | [`rerank`](demo/src/models.ts#L258): Claude Haiku orders the 48-chunk pool; then [`widen`](demo/src/widen.ts#L38) adds each chosen chunk's neighbours under a character budget |
 | 6-7 | [app.ts:715](demo/src/app.ts#L715) | [`answer`](demo/src/models.ts#L338): Claude Sonnet streams its answer from those passages only, each sentence ending with the ids it cites; [`units`](demo/src/check.ts#L295) cuts the text so far into complete sentences and list items, and [`checkUnits`](demo/src/check.ts#L384) checks each one as it completes: every cited id was given and every figure appears in a cited passage. A unit that passes is released; the first that fails ends the answer there, and if nothing passed the fallback is shown |
 | 8 | [app.ts:837](demo/src/app.ts#L837) | return the answer with each source's stored text, never the model's paraphrase |
+
+`widen` joins a chosen chunk only with neighbours on its own page or the page next to it
+([`adjacent`](demo/src/widen.ts#L30)). In an uploaded PDF the chunks on either side of a page with no text (a
+full-page figure or a scan with no text layer) are next to each other in the file's order but two pages apart, so
+they no longer join: the text before that page and the text after it are not one passage, and the page between them,
+which the passage would seem to span, contributed nothing to it.
 
 Retrieval is split on purpose: everything that reaches a service and can fail (D1, the embedding
 model, Vectorize) is in `retrieval`, with its fallbacks, so `fuseKeywordAndVector` stays a pure function of
