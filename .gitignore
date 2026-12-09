@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 evals/.dev.vars
 .claude/
+evals/runs/ask-ledger.json

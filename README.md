@@ -432,6 +432,46 @@ either a summary or a note on where it found a figure ("The RCS figure is on pag
 checked with the next cited one and refused (`ungrounded`), or a fifth sentence (`overlong`). A corpus too large for one search to cover, or questions whose second
 hop shares no words with the first, would test the agent where it should help; this set does not.
 
+### Ask your own question
+
+`npm run ask` puts your own question to the same 40 pages, through the same code the two evals measure
+([evals/ask/ask.ts](evals/ask/ask.ts); the setup it shares with them is [evals/apollo.ts](evals/apollo.ts)):
+
+```sh
+npm run ask -- "What is the descent engine's maximum thrust?"            # multi-modal, the default
+npm run ask -- "What is the descent engine's maximum thrust?" --mode agentic   # or text, reading
+npm run ask -- "What is the descent engine's maximum thrust?" --all     # every mode, one after another
+```
+
+It needs `ANTHROPIC_API_KEY` in the environment and `wrangler login` (bge-m3 embeds through Workers AI). It prints the
+answer, whether the check refused a sentence and why, each cited passage's page and first line, the page images sent
+(multi-modal) or each search and page read (agentic), then the time and cost. Asks share a $2 cap in
+`evals/runs/ask-ledger.json` (gitignored); past it, the command refuses. A real run:
+
+```text
+== agentic (the model searches as many times as it decides) ==
+
+The descent engine's nominal full-throttle thrust is 9,870 pounds (94%). Its minimum thrust is 1,050 pounds (10%). The engine must not be operated between 65% and 92.5% throttle, because the cavitating venturis become unpredictable in that range.
+
+Check: every sentence passed.
+
+Cited (2):
+  p. 366       Descent Propulsion Section - Performance and Design Data (cont)
+  p. 366       If temperature limits are exceeded, the resultant rough combustion may adversel…
+Also returned by its tools, not cited (6): pages 138, 184, 348, 366, 386
+
+Steps: 3 model calls, 3 tool calls, ended answered
+  step 1: search "descent engine maximum thrust throttle range" -> pages 366, 348, 386, 184
+  step 1: search "DPS thrust 10 percent to 60 percent throttleable" -> pages 348, 366, 138
+  step 2: search "Descent Propulsion Section performance and design data maximum engine thrust 10,500 pounds throttle range" -> pages 366, 348
+
+Time 13.0 s, cost $0.0338
+```
+
+The same question in multi-modal mode took 4.9 s and $0.032, cited pages 365-366, and sent the images of pages 366,
+386 and 184. `npm test` covers the argument parsing and the output ([demo/tests/ask.test.ts](demo/tests/ask.test.ts))
+without calling a model.
+
 ## Run it
 
 ```sh
