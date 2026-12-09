@@ -103,8 +103,10 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
       page: Math.min(...pages),
       lastPage: Math.max(...pages),
       text: run.map((c) => c.text).join('\n'),
-      // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, so
-      // the answer still sees the picture the chosen chunk was read from.
+      // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, with
+      // the page it shows, so the answer still sees the picture the chosen chunk was read from.
+      // A passage holds one image, so a neighbour's image is not kept: a neighbour from the page
+      // next door brings its words (its page's reading) but not its picture.
       ...(chunk.image === undefined ? {} : { image: chunk.image }),
     })
   }

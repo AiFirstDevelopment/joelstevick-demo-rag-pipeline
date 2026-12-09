@@ -73,7 +73,7 @@ describe('ingest: a page image read into text', () => {
     ])
     expect(chunks.map((chunk) => chunk.id)).toEqual(['p200-1', 'p200-2', 'p348-1'])
     expect(chunks.map((chunk) => chunk.seq)).toEqual([0, 1, 2])
-    expect(chunks.map((chunk) => chunk.image)).toEqual(['pages/n200.jpg', 'pages/n200.jpg', undefined])
+    expect(chunks.map((chunk) => chunk.image)).toEqual([{ ref: 'pages/n200.jpg', page: 200 }, { ref: 'pages/n200.jpg', page: 200 }, undefined])
   })
 
   it('numbers chunks in page order, whatever order the pages come in', () => {
@@ -141,7 +141,7 @@ describe('answer: page images go with the passages', () => {
   })
 
   it('picks each pictured page once, best passage first, at most MAX_PICTURES', () => {
-    const chunk = (id: string, page: number, image?: string): Chunk => ({ id, file: 'f', page, text: id, ...(image ? { image } : {}) })
+    const chunk = (id: string, page: number, image?: string): Chunk => ({ id, file: 'f', page, text: id, ...(image ? { image: { ref: image, page } } : {}) })
     const given = [chunk('p1-1', 1, 'n1.jpg'), chunk('p2-1', 2), chunk('p1-2', 1, 'n1.jpg'), chunk('p3-1', 3, 'n3.jpg'), chunk('p4-1', 4, 'n4.jpg'), chunk('p5-1', 5, 'n5.jpg')]
     expect(picturesFor(given).map((picture) => picture.page)).toEqual([1, 3, 4])
     expect(MAX_PICTURES).toBe(3)
@@ -152,7 +152,18 @@ describe('answer: page images go with the passages', () => {
     const [widened] = widen([all[1]], all)
     expect(widened.lastPage).toBe(7)
     expect(widened.text.length).toBeGreaterThan(all[1].text.length)
-    expect(widened.image).toBe('n7.jpg')
+    expect(widened.image).toEqual({ ref: 'n7.jpg', page: 7 })
+  })
+
+  it('labels a widened passage picture with the page the image shows, not the passage first page', () => {
+    const all = pageChunks([
+      { file: 'f', page: 200, text: 'Sheet one.', image: 'n200.jpg' },
+      { file: 'f', page: 201, text: 'Sheet two.', image: 'n201.jpg' },
+    ])
+    // p201-1 widened back onto page 200: the passage starts on page 200, its image is page 201's.
+    const [widened] = widen([all[1]], all)
+    expect([widened.id, widened.page, widened.lastPage]).toEqual(['p201-1', 200, 201])
+    expect(picturesFor([widened])).toEqual([{ image: 'n201.jpg', file: 'f', page: 201 }])
   })
 
   it('answers from a diagram page with its picture, its sentence checked against the passages', async () => {

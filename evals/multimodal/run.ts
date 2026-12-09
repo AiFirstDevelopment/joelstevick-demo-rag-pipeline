@@ -173,7 +173,8 @@ function score(c: Case, mode: string, asked: PageAnswer, usd: number) {
     status: answered && facts.every((f) => f.met) ? 'pass' : 'fail',
     answer: asked.answer, refused: asked.refused, raw: asked.raw,
     facts,
-    // Where the expected page got to: the reranker's pool, the passages given, the citations; and whether its picture was sent.
+    // Where the expected page got to: the reranker's pool, the passages given, the citations; and
+    // whether its picture was sent, read from each picture's own page (the page its image shows).
     page_in_pool: has(asked.pool), page_in_context: has(asked.given), page_cited: has(asked.cited), picture_sent: asked.pictures.some((p) => p.page === page),
     pictures: asked.pictures.map((p) => p.page), cited: asked.cited.map((chunk) => chunk.id), usd,
   }

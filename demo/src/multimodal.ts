@@ -140,7 +140,8 @@ export function pageChunks(pages: Page[]): Chunk[] {
     chunkPage(page.text).map((text, i) => {
       const seq = seqs.get(page.file) ?? 0
       seqs.set(page.file, seq + 1)
-      return { id: `p${page.page}-${i + 1}`, file: page.file, page: page.page, text, seq, ...(page.image === undefined ? {} : { image: page.image }) }
+      // The image, when there is one, is stored with the page it shows (`PageImage`).
+      return { id: `p${page.page}-${i + 1}`, file: page.file, page: page.page, text, seq, ...(page.image === undefined ? {} : { image: { ref: page.image, page: page.page } }) }
     }),
   )
 }
@@ -201,13 +202,15 @@ export const MAX_PICTURES = 3
 /**
  * ANSWER · the page images to send with these passages: the image of each page a passage was read
  * from, when that page holds a diagram or a table, once each, in the passages' order (the
- * reranker's, best first), at most MAX_PICTURES.
+ * reranker's, best first), at most MAX_PICTURES. Each picture's `page` is the page its image
+ * shows (`Chunk.image.page`), not the passage's first page, which after widening may be another.
  */
 export function picturesFor(given: Chunk[]): { image: string; file: string; page: number }[] {
   const pictures: { image: string; file: string; page: number }[] = []
   for (const chunk of given) {
-    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image)) continue
-    pictures.push({ image: chunk.image, file: chunk.file, page: chunk.page })
+    // No image, or this page's image is already going: nothing to add.
+    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image?.ref)) continue
+    pictures.push({ image: chunk.image.ref, file: chunk.file, page: chunk.image.page })
     if (pictures.length === MAX_PICTURES) break
   }
   return pictures
