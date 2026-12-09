@@ -26,3 +26,9 @@ declare module '*.toml?raw' {
   const text: string
   export default text
 }
+
+// A golden set's JSON lines, read as text (multimodal.test.ts).
+declare module '*.jsonl?raw' {
+  const text: string
+  export default text
+}

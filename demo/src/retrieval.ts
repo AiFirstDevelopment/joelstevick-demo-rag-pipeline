@@ -21,6 +21,11 @@ export interface Chunk {
   seq?: number | null
   /** The last page of a widened passage that runs past `page`. */
   lastPage?: number
+  /**
+   * Multi-modal search only (multimodal.ts): the page image this chunk was read from, when the page
+   * holds a diagram or a table, so the answer can be sent the picture as well as the words.
+   */
+  image?: string
 }
 
 /** The usual constant for reciprocal-rank fusion: it keeps one list's first place from swamping the other's. */

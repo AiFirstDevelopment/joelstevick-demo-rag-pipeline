@@ -1,0 +1,242 @@
+[
+  {
+    "n": 39,
+    "kind": "diagram",
+    "caption": "Figure 2.2-1. Guidance, Navigation, and Control Subsystem - Equipment Location",
+    "image": "pages/n039.jpg"
+  },
+  {
+    "n": 67,
+    "kind": "diagram",
+    "caption": "Figure 2.2-12. Alignment Optical Telescope",
+    "image": "pages/n067.jpg"
+  },
+  {
+    "n": 103,
+    "kind": "diagram",
+    "caption": "Figure 2.2-17. Abort Sensor Assembly - Simplified Block Diagram",
+    "image": "pages/n103.jpg"
+  },
+  {
+    "n": 138,
+    "kind": "diagram",
+    "caption": "Figure 2.2-21. Canted Thrust Selection Logic",
+    "image": "pages/n138.jpg"
+  },
+  {
+    "n": 155,
+    "kind": "diagram",
+    "caption": "Figure 2.2-26. Rendezvous Radar - Antenna Orientation No. I",
+    "image": "pages/n155.jpg"
+  },
+  {
+    "n": 171,
+    "kind": "diagram",
+    "caption": "Figure 2.2-33. Landing Radar - Antenna Beam Configuration",
+    "image": "pages/n171.jpg"
+  },
+  {
+    "n": 180,
+    "kind": "diagram",
+    "caption": "Figure 2.2-36. TTCA Manipulations",
+    "image": "pages/n180.jpg"
+  },
+  {
+    "n": 184,
+    "kind": "diagram",
+    "caption": "Figure 2.2-38. Descent Engine Control Assembly - Simplified Block Diagram",
+    "image": "pages/n184.jpg"
+  },
+  {
+    "n": 200,
+    "kind": "diagram",
+    "caption": "Figure 2.2-40. Descent Engine Control Schematic (Sheet 1 of 2)",
+    "image": "pages/n200.jpg"
+  },
+  {
+    "n": 201,
+    "kind": "diagram",
+    "caption": "Figure 2.2-40. Descent Engine Control Schematic (Sheet 2 of 2)",
+    "image": "pages/n201.jpg"
+  },
+  {
+    "n": 340,
+    "kind": "diagram",
+    "caption": "Figure 2.3-2. Descent Propulsion Section - Interface Diagram",
+    "image": "pages/n340.jpg"
+  },
+  {
+    "n": 354,
+    "kind": "diagram",
+    "caption": "Figure 2.3-8. Helium Isolation Solenoid Valve, Latched-Open Position",
+    "image": "pages/n354.jpg"
+  },
+  {
+    "n": 361,
+    "kind": "diagram",
+    "caption": "Figure 2.3-14. Variable-Area Injector - Quarter Section",
+    "image": "pages/n361.jpg"
+  },
+  {
+    "n": 376,
+    "kind": "diagram",
+    "caption": "Figure 2.3-18. Ascent Propulsion Section - Simplified Functional Flow Diagram",
+    "image": "pages/n376.jpg"
+  },
+  {
+    "n": 405,
+    "kind": "diagram",
+    "caption": "Figure 2.4-5. Propellant Quantity Measuring Device",
+    "image": "pages/n405.jpg"
+  },
+  {
+    "n": 412,
+    "kind": "diagram",
+    "caption": "Figure 2.4-10. Helium Pressure Regulator Assembly; Figure 2.4-11. Relief Valve Assembly",
+    "image": "pages/n412.jpg"
+  },
+  {
+    "n": 428,
+    "kind": "diagram",
+    "caption": "Figure 2.5-1. Electrical Power Subsystem - Signal Interface Block Diagram",
+    "image": "pages/n428.jpg"
+  },
+  {
+    "n": 439,
+    "kind": "diagram",
+    "caption": "Figure 2.5-3. Electrical Power Subsystem - Functional Flow Diagram",
+    "image": "pages/n439.jpg"
+  },
+  {
+    "n": 506,
+    "kind": "diagram",
+    "caption": "Figure 2.6-15. High-Pressure Oxygen Regulator; Figure 2.6-16. Bypass Oxygen Pressure Relief Valve",
+    "image": "pages/n506.jpg"
+  },
+  {
+    "n": 511,
+    "kind": "diagram",
+    "caption": "Figure 2.6-21. Cabin Relief and Dump Valve - Functional Schematic",
+    "image": "pages/n511.jpg"
+  },
+  {
+    "n": 569,
+    "kind": "diagram",
+    "caption": "Figure 2.7-15. Audio Center No. 1 - Block Diagram",
+    "image": "pages/n569.jpg"
+  },
+  {
+    "n": 591,
+    "kind": "diagram",
+    "caption": "Figure 2.8-3. Explosive Devices Subsystem - Overall Functional Diagram",
+    "image": "pages/n591.jpg"
+  },
+  {
+    "n": 597,
+    "kind": "diagram",
+    "caption": "Figure 2.8-8. Descent Propellant Tank Prepressurization - Simplified Schematic Diagram",
+    "image": "pages/n597.jpg"
+  },
+  {
+    "n": 78,
+    "kind": "table",
+    "caption": "Table 2.2-1. DSKY Verb List",
+    "image": "pages/n078.jpg"
+  },
+  {
+    "n": 82,
+    "kind": "table",
+    "caption": "Table 2.2-2. DSKY Noun List",
+    "image": "pages/n082.jpg"
+  },
+  {
+    "n": 91,
+    "kind": "table",
+    "caption": "Table 2.2-5. DSKY Alarm Codes (cont); Table 2.2-6. Planet and Star Codes",
+    "image": "pages/n091.jpg"
+  },
+  {
+    "n": 307,
+    "kind": "table",
+    "caption": "Table 2.2-34. Primary Guidance and Navigation Section - Performance and Design Data (cont)",
+    "image": "pages/n307.jpg"
+  },
+  {
+    "n": 311,
+    "kind": "table",
+    "caption": "Table 2.2-36. Rendezvous Radar and Transponder; Table 2.2-37. Landing Radar - Performance and Design Data",
+    "image": "pages/n311.jpg"
+  },
+  {
+    "n": 319,
+    "kind": "table",
+    "caption": "Table 2.2-40. Guidance, Navigation, and Control Subsystem - Telemetry Measurements",
+    "image": "pages/n319.jpg"
+  },
+  {
+    "n": 365,
+    "kind": "table",
+    "caption": "Table 2.3-2. Descent Propulsion Section - Performance and Design Data (cont)",
+    "image": "pages/n365.jpg"
+  },
+  {
+    "n": 366,
+    "kind": "table",
+    "caption": "Table 2.3-2. Descent Propulsion Section - Performance and Design Data (cont); 2.3.7 Operational Limitations",
+    "image": "pages/n366.jpg"
+  },
+  {
+    "n": 385,
+    "kind": "table",
+    "caption": "Table 2.3-5. Ascent Propulsion Section - Performance and Design Data",
+    "image": "pages/n385.jpg"
+  },
+  {
+    "n": 386,
+    "kind": "table",
+    "caption": "Table 2.3-5. Ascent Propulsion Section - Performance and Design Data (cont)",
+    "image": "pages/n386.jpg"
+  },
+  {
+    "n": 417,
+    "kind": "table",
+    "caption": "Table 2.4-2. Reaction Control Subsystem - Performance and Design Data (cont)",
+    "image": "pages/n417.jpg"
+  },
+  {
+    "n": 461,
+    "kind": "table",
+    "caption": "Table 2.5-1. Circuit Breaker Characteristics",
+    "image": "pages/n461.jpg"
+  },
+  {
+    "n": 609,
+    "kind": "table",
+    "caption": "Table 2.8-1. Explosive Devices Subsystem - Failure Modes (cont); Table 2.8-2. Performance and Design Data",
+    "image": "pages/n609.jpg"
+  },
+  {
+    "n": 715,
+    "kind": "table",
+    "caption": "Table 2.10-1. Exterior Lights; Table 2.10-2. Interior Lights",
+    "image": "pages/n715.jpg"
+  },
+  {
+    "n": 196,
+    "kind": "text",
+    "caption": "2.2.3.7 Control Electronics Section modes; descent engine control",
+    "image": "pages/n196.jpg"
+  },
+  {
+    "n": 348,
+    "kind": "text",
+    "caption": "2.3.3.3 Engine Assembly (descent engine)",
+    "image": "pages/n348.jpg"
+  },
+  {
+    "n": 370,
+    "kind": "text",
+    "caption": "Ascent propulsion: helium pressurization and propellant feed",
+    "image": "pages/n370.jpg"
+  }
+]

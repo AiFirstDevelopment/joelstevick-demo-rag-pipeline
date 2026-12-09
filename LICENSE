@@ -26,3 +26,5 @@ Exception: the files in evals/corpus/ are not covered by this license.
 evals/corpus/book.pdf ("Agentic Workflows") is Copyright (c) 2026 Joel Stevick,
 all rights reserved, and evals/corpus/resume.pdf is Joel Stevick's résumé (with
 some details redacted). Both are included only so the evaluations can be re-run.
+evals/corpus/apollo-lm/ holds pages of a NASA document in the public domain (see
+its README.md).

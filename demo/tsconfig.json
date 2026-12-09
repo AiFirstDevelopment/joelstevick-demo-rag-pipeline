@@ -7,7 +7,8 @@
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers"],
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   "include": ["src", "tests", "vitest.config.ts", "../tests/support/*.ts", "../types", "../examples/search-loop/loop.ts"]
 }
