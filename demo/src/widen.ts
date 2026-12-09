@@ -99,6 +99,11 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
     // `pages` lists each page once (a Set drops repeats and keeps the run's order), so a caller can
     // ask which pages a passage holds without assuming every page from `page` to `lastPage` is in it.
     const pages = run.map((c) => c.page)
+    // Multi-modal search (multimodal.ts): the page image of every chosen chunk in the run, each with
+    // the page it shows, so the answer still sees each picture a chosen chunk was read from. A run
+    // can hold two chosen chunks (`given.includes`) on pages side by side, and neither loses its
+    // picture. A neighbour added only for context brings its words, not its picture.
+    const images = run.filter((c) => c.image !== undefined && given.includes(c)).map((c) => c.image!)
     passages.push({
       id: chunk.id,
       file: chunk.file,
@@ -106,11 +111,7 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
       lastPage: Math.max(...pages),
       pages: [...new Set(pages)],
       text: run.map((c) => c.text).join('\n'),
-      // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, with
-      // the page it shows, so the answer still sees the picture the chosen chunk was read from.
-      // A passage holds one image, so a neighbour's image is not kept: a neighbour from the page
-      // next door brings its words (its page's reading) but not its picture.
-      ...(chunk.image === undefined ? {} : { image: chunk.image }),
+      ...(images.length === 0 ? {} : { images }),
     })
   }
 

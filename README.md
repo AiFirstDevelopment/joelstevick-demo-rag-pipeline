@@ -264,8 +264,9 @@ flowchart LR
 
 - Retrieval, the Haiku rerank and widen are the pipeline's own. `widen` joins a chosen chunk only with neighbours on
   its own page or the page next to it, so two pages far apart in the handbook (184 and 200) never become one passage.
-  It keeps the chosen chunk's image, with the page that image shows, when it joins it with its neighbours; a
-  neighbour's image is not kept.
+  A widened passage keeps the image of every chosen chunk in it (`images`), each with the page it shows, so two chosen
+  chunks on pages side by side (the last of page 200 and the first of 201) join into one passage and keep both
+  pictures; a neighbour added only for context brings its words, not its picture.
 - `picturesFor` takes the page images of the passages the answer will be written from, once each, best passage first,
   at most three (`MAX_PICTURES`), each labelled with the page its image shows. An image costs
   `ceil(width / 28) × ceil(height / 28)` input tokens: a 1,200 × 1,533 page scan is 43 × 55 = 2,365 tokens.

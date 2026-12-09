@@ -216,16 +216,21 @@ export const MAX_PICTURES = 3
 /**
  * ANSWER · the page images to send with these passages: the image of each page a passage was read
  * from, when that page holds a diagram or a table, once each, in the passages' order (the
- * reranker's, best first), at most MAX_PICTURES. Each picture's `page` is the page its image
- * shows (`Chunk.image.page`), not the passage's first page, which after widening may be another.
+ * reranker's, best first), at most MAX_PICTURES. A widened passage carries a list (`images`, one
+ * per chosen chunk in it with a picture, set by widen.ts); a passage that was not widened carries
+ * its chunk's one `image`. Each picture's `page` is the page its image shows (`PageImage.page`),
+ * not the passage's first page, which after widening may be another.
  */
 export function picturesFor(given: Chunk[]): { image: string; file: string; page: number }[] {
   const pictures: { image: string; file: string; page: number }[] = []
   for (const chunk of given) {
-    // No image, or this page's image is already going: nothing to add.
-    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image?.ref)) continue
-    pictures.push({ image: chunk.image.ref, file: chunk.file, page: chunk.image.page })
-    if (pictures.length === MAX_PICTURES) break
+    // The passage's images: its list when widened, else its one image, else none.
+    for (const image of chunk.images ?? (chunk.image === undefined ? [] : [chunk.image])) {
+      // This page's image is already going: nothing to add.
+      if (pictures.some((picture) => picture.image === image.ref)) continue
+      pictures.push({ image: image.ref, file: chunk.file, page: image.page })
+      if (pictures.length === MAX_PICTURES) return pictures
+    }
   }
   return pictures
 }

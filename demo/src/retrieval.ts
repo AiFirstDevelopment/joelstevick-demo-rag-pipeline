@@ -28,6 +28,12 @@ export interface Chunk {
    * holds a diagram or a table, so the answer can be sent the picture as well as the words.
    */
   image?: PageImage
+  /**
+   * A widened passage only (widen.ts): the page image of each chosen chunk in it that has one, in
+   * the run's order. A run can hold two chosen chunks from two pages (the last chunk of page 200
+   * and the first of page 201), and each keeps its own picture.
+   */
+  images?: PageImage[]
 }
 
 /**
