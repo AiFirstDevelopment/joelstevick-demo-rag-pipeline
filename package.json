@@ -12,7 +12,8 @@
     "local": "wrangler d1 execute DB --local --file demo/schema.sql -c demo/wrangler.local.toml && wrangler dev -c demo/wrangler.local.toml",
     "local:seed": "tsx examples/local/seed.ts",
     "ingest:pages": "tsx evals/multimodal/ingest.ts",
-    "eval:multimodal": "tsx evals/multimodal/run.ts"
+    "eval:multimodal": "tsx evals/multimodal/run.ts",
+    "eval:agentic": "tsx evals/agentic/run.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.19.0",
