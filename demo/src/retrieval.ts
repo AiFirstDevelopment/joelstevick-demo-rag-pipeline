@@ -21,11 +21,24 @@ export interface Chunk {
   seq?: number | null
   /** The last page of a widened passage that runs past `page`. */
   lastPage?: number
+  /** A widened passage only: every page its chunks came from, once each, in order. */
+  pages?: number[]
   /**
    * Multi-modal search only (multimodal.ts): the page image this chunk was read from, when the page
    * holds a diagram or a table, so the answer can be sent the picture as well as the words.
    */
-  image?: string
+  image?: PageImage
+}
+
+/**
+ * A page image: `ref`, where its bytes are (a path under the corpus), and `page`, the page it
+ * shows. The page goes with the image because a widened passage (widen.ts) takes the first page
+ * of its run as its own `page`: a passage widened back from page 201 onto page 200 has `page` 200,
+ * while its image is still page 201's, and must be labelled page 201.
+ */
+export interface PageImage {
+  ref: string
+  page: number
 }
 
 /** The usual constant for reciprocal-rank fusion: it keeps one list's first place from swamping the other's. */

@@ -25,9 +25,10 @@
  *      states, and the sentence is not shown.
  *
  * `askPages` runs the stages in order over pages held in memory, for the eval harness
- * (evals/multimodal/run.ts) and the tests (demo/tests/multimodal.test.ts). With `mode: 'text'`
- * the same function answers from the archive's OCR text and sends no pictures: the baseline the
- * eval compares against.
+ * (evals/multimodal/run.ts) and the tests (demo/tests/multimodal.test.ts). It has no mode of its
+ * own: what it is given decides. Pages whose text is the archive's OCR and that carry no image
+ * give the eval's text-only baseline; the vision model's readings without their images give its
+ * reading mode; the readings with their images give multi-modal.
  */
 import { checkUnits, uncited, units, type Counts, type RawUnit } from './check'
 import { chunkPage } from './chunks'
@@ -128,15 +129,20 @@ export interface Page {
  *
  * An id is `p<page>-<n>`, which the answer's citation markers can copy and check.ts can read back
  * (`[p200-1]`). `seq` counts on through each file, as the Worker stores it, so `widen` can join a
- * chosen chunk with its neighbours.
+ * chosen chunk with its neighbours. The pages are numbered in page order whatever order they come
+ * in (the corpus's pages.json lists them by kind: diagrams, then tables, then text), so the chunk
+ * after a page's last is the next page's first; `widen` then joins only pages that adjoin.
  */
 export function pageChunks(pages: Page[]): Chunk[] {
   const seqs = new Map<string, number>()
-  return pages.flatMap((page) =>
+  // A copy sorted by page number; `sort` keeps pages with the same number in the order given.
+  const inOrder = [...pages].sort((a, b) => a.page - b.page)
+  return inOrder.flatMap((page) =>
     chunkPage(page.text).map((text, i) => {
       const seq = seqs.get(page.file) ?? 0
       seqs.set(page.file, seq + 1)
-      return { id: `p${page.page}-${i + 1}`, file: page.file, page: page.page, text, seq, ...(page.image === undefined ? {} : { image: page.image }) }
+      // The image, when there is one, is stored with the page it shows (`PageImage`).
+      return { id: `p${page.page}-${i + 1}`, file: page.file, page: page.page, text, seq, ...(page.image === undefined ? {} : { image: { ref: page.image, page: page.page } }) }
     }),
   )
 }
@@ -191,19 +197,34 @@ export function nearest(index: PageIndex, values: Vector, topK: number): string[
     .map((hit) => hit.id)
 }
 
-/** At most this many page images go with one answer: each is about 1,600 input tokens, and three diagrams are more than one question needs. */
+/**
+ * The pages a passage's text came from: a widened passage lists them (`pages`, set by widen.ts);
+ * a chunk that was not widened is its one page. The eval reads it to ask whether a cited passage
+ * holds the page a question's answer is on.
+ */
+export const passagePages = (chunk: Chunk): number[] => chunk.pages ?? [chunk.page]
+
+/**
+ * At most this many page images go with one answer. An image costs one input token per 28 × 28
+ * pixel tile: ceil(width / 28) × ceil(height / 28). A page scan of the corpus is 1,200 × 1,533
+ * pixels, within the answer model's limits (2,576 pixels on the long edge, 4,784 tokens), so it is
+ * sent as it is: ceil(1200 / 28) × ceil(1533 / 28) = 43 × 55 = 2,365 tokens. Three pages are about
+ * 7,100 tokens, and three diagrams are more than one question needs.
+ */
 export const MAX_PICTURES = 3
 
 /**
  * ANSWER · the page images to send with these passages: the image of each page a passage was read
  * from, when that page holds a diagram or a table, once each, in the passages' order (the
- * reranker's, best first), at most MAX_PICTURES.
+ * reranker's, best first), at most MAX_PICTURES. Each picture's `page` is the page its image
+ * shows (`Chunk.image.page`), not the passage's first page, which after widening may be another.
  */
 export function picturesFor(given: Chunk[]): { image: string; file: string; page: number }[] {
   const pictures: { image: string; file: string; page: number }[] = []
   for (const chunk of given) {
-    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image)) continue
-    pictures.push({ image: chunk.image, file: chunk.file, page: chunk.page })
+    // No image, or this page's image is already going: nothing to add.
+    if (chunk.image === undefined || pictures.some((picture) => picture.image === chunk.image?.ref)) continue
+    pictures.push({ image: chunk.image.ref, file: chunk.file, page: chunk.image.page })
     if (pictures.length === MAX_PICTURES) break
   }
   return pictures

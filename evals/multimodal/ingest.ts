@@ -23,6 +23,11 @@ const CACHE = `${CORPUS}/readings.json`
 const PRICE = { input: 4, output: 20 }
 const CAP = 4
 
+// The most one page's call can cost, reserved before the call is made: the page image (at most
+// 4,784 tokens, the model's image limit) and the instructions, call it 6,000 input tokens, and
+// `readPage`'s 16,000 output tokens. 6,000 × $4 + 16,000 × $20 per million = $0.344.
+const MOST_A_CALL = (6_000 * PRICE.input + 16_000 * PRICE.output) / 1e6
+
 /** The cache: each page's reading by page index, with the tokens it cost. */
 interface Cache {
   model: string
@@ -79,18 +84,32 @@ const cache: Cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8'))
 const client = new Anthropic({ maxRetries: 2 })
 const spent = () => (total.input * PRICE.input + total.output * PRICE.output) / 1e6
 const total = { input: 0, output: 0 }
+// Dollars held for calls under way: each worker adds MOST_A_CALL before its call and takes it off
+// when the call's real tokens are in `total`.
+let reserved = 0
 
 // Four pages at a time, each written to the cache as soon as it is read, so a stopped run keeps what it paid for.
 const todo = pages.filter((page) => cache.pages[page.n] === undefined)
 console.log(`${todo.length} pages to read, ${pages.length - todo.length} cached`)
 async function worker() {
   for (let page = todo.shift(); page !== undefined; page = todo.shift()) {
-    if (spent() >= CAP) throw new Error(`the ingest cap of $${CAP} is reached`)
+    // What is spent, what the other workers' calls under way may still cost, and this call's most:
+    // only if all three fit under the cap is the call made. JavaScript runs one worker at a time
+    // between awaits, so the check and the reservation happen together, before any other worker
+    // can check.
+    if (spent() + reserved + MOST_A_CALL > CAP) throw new Error(`the ingest cap of $${CAP} would be passed`)
+    reserved += MOST_A_CALL
     const usage = { input: 0, output: 0 }
     const data = readFileSync(`${CORPUS}/${page.image}`).toString('base64')
-    const reading = await readPage(sdkClaude(client, usage), { mediaType: 'image/jpeg', data }, `Page ${page.n} of the Apollo Operations Handbook, Lunar Module, Volume I:`)
-    total.input += usage.input
-    total.output += usage.output
+    let reading: PageReading
+    try {
+      reading = await readPage(sdkClaude(client, usage), { mediaType: 'image/jpeg', data }, `Page ${page.n} of the Apollo Operations Handbook, Lunar Module, Volume I:`)
+    } finally {
+      // The call is over, read or failed: its real tokens replace the reservation.
+      reserved -= MOST_A_CALL
+      total.input += usage.input
+      total.output += usage.output
+    }
     cache.pages[page.n] = { reading, input_tokens: usage.input, output_tokens: usage.output }
     // Pages sorted by index, so the committed file's diff stays readable.
     cache.pages = Object.fromEntries(Object.entries(cache.pages).sort(([a], [b]) => Number(a) - Number(b)))

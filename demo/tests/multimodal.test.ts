@@ -10,10 +10,11 @@ import pagesList from '../../evals/corpus/apollo-lm/pages.json'
 import readingsFile from '../../evals/corpus/apollo-lm/readings.json'
 import { ANSWER_MODEL, claudeStreamFor, PICTURE_RULES, userContent, type Claude, type ClaudeStream, type Image } from '../src/models'
 import {
-  askPages, indexPages, MAX_PICTURES, pageChunks, pictured, picturesFor, readingText, readPage, VISION_MODEL, type Page, type PageReading,
+  askPages, indexPages, MAX_PICTURES, pageChunks, passagePages, pictured, picturesFor, readingText, readPage, VISION_MODEL, type Page, type PageReading,
 } from '../src/multimodal'
 import type { Chunk } from '../src/retrieval'
 import { widen } from '../src/widen'
+import { factsMet, mentions, passes } from '../../evals/multimodal/score'
 import { claude as scriptedClaude, embed, stream as scriptedStream } from '../../tests/support/scripted'
 
 const readings = (readingsFile as { model: string; pages: Record<string, { reading: PageReading }> }).pages
@@ -73,7 +74,34 @@ describe('ingest: a page image read into text', () => {
     ])
     expect(chunks.map((chunk) => chunk.id)).toEqual(['p200-1', 'p200-2', 'p348-1'])
     expect(chunks.map((chunk) => chunk.seq)).toEqual([0, 1, 2])
-    expect(chunks.map((chunk) => chunk.image)).toEqual(['pages/n200.jpg', 'pages/n200.jpg', undefined])
+    expect(chunks.map((chunk) => chunk.image)).toEqual([{ ref: 'pages/n200.jpg', page: 200 }, { ref: 'pages/n200.jpg', page: 200 }, undefined])
+  })
+
+  it('numbers chunks in page order, whatever order the pages come in', () => {
+    // pages.json lists the corpus by kind, so page 715 (a table) comes before page 196 (text).
+    const chunks = pageChunks([
+      { file: 'f', page: 715, text: 'Lights.' },
+      { file: 'f', page: 196, text: 'Pulse mode.' },
+      { file: 'f', page: 200, text: 'Relays.' },
+    ])
+    expect(chunks.map((chunk) => [chunk.id, chunk.seq])).toEqual([['p196-1', 0], ['p200-1', 1], ['p715-1', 2]])
+  })
+
+  it('widens only within a page or onto the page next to it, never across a gap in the pages', () => {
+    const all = pageChunks([
+      { file: 'f', page: 184, text: 'Block diagram.' },
+      { file: 'f', page: 200, text: 'Sheet one.' },
+      { file: 'f', page: 201, text: 'Sheet two.' },
+      { file: 'f', page: 340, text: 'Something else.' },
+    ])
+    const byId = (id: string) => all.find((chunk) => chunk.id === id) as Chunk
+    // p200-1's neighbours by seq are p184-1 and p201-1: only page 201 adjoins page 200.
+    const [widened] = widen([byId('p200-1')], all)
+    expect(widened.text).toBe('Sheet one.\nSheet two.')
+    expect([widened.page, widened.lastPage]).toEqual([200, 201])
+    // Two given chunks next to each other by seq but 140 pages apart stay two passages.
+    expect(widen([byId('p201-1'), byId('p340-1')], all).map((passage) => passage.id)).toEqual(['p201-1', 'p340-1'])
+    expect(widen([byId('p340-1')], all)[0].text).toBe('Something else.')
   })
 
   it('has every page of the corpus read and cached, so no run or test calls the vision model', () => {
@@ -114,7 +142,7 @@ describe('answer: page images go with the passages', () => {
   })
 
   it('picks each pictured page once, best passage first, at most MAX_PICTURES', () => {
-    const chunk = (id: string, page: number, image?: string): Chunk => ({ id, file: 'f', page, text: id, ...(image ? { image } : {}) })
+    const chunk = (id: string, page: number, image?: string): Chunk => ({ id, file: 'f', page, text: id, ...(image ? { image: { ref: image, page } } : {}) })
     const given = [chunk('p1-1', 1, 'n1.jpg'), chunk('p2-1', 2), chunk('p1-2', 1, 'n1.jpg'), chunk('p3-1', 3, 'n3.jpg'), chunk('p4-1', 4, 'n4.jpg'), chunk('p5-1', 5, 'n5.jpg')]
     expect(picturesFor(given).map((picture) => picture.page)).toEqual([1, 3, 4])
     expect(MAX_PICTURES).toBe(3)
@@ -125,7 +153,34 @@ describe('answer: page images go with the passages', () => {
     const [widened] = widen([all[1]], all)
     expect(widened.lastPage).toBe(7)
     expect(widened.text.length).toBeGreaterThan(all[1].text.length)
-    expect(widened.image).toBe('n7.jpg')
+    expect(widened.image).toEqual({ ref: 'n7.jpg', page: 7 })
+  })
+
+  it('labels a widened passage picture with the page the image shows, not the passage first page', () => {
+    const all = pageChunks([
+      { file: 'f', page: 200, text: 'Sheet one.', image: 'n200.jpg' },
+      { file: 'f', page: 201, text: 'Sheet two.', image: 'n201.jpg' },
+    ])
+    // p201-1 widened back onto page 200: the passage starts on page 200, its image is page 201's.
+    const [widened] = widen([all[1]], all)
+    expect([widened.id, widened.page, widened.lastPage]).toEqual(['p201-1', 200, 201])
+    expect(picturesFor([widened])).toEqual([{ image: 'n201.jpg', file: 'f', page: 201 }])
+  })
+
+  it('lists the pages a passage holds, so a cited passage counts only for pages whose text is in it', () => {
+    const all = pageChunks([
+      { file: 'f', page: 200, text: 'Sheet one.' },
+      { file: 'f', page: 201, text: 'Sheet two.' },
+      { file: 'f', page: 340, text: 'Something else.' },
+    ])
+    const [widened] = widen([all[0]], all)
+    expect(passagePages(widened)).toEqual([200, 201])
+    // A chunk that was not widened is its one page.
+    expect(passagePages(all[2])).toEqual([340])
+    // Pages 201 and 340 are given together but stay apart: no passage claims the pages between them.
+    const passages = widen([all[1], all[2]], all)
+    expect(passages.flatMap(passagePages)).toEqual([200, 201, 340])
+    expect(passages.some((passage) => passagePages(passage).includes(250))).toBe(false)
   })
 
   it('answers from a diagram page with its picture, its sentence checked against the passages', async () => {
@@ -148,6 +203,21 @@ describe('answer: page images go with the passages', () => {
     const { sent, stream } = recording()
     const asked = await askPages('Which DSKY verb selects the pulse mode?', await indexPages(textPages, embed), { claude: scriptedClaude, stream, embed, image })
     expect(asked.pictures).toEqual([])
+    expect(sent[0].images).toBeUndefined()
+    expect(sent[0].system).not.toContain(PICTURE_RULES)
+  })
+
+  it('asks over the reading with no pictures: the same passages as multi-modal, and no image sent', async () => {
+    // The eval's middle mode: the vision model's reading, its image references left out.
+    const readingPages: Page[] = visionPages.map(({ image: _image, ...page }) => page)
+    const question = 'Which relay is labelled MANUAL DES ENG START in the descent engine control schematic?'
+    const withPictures = await askPages(question, await indexPages(visionPages, embed), { claude: scriptedClaude, stream: scriptedStream, embed, image })
+    const { sent, stream } = recording()
+    const withoutPictures = await askPages(question, await indexPages(readingPages, embed), { claude: scriptedClaude, stream, embed, image })
+    // Only the pictures differ: the same passages in the same order, with the same text.
+    expect(withoutPictures.given.map((chunk) => [chunk.id, chunk.text])).toEqual(withPictures.given.map((chunk) => [chunk.id, chunk.text]))
+    expect(withPictures.pictures.length).toBeGreaterThan(0)
+    expect(withoutPictures.pictures).toEqual([])
     expect(sent[0].images).toBeUndefined()
     expect(sent[0].system).not.toContain(PICTURE_RULES)
   })
@@ -187,5 +257,47 @@ describe('the multi-modal golden set', () => {
       expect(page?.kind, c.id).toBe(c.category)
       expect(c.required_facts.every((f) => f.match.length > 0), c.id).toBe(true)
     }
+  })
+})
+
+describe('scoring an answer against the golden set', () => {
+  it('matches a number only as a whole number, never inside a longer one', () => {
+    expect(mentions("Rigel's code is 12.", '12')).toBe(true)
+    expect(mentions('The code is 120.', '12')).toBe(false)
+    expect(mentions('Revised in 2012.', '12')).toBe(false)
+    expect(mentions('Rated 12.5 volts.', '12')).toBe(false)
+    expect(mentions('About 0.5 a second.', '5')).toBe(false)
+    expect(mentions('About 5 a second.', '5')).toBe(true)
+    expect(mentions('Relay K70 opens.', 'K7')).toBe(false)
+    expect(mentions('Relay K7 opens.', 'k7')).toBe(true)
+  })
+
+  it('matches a figure with its unit, and a word with its plural but not a longer word', () => {
+    expect(mentions('The divider receives 128 KPPS.', '128 kpps')).toBe(true)
+    expect(mentions('It draws 44 watts dc.', '44 watt')).toBe(true)
+    expect(mentions('A 128-bit word, 4 kpps.', '128 kpps')).toBe(false)
+    expect(mentions('It shows fourteen.', 'four')).toBe(false)
+    expect(mentions('Two flow limiters.', 'flow limiter')).toBe(true)
+  })
+
+  it('reads a beam angle written with degree and minute marks, typographic or plain', () => {
+    const facts = [{ fact: '19 degrees', match: ['19°', '19 degree'] }, { fact: '45 minutes', match: ["45'", '45 minute'] }]
+    expect(factsMet('Gamma is 19° 45′ 00″.', facts).every((f) => f.met)).toBe(true)
+    expect(factsMet(`Gamma is 19° 45' 00".`, facts).every((f) => f.met)).toBe(true)
+    // 45 seconds of arc, or 119 degrees, are not the angle.
+    expect(factsMet('Gamma is 119° 0\' 45".', facts).map((f) => f.met)).toEqual([false, false])
+  })
+
+  it('passes only an answer that states every fact and cites the case page', () => {
+    expect(passes('K7.', [{ met: true }], true)).toBe(true)
+    expect(passes('K7.', [{ met: true }], false)).toBe(false)
+    expect(passes('K7.', [{ met: false }], true)).toBe(false)
+    expect(passes('', [], true)).toBe(false)
+  })
+
+  it('has every case fact stated by the answer the case was written from', () => {
+    // Each case's evidence is the page's own words: a match term that missed it would fail every answer.
+    const cases = casesText.split('\n').filter(Boolean).map((line) => JSON.parse(line)) as { id: string; sources: { evidence: string }[]; required_facts: { fact: string; match: string[] }[] }[]
+    for (const c of cases) for (const f of c.required_facts) expect(f.match.some((term) => mentions(`${f.fact}`, term) || mentions(c.sources[0].evidence, term)), `${c.id}: ${f.fact}`).toBe(true)
   })
 })

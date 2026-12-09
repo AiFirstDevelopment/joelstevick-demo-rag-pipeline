@@ -4,7 +4,8 @@
 
 /**
  * The passages the answer is written from: each chunk the reranker chose,
- * joined with the chunk before it and the chunk after it in the same file.
+ * joined with the chunk before it and the chunk after it in the same file,
+ * when they are on the same page or the page next to it.
  *
  * The idea of Howard's Lantern's worker/src/learner-ask.ts
  * (`wholeSections`, "Hop 6"): there the rest of each chosen statute's section
@@ -17,6 +18,16 @@ import type { Chunk } from './retrieval'
 
 /** The neighbours added stop here: 12 × 900, so the answer's context at most doubles. */
 export const WIDEN_CHARS = 10_800
+
+/**
+ * Whether two chunks of one file may sit in one passage: they come from the same page, or from
+ * pages next to each other (`page` and `page + 1`). In a whole PDF, chunks next to each other in
+ * `seq` always do, except across a page with no text. A set of pages taken out of a longer
+ * document (the multi-modal corpus is pages 184, 200, 201, ... of the handbook) is numbered on
+ * through the gaps, so the chunk after page 184's last one is page 200's first: this test keeps
+ * those two apart.
+ */
+const adjacent = (a: Chunk, b: Chunk) => Math.abs(a.page - b.page) <= 1
 
 /**
  * `given` widened, in the reranker's order. A run of neighbouring chunks is one
@@ -44,8 +55,9 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
     // One neighbour each side: the chunk just before and the chunk just after, in the same file.
     for (const seq of [chunk.seq - 1, chunk.seq + 1]) {
       const neighbour = at(chunk.file, seq)
-      // Skipped if there is none (the file's edge), it is already in, or it would overspend the budget.
-      if (neighbour === undefined || taken.has(neighbour) || added + neighbour.text.length > WIDEN_CHARS) continue
+      // Skipped if there is none (the file's edge), it is on a page that does not adjoin the
+      // chunk's own, it is already in, or it would overspend the budget.
+      if (neighbour === undefined || !adjacent(chunk, neighbour) || taken.has(neighbour) || added + neighbour.text.length > WIDEN_CHARS) continue
 
       // Taken: it counts against the budget.
       taken.add(neighbour)
@@ -66,10 +78,12 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
     const run = [chunk]
 
     if (chunk.seq != null) {
-      // Walk outward each way while the next chunk was taken. A run grows past a chunk's own two
-      // neighbours only where given chunks lie close together in the file.
-      for (let seq = chunk.seq - 1, c = at(chunk.file, seq); c !== undefined && taken.has(c); c = at(chunk.file, --seq)) run.unshift(c)
-      for (let seq = chunk.seq + 1, c = at(chunk.file, seq); c !== undefined && taken.has(c); c = at(chunk.file, ++seq)) run.push(c)
+      // Walk outward each way while the next chunk was taken and its page adjoins the page of the
+      // run's chunk it would sit beside (run[0] going back, the run's last going forward). A run
+      // grows past a chunk's own two neighbours only where given chunks lie close together in
+      // the file, and two given chunks on pages far apart stay two passages.
+      for (let seq = chunk.seq - 1, c = at(chunk.file, seq); c !== undefined && taken.has(c) && adjacent(c, run[0]); c = at(chunk.file, --seq)) run.unshift(c)
+      for (let seq = chunk.seq + 1, c = at(chunk.file, seq); c !== undefined && taken.has(c) && adjacent(c, run[run.length - 1]); c = at(chunk.file, ++seq)) run.push(c)
     }
 
     // Every chunk in the run counts as sent, so none goes out twice.
@@ -82,15 +96,20 @@ export function widen(given: Chunk[], all: Chunk[]): Chunk[] {
     }
 
     // A run is one passage, under its given chunk's id, spanning the run's pages, the texts joined.
+    // `pages` lists each page once (a Set drops repeats and keeps the run's order), so a caller can
+    // ask which pages a passage holds without assuming every page from `page` to `lastPage` is in it.
     const pages = run.map((c) => c.page)
     passages.push({
       id: chunk.id,
       file: chunk.file,
       page: Math.min(...pages),
       lastPage: Math.max(...pages),
+      pages: [...new Set(pages)],
       text: run.map((c) => c.text).join('\n'),
-      // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, so
-      // the answer still sees the picture the chosen chunk was read from.
+      // Multi-modal search (multimodal.ts): the given chunk's page image goes with the passage, with
+      // the page it shows, so the answer still sees the picture the chosen chunk was read from.
+      // A passage holds one image, so a neighbour's image is not kept: a neighbour from the page
+      // next door brings its words (its page's reading) but not its picture.
       ...(chunk.image === undefined ? {} : { image: chunk.image }),
     })
   }
