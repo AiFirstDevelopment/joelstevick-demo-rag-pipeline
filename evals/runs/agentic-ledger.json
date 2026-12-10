@@ -1,5 +1,5 @@
 {
-  "total_usd": 5.0101,
+  "total_usd": 8.1934,
   "runs": [
     {
       "id": "2026-12-09T21-23-41-smoke",
@@ -33,6 +33,28 @@
     {
       "id": "2026-12-09T22-21-59-original-shared-rules",
       "usd": 0.7554
+    },
+    {
+      "id": "2026-12-10T07-20-54-heldout2-1",
+      "usd": 0.6259
+    },
+    {
+      "id": "2026-12-10T07-23-28-heldout2-2",
+      "usd": 0.6105
+    },
+    {
+      "id": "2026-12-10T07-25-51-heldout2-3",
+      "usd": 0.5922
+    },
+    {
+      "id": "2026-12-10T07-28-27-heldout-new-rules",
+      "usd": 0.7175,
+      "note": "the first held-out set with the new answer rules: not held out for them, since they were written from its misses"
+    },
+    {
+      "id": "2026-12-10T07-32-23-heldout2-old-rules",
+      "usd": 0.6372,
+      "note": "the answer rules of 4dd416a (before e7f03b3), as a baseline on the second held-out set; every other line of code as e7f03b3"
     }
   ]
 }

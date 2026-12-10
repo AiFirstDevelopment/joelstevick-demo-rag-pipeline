@@ -1,0 +1,1448 @@
+{
+  "run": "2026-12-10T07-23-28-heldout2-2",
+  "set": "heldout2",
+  "spent_usd": 0.6105,
+  "not_run": [],
+  "results": [
+    {
+      "id": "h2-01",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "The explosive valve that lets ambient helium into the descent propellant tanks is fired through a relay in the ED relay box, which switches power from a battery in the ascent stage. Which relay is it, and how much does each of those batteries weigh, filled?",
+      "facts": [
+        {
+          "fact": "Relay K14",
+          "met": true
+        },
+        {
+          "fact": "Each ED battery weighs 3.50 pounds filled",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ambient helium isolation valve is fired through relay K14 in the ED relay box. The DES START switch, labeled descent propellant prepressurization (ambient helium), energizes K14. Each ED battery weighs 3.50 pounds filled.",
+      "refused": null,
+      "raw": "The ambient helium isolation valve is fired through relay K14 in the ED relay box [p597-4].\nThe DES START switch, labeled descent propellant prepressurization (ambient helium), energizes K14 [p591-2].\nEach ED battery weighs 3.50 pounds filled [p609-3].",
+      "cited_pages": [
+        591,
+        597,
+        609
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5289,
+      "usd": 0.0188
+    },
+    {
+      "id": "h2-01",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "The explosive valve that lets ambient helium into the descent propellant tanks is fired through a relay in the ED relay box, which switches power from a battery in the ascent stage. Which relay is it, and how much does each of those batteries weigh, filled?",
+      "facts": [
+        {
+          "fact": "Relay K14",
+          "met": true
+        },
+        {
+          "fact": "Each ED battery weighs 3.50 pounds filled",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The relay is K14. It routes power to the ambient helium isolation valve. The DES START FIRE/SAFE switch, labeled DESCENT PROPELLANT PREPRESSURIZATION (AMBIENT HELIUM), energizes it. The power comes from the ED battery located in the ascent stage.",
+      "refused": "overlong",
+      "cited_pages": [
+        591,
+        597
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6010,
+      "usd": 0.0207,
+      "usage": {
+        "input_tokens": 7186,
+        "output_tokens": 275
+      },
+      "raw": "The relay is K14. It routes power to the ambient helium isolation valve [p597-4]. The DES START FIRE/SAFE switch, labeled DESCENT PROPELLANT PREPRESSURIZATION (AMBIENT HELIUM), energizes it [p591-2]. The power comes from the ED battery located in the ascent stage [p591-4]. Each ED battery weighs 3.50 pounds filled [p609-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ED relay box relay fires explosive valve ambient helium descent propellant tanks"
+          },
+          "pages": [
+            591,
+            597
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent stage battery weight filled ED battery"
+          },
+          "pages": [
+            609,
+            591,
+            511
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-02",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "In the explosive devices subsystem, relay K7 fires one pressurization function. How much oxidizer, at minimum, is available in each system of the subsystem that function pressurizes?",
+      "facts": [
+        {
+          "fact": "K7 fires the RCS propellant pressurization",
+          "met": true
+        },
+        {
+          "fact": "Available oxidizer in each RCS system 194.1 pounds minimum",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Relay K7 is energized by the RCS FIRE/SAFE switch, which is labeled RCS PROPELLANT PRESSURIZATION. The Reaction Control Subsystem has at least 194.1 pounds of available oxidizer in each system.",
+      "refused": null,
+      "raw": "Relay K7 is energized by the RCS FIRE/SAFE switch, which is labeled RCS PROPELLANT PRESSURIZATION [p591-2]. The Reaction Control Subsystem has at least 194.1 pounds of available oxidizer in each system [p417-2].",
+      "cited_pages": [
+        417,
+        591
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4588,
+      "usd": 0.0204
+    },
+    {
+      "id": "h2-02",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "In the explosive devices subsystem, relay K7 fires one pressurization function. How much oxidizer, at minimum, is available in each system of the subsystem that function pressurizes?",
+      "facts": [
+        {
+          "fact": "K7 fires the RCS propellant pressurization",
+          "met": true
+        },
+        {
+          "fact": "Available oxidizer in each RCS system 194.1 pounds minimum",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Relay K7 is energized by the RCS FIRE/SAFE switch, which is labeled RCS PROPELLANT PRESSURIZATION. The subsystem it pressurizes is therefore the reaction control subsystem. At minimum, 194.1 pounds of oxidizer is available in each of its systems.",
+      "refused": null,
+      "cited_pages": [
+        417,
+        591
+      ],
+      "steps": 3,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 9558,
+      "usd": 0.0345,
+      "usage": {
+        "input_tokens": 13851,
+        "output_tokens": 343
+      },
+      "raw": "Relay K7 is energized by the RCS FIRE/SAFE switch, which is labeled RCS PROPELLANT PRESSURIZATION [p591-2]. The subsystem it pressurizes is therefore the reaction control subsystem. At minimum, 194.1 pounds of oxidizer is available in each of its systems [p417-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "explosive devices subsystem relay K7"
+          },
+          "pages": [
+            591,
+            200,
+            597,
+            201
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion oxidizer minimum available each tank"
+          },
+          "pages": [
+            417,
+            386,
+            370,
+            597,
+            591
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "read_page",
+          "input": {
+            "page": 417
+          },
+          "pages": [
+            417
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-03",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "At what middle gimbal angle does the guidance computer declare the inertial reference lost, and what is the diameter of the unit whose gimbals those are?",
+      "facts": [
+        {
+          "fact": "NO ATT at a middle gimbal angle of 85°",
+          "met": true
+        },
+        {
+          "fact": "The gimbals are the IMU's",
+          "met": true
+        },
+        {
+          "fact": "IMU diameter 12.5 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The guidance computer declares the inertial reference lost when the middle gimbal angle reaches +85°, at which point it turns on the NO ATT light.\n- The inertial measurement unit, whose gimbals those are, has a diameter of 12.5 inches.",
+      "refused": null,
+      "raw": "- The guidance computer declares the inertial reference lost when the middle gimbal angle reaches +85°, at which point it turns on the NO ATT light [p67-1].\n- The inertial measurement unit, whose gimbals those are, has a diameter of 12.5 inches [p307-1].",
+      "cited_pages": [
+        67,
+        307
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2246,
+      "usd": 0.0196
+    },
+    {
+      "id": "h2-03",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "At what middle gimbal angle does the guidance computer declare the inertial reference lost, and what is the diameter of the unit whose gimbals those are?",
+      "facts": [
+        {
+          "fact": "NO ATT at a middle gimbal angle of 85°",
+          "met": true
+        },
+        {
+          "fact": "The gimbals are the IMU's",
+          "met": true
+        },
+        {
+          "fact": "IMU diameter 12.5 inches",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The computer declares the inertial reference lost when the middle gimbal angle reaches +85°. At that point the LGC turns on the NO ATT light on the DSKY. The gimbals belong to the inertial measurement unit, which is 12.5 inches in diameter.",
+      "refused": null,
+      "cited_pages": [
+        67,
+        307
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6331,
+      "usd": 0.0192,
+      "usage": {
+        "input_tokens": 6929,
+        "output_tokens": 221
+      },
+      "raw": "The computer declares the inertial reference lost when the middle gimbal angle reaches +85°. At that point the LGC turns on the NO ATT light on the DSKY [p67-1]. The gimbals belong to the inertial measurement unit, which is 12.5 inches in diameter [p307-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "middle gimbal angle gimbal lock inertial reference lost computer"
+          },
+          "pages": [
+            67,
+            91,
+            319
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "IMU inertial measurement unit diameter"
+          },
+          "pages": [
+            307,
+            67,
+            91,
+            319
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-04",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Besides the DECA's own internal circuits, the DECA's power supply passes 115-volt, 400-cps power to one other assembly. Which assembly is it, and how far can it tilt the descent engine for trim?",
+      "facts": [
+        {
+          "fact": "The gimbal drive actuators (GDA)",
+          "met": true
+        },
+        {
+          "fact": "+6° or -6° of trim",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The DECA's power supply sends 115-volt, 400-cps power to the gimbal drive actuators (GDA). The engine-gimbaling capability is +6° or -6° for trim control along the Y-axis and Z-axis.",
+      "refused": null,
+      "raw": "The DECA's power supply sends 115-volt, 400-cps power to the gimbal drive actuators (GDA) [p184-5].\n\nThe engine-gimbaling capability is +6° or -6° for trim control along the Y-axis and Z-axis [p366-3].",
+      "cited_pages": [
+        184,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2164,
+      "usd": 0.0235
+    },
+    {
+      "id": "h2-04",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Besides the DECA's own internal circuits, the DECA's power supply passes 115-volt, 400-cps power to one other assembly. Which assembly is it, and how far can it tilt the descent engine for trim?",
+      "facts": [
+        {
+          "fact": "The gimbal drive actuators (GDA)",
+          "met": true
+        },
+        {
+          "fact": "+6° or -6° of trim",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The assembly is the gimbal drive actuators (GDA). The DECA's power supply sends 115V, 400-cps power to the GDA, in addition to the DC power it sends to the DECA's internal circuits. The engine-gimbaling capability is +6° or -6° for trim control along the Y-axis and Z-axis. The gimbal ring permits up to +6° or -6° of roll and pitch trim control.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        361,
+        366
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6708,
+      "usd": 0.02,
+      "usage": {
+        "input_tokens": 6807,
+        "output_tokens": 280
+      },
+      "raw": "The assembly is the gimbal drive actuators (GDA). The DECA's power supply sends 115V, 400-cps power to the GDA, in addition to the DC power it sends to the DECA's internal circuits [p184-5].\n\nThe engine-gimbaling capability is +6° or -6° for trim control along the Y-axis and Z-axis [p366-3]. The gimbal ring permits up to +6° or -6° of roll and pitch trim control [p361-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DECA power supply 115-volt 400-cps gimbal drive actuators"
+          },
+          "pages": [
+            39,
+            184,
+            361,
+            340
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine trim gimbal tilt degrees"
+          },
+          "pages": [
+            366,
+            184,
+            200,
+            361
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-05",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Before a descent engine start, certain RCS thrusters must be fired to settle the propellants. Along which axis do they thrust, and which four thrusters have their secondary solenoids energized when the crew commands that thrust with the pushbutton?",
+      "facts": [
+        {
+          "fact": "The RCS +X-axis thrusters",
+          "met": true
+        },
+        {
+          "fact": "Thruster B1D",
+          "met": true
+        },
+        {
+          "fact": "Thruster A2D",
+          "met": true
+        },
+        {
+          "fact": "Thruster B3D",
+          "met": true
+        },
+        {
+          "fact": "Thruster A4D",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The RCS thrusters that settle the propellants thrust along the +X axis.\n- Pressing the +X TRANSL pushbutton gives RCS thrust along the +X axis.\n- The secondary solenoids of the four downward-firing thrusters are energized as long as that pushbutton is pressed.\n- Those four thrusters are B1D, A2D, B3D and A4D.",
+      "refused": null,
+      "raw": "- The RCS thrusters that settle the propellants thrust along the +X axis [p366-1].\n- Pressing the +X TRANSL pushbutton gives RCS thrust along the +X axis [p196-5].\n- The secondary solenoids of the four downward-firing thrusters are energized as long as that pushbutton is pressed [p196-5].\n- Those four thrusters are B1D, A2D, B3D and A4D [p196-5].",
+      "cited_pages": [
+        196,
+        365,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2524,
+      "usd": 0.0206
+    },
+    {
+      "id": "h2-05",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Before a descent engine start, certain RCS thrusters must be fired to settle the propellants. Along which axis do they thrust, and which four thrusters have their secondary solenoids energized when the crew commands that thrust with the pushbutton?",
+      "facts": [
+        {
+          "fact": "The RCS +X-axis thrusters",
+          "met": true
+        },
+        {
+          "fact": "Thruster B1D",
+          "met": true
+        },
+        {
+          "fact": "Thruster A2D",
+          "met": true
+        },
+        {
+          "fact": "Thruster B3D",
+          "met": true
+        },
+        {
+          "fact": "Thruster A4D",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The RCS thrusters that settle the propellants thrust along the +X axis. When the +X TRANSL pushbutton is pressed, the secondary solenoids of the four downward-firing thrusters are energized. Those thrusters are B1D, A2D, B3D and A4D.",
+      "refused": null,
+      "cited_pages": [
+        196,
+        366
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6065,
+      "usd": 0.0193,
+      "usage": {
+        "input_tokens": 6640,
+        "output_tokens": 254
+      },
+      "raw": "The RCS thrusters that settle the propellants thrust along the +X axis. [p366-1]\n\nWhen the +X TRANSL pushbutton is pressed, the secondary solenoids of the four downward-firing thrusters are energized. [p196-5] Those thrusters are B1D, A2D, B3D and A4D. [p196-5]",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ullage RCS thrusters before DPS start, secondary solenoids energized, TTCA/ pushbutton"
+          },
+          "pages": [
+            196,
+            366,
+            405,
+            180
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DPS ullage +X translation four thrusters secondary coils"
+          },
+          "pages": [
+            196,
+            405,
+            180
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-06",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "One operating restriction of the descent engine requires a piece of equipment to be deployed before the engine fires. Which relays in the ED relay box fire that deployment?",
+      "facts": [
+        {
+          "fact": "The landing gear",
+          "met": true
+        },
+        {
+          "fact": "Relay K8",
+          "met": true
+        },
+        {
+          "fact": "Relay K8A",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The landing gear must be deployed before the descent engine fires. The landing gear deployment line energizes relays K8 and K8A in the ED relay box.",
+      "refused": null,
+      "raw": "The landing gear must be deployed before the descent engine fires [p366-1]. The landing gear deployment line energizes relays K8 and K8A in the ED relay box [p591-2].",
+      "cited_pages": [
+        365,
+        366,
+        591
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2985,
+      "usd": 0.0197
+    },
+    {
+      "id": "h2-06",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "One operating restriction of the descent engine requires a piece of equipment to be deployed before the engine fires. Which relays in the ED relay box fire that deployment?",
+      "facts": [
+        {
+          "fact": "The landing gear",
+          "met": true
+        },
+        {
+          "fact": "Relay K8",
+          "met": true
+        },
+        {
+          "fact": "Relay K8A",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine restriction is that the landing gear must be deployed before the engine fires. If it isn't, the gear would sit in the path of the engine plume and be damaged. The landing gear deployment line energizes relays K8 and K8A in the ED relay box.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        591
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4737,
+      "usd": 0.0199,
+      "usage": {
+        "input_tokens": 7170,
+        "output_tokens": 210
+      },
+      "raw": "The descent engine restriction is that the landing gear must be deployed before the engine fires. If it isn't, the gear would sit in the path of the engine plume and be damaged [p366-1]. The landing gear deployment line energizes relays K8 and K8A in the ED relay box [p591-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine restriction deployed before engine firing"
+          },
+          "pages": [
+            366,
+            200,
+            201,
+            348,
+            196
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ED relay box relays deploy landing gear"
+          },
+          "pages": [
+            591,
+            200,
+            597
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-07",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "The abort sensor assembly sends its angular and velocity increments to another assembly of the abort guidance section. Which assembly is that, and at what DEDA address does it keep the cant angle of the ascent thrust vector in the yaw plane?",
+      "facts": [
+        {
+          "fact": "The abort electronics assembly (AEA)",
+          "met": true
+        },
+        {
+          "fact": "DEDA address 602 (constant 4K8)",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The abort sensor assembly sends its angular and velocity increments to the abort electronics assembly (AEA).\n- The cant angle of the thrust vector in the yaw plane is constant 4K8, at DEDA address 602.",
+      "refused": null,
+      "raw": "- The abort sensor assembly sends its angular and velocity increments to the abort electronics assembly (AEA) [p103-4].\n- The cant angle of the thrust vector in the yaw plane is constant 4K8, at DEDA address 602 [p138-1].",
+      "cited_pages": [
+        103,
+        138
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2266,
+      "usd": 0.0193
+    },
+    {
+      "id": "h2-07",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "The abort sensor assembly sends its angular and velocity increments to another assembly of the abort guidance section. Which assembly is that, and at what DEDA address does it keep the cant angle of the ascent thrust vector in the yaw plane?",
+      "facts": [
+        {
+          "fact": "The abort electronics assembly (AEA)",
+          "met": true
+        },
+        {
+          "fact": "DEDA address 602 (constant 4K8)",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The abort sensor assembly sends its angular increments and velocity increments to the AEA. The AEA keeps the cant angle of the thrust vector in the yaw plane in constant 4K8, at DEDA address 602.",
+      "refused": null,
+      "cited_pages": [
+        103,
+        138
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 5729,
+      "usd": 0.0212,
+      "usage": {
+        "input_tokens": 7239,
+        "output_tokens": 331
+      },
+      "raw": "The abort sensor assembly sends its angular increments and velocity increments to the AEA [p103-4]. The AEA keeps the cant angle of the thrust vector in the yaw plane in constant 4K8, at DEDA address 602 [p138-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "abort sensor assembly sends angular and velocity increments to abort electronics assembly"
+          },
+          "pages": [
+            103,
+            196,
+            428
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DEDA address cant angle ascent thrust vector yaw plane"
+          },
+          "pages": [
+            138,
+            184,
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-08",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which circuit breaker supplies 28-VDC transducer power to the descent propulsion section, and how many fuses does each of the assemblies that breaker feeds contain?",
+      "facts": [
+        {
+          "fact": "The INST SIG SENSOR breaker",
+          "met": true
+        },
+        {
+          "fact": "Each sensor power fuse assembly has 40 fuses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The INST SIG SENSOR circuit breaker supplies 28-VDC transducer power to the Descent Propulsion Section. Closing the INST: SIG SENSOR circuit breaker supplies power directly to the sensor power fuse assemblies. Each of those assemblies comprises a positive d-c bus, a negative return bus, and 40 fuses.",
+      "refused": null,
+      "raw": "The INST SIG SENSOR circuit breaker supplies 28-VDC transducer power to the Descent Propulsion Section [p340-3].\n\nClosing the INST: SIG SENSOR circuit breaker supplies power directly to the sensor power fuse assemblies [p461-1]. Each of those assemblies comprises a positive d-c bus, a negative return bus, and 40 fuses [p461-1].",
+      "cited_pages": [
+        340,
+        461
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2342,
+      "usd": 0.0205
+    },
+    {
+      "id": "h2-08",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which circuit breaker supplies 28-VDC transducer power to the descent propulsion section, and how many fuses does each of the assemblies that breaker feeds contain?",
+      "facts": [
+        {
+          "fact": "The INST SIG SENSOR breaker",
+          "met": true
+        },
+        {
+          "fact": "Each sensor power fuse assembly has 40 fuses",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The INST: SIG SENSOR circuit breaker supplies 28-VDC transducer power to the descent propulsion section. Closing it powers the two sensor power fuse assemblies directly from the LM Pilot's 28-volt dc bus. Each of those assemblies has 40 fuses.",
+      "refused": null,
+      "cited_pages": [
+        340,
+        461
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4894,
+      "usd": 0.0204,
+      "usage": {
+        "input_tokens": 7128,
+        "output_tokens": 242
+      },
+      "raw": "The INST: SIG SENSOR circuit breaker supplies 28-VDC transducer power to the descent propulsion section [p340-3]. Closing it powers the two sensor power fuse assemblies directly from the LM Pilot's 28-volt dc bus [p461-1]. Each of those assemblies has 40 fuses [p461-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "circuit breaker 28-VDC transducer power descent propulsion"
+          },
+          "pages": [
+            340,
+            461,
+            439
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "DPS transducer power circuit breaker fuses assembly"
+          },
+          "pages": [
+            461,
+            340,
+            405,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-09",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "How much does the descent engine assembly weigh compared with the ascent engine assembly?",
+      "facts": [
+        {
+          "fact": "Descent engine approximately 360 pounds",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine approximately 180 pounds maximum",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine assembly weighs approximately 360 pounds. The ascent engine assembly has an approximate maximum weight of 180 pounds.",
+      "refused": null,
+      "raw": "The descent engine assembly weighs approximately 360 pounds [p366-3]. The ascent engine assembly has an approximate maximum weight of 180 pounds [p386-3].",
+      "cited_pages": [
+        365,
+        366,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2544,
+      "usd": 0.0184
+    },
+    {
+      "id": "h2-09",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "How much does the descent engine assembly weigh compared with the ascent engine assembly?",
+      "facts": [
+        {
+          "fact": "Descent engine approximately 360 pounds",
+          "met": true
+        },
+        {
+          "fact": "Ascent engine approximately 180 pounds maximum",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent engine assembly weighs approximately 360 pounds. The ascent engine assembly has an approximate maximum weight of 180 pounds.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4847,
+      "usd": 0.0176,
+      "usage": {
+        "input_tokens": 6356,
+        "output_tokens": 165
+      },
+      "raw": "The descent engine assembly weighs approximately 360 pounds [p366-3]. The ascent engine assembly has an approximate maximum weight of 180 pounds [p386-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine assembly weight"
+          },
+          "pages": [
+            366,
+            386,
+            307,
+            200
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine assembly weight"
+          },
+          "pages": [
+            376,
+            385,
+            386,
+            366
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-10",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "Compare the minimum reseat pressures of the relief valves in the descent propulsion helium pressurization, the ascent propulsion helium pressurization and the RCS helium pressurization.",
+      "facts": [
+        {
+          "fact": "Descent reseat 254 psi",
+          "met": true
+        },
+        {
+          "fact": "Ascent reseat 225 psia",
+          "met": true
+        },
+        {
+          "fact": "RCS reseat 212 psia minimum",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The minimum reseat pressures are listed below for the three systems.\n- Descent propulsion helium pressurization: 254 psi\n- Ascent propulsion helium pressurization: 225 psia\n- RCS helium pressurization: 212 psia minimum",
+      "refused": null,
+      "raw": "The minimum reseat pressures are listed below for the three systems.\n\n- Descent propulsion helium pressurization: 254 psi [p365-1]\n- Ascent propulsion helium pressurization: 225 psia [p385-4]\n- RCS helium pressurization: 212 psia minimum [p417-1]",
+      "cited_pages": [
+        365,
+        385,
+        386,
+        417
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4890,
+      "usd": 0.0177
+    },
+    {
+      "id": "h2-10",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "Compare the minimum reseat pressures of the relief valves in the descent propulsion helium pressurization, the ascent propulsion helium pressurization and the RCS helium pressurization.",
+      "facts": [
+        {
+          "fact": "Descent reseat 254 psi",
+          "met": false
+        },
+        {
+          "fact": "Ascent reseat 225 psia",
+          "met": false
+        },
+        {
+          "fact": "RCS reseat 212 psia minimum",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "",
+      "refused": "ungrounded",
+      "cited_pages": [],
+      "steps": 3,
+      "tool_calls": 4,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 7624,
+      "usd": 0.0404,
+      "usage": {
+        "input_tokens": 15732,
+        "output_tokens": 415
+      },
+      "raw": "The minimum reseat pressures are 254 psi for descent, 225 psia for ascent and 212 psia for the RCS. Descent is the highest and the RCS is the lowest.\n\n- Descent propulsion helium pressurization: 254 psi (minimum) [p365-1, p365-2].\n- Ascent propulsion helium pressurization: 225 psia (minimum) [p385-4].\n- RCS helium pressurization: 212 psia minimum [p417-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propulsion helium relief valve reseat pressure"
+          },
+          "pages": [
+            365,
+            385,
+            417,
+            376
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propulsion helium relief valve reseat pressure"
+          },
+          "pages": [
+            385,
+            376,
+            370
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "RCS helium pressurization relief valve reseat pressure"
+          },
+          "pages": [
+            417,
+            385,
+            365
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "read_page",
+          "input": {
+            "page": 365
+          },
+          "pages": [
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-11",
+      "kind": "compare",
+      "mode": "single-shot",
+      "question": "What is the capacity of each descent propellant tank compared with each ascent propellant tank?",
+      "facts": [
+        {
+          "fact": "Descent tank 62.8 cubic feet each",
+          "met": true
+        },
+        {
+          "fact": "Ascent tank 36 cubic feet each",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- Each descent propellant tank has a capacity of 62.8 cubic feet.\n- Each ascent propellant tank has a capacity of 36 cubic feet.",
+      "refused": null,
+      "raw": "- Each descent propellant tank has a capacity of 62.8 cubic feet [p365-2].\n- Each ascent propellant tank has a capacity of 36 cubic feet [p386-1].",
+      "cited_pages": [
+        365,
+        385,
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2272,
+      "usd": 0.0208
+    },
+    {
+      "id": "h2-11",
+      "kind": "compare",
+      "mode": "agentic",
+      "question": "What is the capacity of each descent propellant tank compared with each ascent propellant tank?",
+      "facts": [
+        {
+          "fact": "Descent tank 62.8 cubic feet each",
+          "met": true
+        },
+        {
+          "fact": "Ascent tank 36 cubic feet each",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Each descent propellant tank holds 62.8 cubic feet. Each ascent propellant tank holds 36 cubic feet.",
+      "refused": null,
+      "cited_pages": [
+        365,
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 5065,
+      "usd": 0.019,
+      "usage": {
+        "input_tokens": 7025,
+        "output_tokens": 162
+      },
+      "raw": "Each descent propellant tank holds 62.8 cubic feet [p365-2]. Each ascent propellant tank holds 36 cubic feet [p386-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant tank capacity"
+          },
+          "pages": [
+            365,
+            386,
+            417
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propellant tank capacity"
+          },
+          "pages": [
+            386,
+            365,
+            385,
+            417,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-12",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "With the landing antenna switch in AUTO, at about what altitude above the lunar surface is the landing radar antenna moved to its hover position, and what is the landing radar's altitude capability?",
+      "facts": [
+        {
+          "fact": "Approximately 8,000 to 9,000 feet",
+          "met": true
+        },
+        {
+          "fact": "Altitude capability 40,000 feet",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "- With the LDG ANT switch in AUTO, the LR antenna is tilted to position No. 2 (hover) at approximately 8,000 to 9,000 feet above the lunar surface.",
+      "refused": "ungrounded",
+      "raw": "- With the LDG ANT switch in AUTO, the LR antenna is tilted to position No. 2 (hover) at approximately 8,000 to 9,000 feet above the lunar surface [p171-2].\n- The landing radar's altitude capability is 40,000 feet [p311-2].",
+      "cited_pages": [
+        171
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2602,
+      "usd": 0.0159
+    },
+    {
+      "id": "h2-12",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "With the landing antenna switch in AUTO, at about what altitude above the lunar surface is the landing radar antenna moved to its hover position, and what is the landing radar's altitude capability?",
+      "facts": [
+        {
+          "fact": "Approximately 8,000 to 9,000 feet",
+          "met": true
+        },
+        {
+          "fact": "Altitude capability 40,000 feet",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "With the LDG ANT switch in AUTO, the LGC commands the antenna to position No. 2 (hover) when the LM pitch shows it is ready for the high-gate pitch-up maneuver. During that maneuver the antenna is tilted to position No. 2 at approximately 8,000 to 9,000 feet above the lunar surface.",
+      "refused": "ungrounded",
+      "cited_pages": [
+        171
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 5536,
+      "usd": 0.0205,
+      "usage": {
+        "input_tokens": 7231,
+        "output_tokens": 267
+      },
+      "raw": "With the LDG ANT switch in AUTO, the LGC commands the antenna to position No. 2 (hover) when the LM pitch shows it is ready for the high-gate pitch-up maneuver [p171-2]. During that maneuver the antenna is tilted to position No. 2 at approximately 8,000 to 9,000 feet above the lunar surface [p171-2, p171-3]. The landing radar's altitude capability is 40,000 feet [p311-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing radar antenna hover position altitude AUTO"
+          },
+          "pages": [
+            171,
+            39
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing radar altitude capability"
+          },
+          "pages": [
+            311,
+            171
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-13",
+      "kind": "combine",
+      "mode": "single-shot",
+      "question": "How far ahead of the fuel does the oxidizer reach the descent engine's injector, and at what oxidizer-to-fuel ratio does the descent engine inject its propellants?",
+      "facts": [
+        {
+          "fact": "Between 40 and 50 milliseconds ahead",
+          "met": true
+        },
+        {
+          "fact": "Injection ratio 1.6 to 1",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "- The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel.\n- The descent engine's propellant injection ratio, oxidizer to fuel, is 1.6 to 1.",
+      "refused": null,
+      "raw": "- The oxidizer reaches the injector between 40 and 50 milliseconds before the fuel [p348-2].\n- The descent engine's propellant injection ratio, oxidizer to fuel, is 1.6 to 1 [p366-3].",
+      "cited_pages": [
+        348,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2555,
+      "usd": 0.0168
+    },
+    {
+      "id": "h2-13",
+      "kind": "combine",
+      "mode": "agentic",
+      "question": "How far ahead of the fuel does the oxidizer reach the descent engine's injector, and at what oxidizer-to-fuel ratio does the descent engine inject its propellants?",
+      "facts": [
+        {
+          "fact": "Between 40 and 50 milliseconds ahead",
+          "met": true
+        },
+        {
+          "fact": "Injection ratio 1.6 to 1",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The oxidizer reaches the descent engine's injector between 40 and 50 milliseconds before the fuel. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to produce this lead. The descent engine's propellant injection ratio, oxidizer to fuel, is 1.6 to 1.",
+      "refused": null,
+      "cited_pages": [
+        348,
+        366
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 7071,
+      "usd": 0.0176,
+      "usage": {
+        "input_tokens": 5972,
+        "output_tokens": 241
+      },
+      "raw": "The oxidizer reaches the descent engine's injector between 40 and 50 milliseconds before the fuel. Venturis at the two upstream fuel shutoff valves restrict the fuel flow to produce this lead [p348-2]. The descent engine's propellant injection ratio, oxidizer to fuel, is 1.6 to 1 [p366-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine oxidizer lead fuel injector"
+          },
+          "pages": [
+            348,
+            361
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent engine oxidizer-to-fuel ratio injector"
+          },
+          "pages": [
+            366,
+            386,
+            376,
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-14",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "How bright is the LM's tracking light?",
+      "facts": [
+        {
+          "fact": "9,000 effective beam candlepower",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The tracking light is rated at 9,000 effective beam candlepower. Its brightness adjustment is fixed.",
+      "refused": null,
+      "raw": "The tracking light is rated at 9,000 effective beam candlepower [p715-2]. Its brightness adjustment is fixed [p715-2].",
+      "cited_pages": [
+        715
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 1735,
+      "usd": 0.0178
+    },
+    {
+      "id": "h2-14",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "How bright is the LM's tracking light?",
+      "facts": [
+        {
+          "fact": "9,000 effective beam candlepower",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The tracking light's brightness at rated capacity is 9,000 effective beam candlepower. It is a white gaseous-discharge light. Its brightness cannot be adjusted.",
+      "refused": null,
+      "cited_pages": [
+        715
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 6683,
+      "usd": 0.0181,
+      "usage": {
+        "input_tokens": 6479,
+        "output_tokens": 184
+      },
+      "raw": "The tracking light's brightness at rated capacity is 9,000 effective beam candlepower [p715-2]. It is a white gaseous-discharge light [p715-2]. Its brightness cannot be adjusted [p715-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "tracking light brightness"
+          },
+          "pages": [
+            715
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "flashing tracking light candela intensity visible range"
+          },
+          "pages": [
+            715
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-15",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "When the PGNS is in control in the pulse mode, at what maximum rate can minimum impulses be commanded?",
+      "facts": [
+        {
+          "fact": "Approximately five per second",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The maximum rate at which minimum impulses can be commanded is approximately five per second. This applies to the pulse mode, which is selected by a DSKY entry (verb 76) when the PGNS is in control and operating in the attitude hold mode.",
+      "refused": null,
+      "raw": "The maximum rate at which minimum impulses can be commanded is approximately five per second [p196-3]. This applies to the pulse mode, which is selected by a DSKY entry (verb 76) when the PGNS is in control and operating in the attitude hold mode [p196-3].",
+      "cited_pages": [
+        196
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2420,
+      "usd": 0.019
+    },
+    {
+      "id": "h2-15",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "When the PGNS is in control in the pulse mode, at what maximum rate can minimum impulses be commanded?",
+      "facts": [
+        {
+          "fact": "Approximately five per second",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The maximum rate at which minimum impulses can be commanded is approximately five per second. This is in the pulse mode, which is selected by a DSKY entry (verb 76) when the PGNS is in control and in the attitude hold mode.",
+      "refused": null,
+      "cited_pages": [
+        196
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4088,
+      "usd": 0.0133,
+      "usage": {
+        "input_tokens": 4676,
+        "output_tokens": 232
+      },
+      "raw": "The maximum rate at which minimum impulses can be commanded is approximately five per second [p196-3]. This is in the pulse mode, which is selected by a DSKY entry (verb 76) when the PGNS is in control and in the attitude hold mode [p196-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "PGNS pulse mode minimum impulse maximum rate"
+          },
+          "pages": [
+            196,
+            405,
+            39,
+            184
+          ]
+        }
+      ]
+    }
+  ]
+}
