@@ -1,0 +1,1099 @@
+{
+  "run": "2026-12-10T09-35-30-dependent-1",
+  "set": "dependent",
+  "spent_usd": 0.6591,
+  "not_run": [],
+  "results": [
+    {
+      "id": "dk-01",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "In the functional diagram whose FUNCTIONS block lists landing gear deployment and RCS propellant pressurization, what feeds relay contact K1 ahead of the RELAY CONTACTS block, and how heavy is each such unit?",
+      "facts": [
+        {
+          "fact": "ED battery A, in the ascent stage.",
+          "met": true
+        },
+        {
+          "fact": "Each battery weighs 3.50 pounds.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "ED BATTERY A, located in the ascent stage, feeds relay contact K1. From K1 the power goes through a circuit breaker to the ED 28-VDC BUS, which feeds the RELAY CONTACTS block.",
+      "refused": null,
+      "raw": "ED BATTERY A, located in the ascent stage, feeds relay contact K1 [p591-4].\nFrom K1 the power goes through a circuit breaker to the ED 28-VDC BUS, which feeds the RELAY CONTACTS block [p591-4].",
+      "cited_pages": [
+        591
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4084,
+      "usd": 0.0211
+    },
+    {
+      "id": "dk-01",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "In the functional diagram whose FUNCTIONS block lists landing gear deployment and RCS propellant pressurization, what feeds relay contact K1 ahead of the RELAY CONTACTS block, and how heavy is each such unit?",
+      "facts": [
+        {
+          "fact": "ED battery A, in the ascent stage.",
+          "met": true
+        },
+        {
+          "fact": "Each battery weighs 3.50 pounds.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "ED Battery A (located in the ascent stage) feeds relay contact K1. K1 then feeds a circuit breaker and the ED 28-VDC BUS, which feeds the RELAY CONTACTS block. Each ED battery weighs 3.50 pounds when filled.",
+      "refused": null,
+      "cited_pages": [
+        591,
+        609
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 9642,
+      "usd": 0.0284,
+      "usage": {
+        "input_tokens": 11046,
+        "output_tokens": 272
+      },
+      "raw": "ED Battery A (located in the ascent stage) feeds relay contact K1. K1 then feeds a circuit breaker and the ED 28-VDC BUS, which feeds the RELAY CONTACTS block [p591-4]. Each ED battery weighs 3.50 pounds when filled [p609-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "functional diagram FUNCTIONS landing gear deployment RCS propellant pressurization relay contacts K1"
+          },
+          "pages": [
+            591,
+            597
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "ED battery weight each pounds ascent stage"
+          },
+          "pages": [
+            609,
+            591,
+            385,
+            386
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-02",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which box, mounted on the AOT guard, carries the MARK X, MARK Y and REJECT buttons that pass an astronaut's sightings to the LGC, and how heavy is it?",
+      "facts": [
+        {
+          "fact": "The box is the computer control and reticle dimmer assembly (CCRD).",
+          "met": true
+        },
+        {
+          "fact": "It weighs 3 pounds.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The box is the computer control and reticle dimmer assembly (CCRD), which is mounted on the AOT guard. It carries the REJECT, MARK Y and MARK X controls, along with a reticle light intensity adjust control. The CCRD transfers the astronaut's AOT measurements to the LGC.",
+      "refused": null,
+      "raw": "The box is the computer control and reticle dimmer assembly (CCRD), which is mounted on the AOT guard [p67-4]. It carries the REJECT, MARK Y and MARK X controls, along with a reticle light intensity adjust control [p67-4]. The CCRD transfers the astronaut's AOT measurements to the LGC [p67-4].",
+      "cited_pages": [
+        67
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4689,
+      "usd": 0.0217
+    },
+    {
+      "id": "dk-02",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which box, mounted on the AOT guard, carries the MARK X, MARK Y and REJECT buttons that pass an astronaut's sightings to the LGC, and how heavy is it?",
+      "facts": [
+        {
+          "fact": "The box is the computer control and reticle dimmer assembly (CCRD).",
+          "met": true
+        },
+        {
+          "fact": "It weighs 3 pounds.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The box is the computer control and reticle dimmer assembly, which is mounted on the AOT guard. The REJECT, MARK Y and MARK X controls are labeled on it. It weighs 3 pounds.",
+      "refused": null,
+      "cited_pages": [
+        67,
+        307
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4160,
+      "usd": 0.0131,
+      "usage": {
+        "input_tokens": 4736,
+        "output_tokens": 190
+      },
+      "raw": "The box is the computer control and reticle dimmer assembly, which is mounted on the AOT guard [p67-4]. The REJECT, MARK Y and MARK X controls are labeled on it [p67-5]. It weighs 3 pounds [p307-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "AOT guard mounted MARK X MARK Y REJECT buttons weight"
+          },
+          "pages": [
+            67,
+            307,
+            311
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-05",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Whose dish has shaft (pitch) coverage of 130° and a mechanical restriction area between 250° and 290° on its trunnion, and where on the spacecraft does it sit?",
+      "facts": [
+        {
+          "fact": "It is the rendezvous radar antenna.",
+          "met": true
+        },
+        {
+          "fact": "It sits on top of the ascent stage.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The dish is the rendezvous radar antenna in antenna orientation No. I, which has shaft (pitch) coverage of 130°. Its trunnion has a mechanical restriction area between 250° and 290°, with hardstops at both ends. The figure shows the antenna at the origin of the LM axes.",
+      "refused": null,
+      "raw": "The dish is the rendezvous radar antenna in antenna orientation No. I, which has shaft (pitch) coverage of 130° [p155-2]. Its trunnion has a mechanical restriction area between 250° and 290°, with hardstops at both ends [p155-2]. The figure shows the antenna at the origin of the LM axes [p155-2].",
+      "cited_pages": [
+        155
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5946,
+      "usd": 0.0218
+    },
+    {
+      "id": "dk-05",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Whose dish has shaft (pitch) coverage of 130° and a mechanical restriction area between 250° and 290° on its trunnion, and where on the spacecraft does it sit?",
+      "facts": [
+        {
+          "fact": "It is the rendezvous radar antenna.",
+          "met": true
+        },
+        {
+          "fact": "It sits on top of the ascent stage.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The dish is the rendezvous radar antenna. Its shaft (pitch) coverage is 130°, and its trunnion has a mechanical restriction area between the 250° and 290° hardstops. The rendezvous radar antenna assembly sits on top of the ascent stage.",
+      "refused": null,
+      "cited_pages": [
+        39,
+        155
+      ],
+      "steps": 3,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 9616,
+      "usd": 0.0369,
+      "usage": {
+        "input_tokens": 14045,
+        "output_tokens": 386
+      },
+      "raw": "The dish is the rendezvous radar antenna. Its shaft (pitch) coverage is 130°, and its trunnion has a mechanical restriction area between the 250° and 290° hardstops [p155-2, p155-3]. The rendezvous radar antenna assembly sits on top of the ascent stage [p39-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "antenna trunnion shaft coverage mechanical restriction"
+          },
+          "pages": [
+            155,
+            67,
+            366
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "steerable antenna gimbal limits shaft 130° trunnion 250° 290°"
+          },
+          "pages": [
+            155,
+            361,
+            171,
+            67
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "rendezvous radar antenna location mounted on LM descent stage or ascent stage"
+          },
+          "pages": [
+            39,
+            155,
+            311
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-06",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "A rectangular beam frame with four trunnion subassemblies sits at the plane of the combustion chamber throat; the two units that swing it get their alternating current from which box, at what voltage and frequency?",
+      "facts": [
+        {
+          "fact": "The gimbal drive actuators get it from the descent engine control assembly (DECA).",
+          "met": false
+        },
+        {
+          "fact": "115V, 400 CPS.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "",
+      "refused": "empty",
+      "raw": "",
+      "cited_pages": [],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3417,
+      "usd": 0.024
+    },
+    {
+      "id": "dk-06",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "A rectangular beam frame with four trunnion subassemblies sits at the plane of the combustion chamber throat; the two units that swing it get their alternating current from which box, at what voltage and frequency?",
+      "facts": [
+        {
+          "fact": "The gimbal drive actuators get it from the descent engine control assembly (DECA).",
+          "met": true
+        },
+        {
+          "fact": "115V, 400 CPS.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The frame described is the descent engine's gimbal ring, which sits at the plane of the combustion chamber throat. Two gimbal drive actuators (GDAs) tilt the engine in pitch and roll. The power supply in the Descent Engine Control Assembly (DECA) outputs 115V, 400 CPS to the GDA.",
+      "refused": null,
+      "cited_pages": [
+        184,
+        361
+      ],
+      "steps": 4,
+      "tool_calls": 4,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 15931,
+      "usd": 0.0601,
+      "usage": {
+        "input_tokens": 23653,
+        "output_tokens": 559
+      },
+      "raw": "The frame described is the descent engine's gimbal ring, which sits at the plane of the combustion chamber throat [p361-4]. Two gimbal drive actuators (GDAs) tilt the engine in pitch and roll [p184-1]. The power supply in the Descent Engine Control Assembly (DECA) outputs 115V, 400 CPS to the GDA [p184-5].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "gimbal ring four trunnion subassemblies combustion chamber throat"
+          },
+          "pages": [
+            361,
+            366,
+            386,
+            412,
+            348
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "gimbal drive actuators AC power supplied from"
+          },
+          "pages": [
+            184,
+            200,
+            428,
+            361
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "gimbal drive actuator GDA 115 volt 400 cps from DECA"
+          },
+          "pages": [
+            184,
+            39,
+            340,
+            201
+          ]
+        },
+        {
+          "step": 3,
+          "tool": "search",
+          "input": {
+            "query": "2.2.4.6 gimbal drive actuators motors 115-volt 400-cps power"
+          },
+          "pages": [
+            184,
+            39,
+            361,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-11",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "If both regulators in one ascent helium flow path fail open and the manifold climbs past 220 psia, which panel 2 alert comes on, and what hue is it?",
+      "facts": [
+        {
+          "fact": "The ASC HI REG caution light comes on.",
+          "met": true
+        },
+        {
+          "fact": "Caution lights are aviation yellow.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The ASC HI REG caution light on panel 2 goes on. This happens when both regulators in the same flow path fail open and the helium manifold pressure rises above the acceptable limit of 220 psia.",
+      "refused": null,
+      "raw": "The ASC HI REG caution light on panel 2 goes on [p370-3]. This happens when both regulators in the same flow path fail open and the helium manifold pressure rises above the acceptable limit of 220 psia [p370-3].",
+      "cited_pages": [
+        370
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3690,
+      "usd": 0.0192
+    },
+    {
+      "id": "dk-11",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "If both regulators in one ascent helium flow path fail open and the manifold climbs past 220 psia, which panel 2 alert comes on, and what hue is it?",
+      "facts": [
+        {
+          "fact": "The ASC HI REG caution light comes on.",
+          "met": true
+        },
+        {
+          "fact": "Caution lights are aviation yellow.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC HI REG caution light on panel 2 comes on. Caution lights are aviation yellow, so it is yellow.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        715
+      ],
+      "steps": 4,
+      "tool_calls": 4,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 13216,
+      "usd": 0.0519,
+      "usage": {
+        "input_tokens": 20712,
+        "output_tokens": 396
+      },
+      "raw": "The ASC HI REG caution light on panel 2 comes on [p370-3]. Caution lights are aviation yellow [p715-4], so it is yellow.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent helium regulator failure manifold pressure 220 psia caution light"
+          },
+          "pages": [
+            370,
+            376,
+            385
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ASC PRESS warning light panel 2 helium manifold relief"
+          },
+          "pages": [
+            370,
+            376
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "caution lights color yellow panel 2 ASC HI REG"
+          },
+          "pages": [
+            370,
+            715,
+            200
+          ]
+        },
+        {
+          "step": 3,
+          "tool": "search",
+          "input": {
+            "query": "caution and warning annunciator panel 2 lights color yellow caution"
+          },
+          "pages": [
+            370,
+            715
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-18",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Before descent engine firing, what must be deployed so it is not damaged by the engine plume, and how is its locking mechanism made visible from outside?",
+      "facts": [
+        {
+          "fact": "The landing gear.",
+          "met": true
+        },
+        {
+          "fact": "Its down-lock mechanism is phosphorescent.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The landing gear must be deployed before descent engine firing. If it is not deployed, it would be in the path of the descent engine plume and would be damaged.",
+      "refused": null,
+      "raw": "The landing gear must be deployed before descent engine firing [p366-1].\nIf it is not deployed, it would be in the path of the descent engine plume and would be damaged [p366-1].",
+      "cited_pages": [
+        365,
+        366
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3118,
+      "usd": 0.0204
+    },
+    {
+      "id": "dk-18",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Before descent engine firing, what must be deployed so it is not damaged by the engine plume, and how is its locking mechanism made visible from outside?",
+      "facts": [
+        {
+          "fact": "The landing gear.",
+          "met": true
+        },
+        {
+          "fact": "Its down-lock mechanism is phosphorescent.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The landing gear must be deployed before the descent engine fires. If it were not, it would sit in the path of the engine plume and be damaged. The gear's down-lock mechanism is made visible from outside by phosphorescent red lighting.",
+      "refused": null,
+      "cited_pages": [
+        366,
+        715
+      ],
+      "steps": 3,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 8764,
+      "usd": 0.0356,
+      "usage": {
+        "input_tokens": 13807,
+        "output_tokens": 286
+      },
+      "raw": "The landing gear must be deployed before the descent engine fires. If it were not, it would sit in the path of the engine plume and be damaged [p366-1].\n\nThe gear's down-lock mechanism is made visible from outside by phosphorescent red lighting [p715-1].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "landing gear deployment before descent engine firing locking indicator"
+          },
+          "pages": [
+            366,
+            591,
+            200,
+            201,
+            609
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "deployed to prevent damage from descent engine plume"
+          },
+          "pages": [
+            366,
+            196,
+            348,
+            370
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "landing gear uplock downlock indication visible lock indicator struts extended"
+          },
+          "pages": [
+            715,
+            591
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-19",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which switch sends TRANS-DUCER PWR into the descent propulsion section beside the PQGS and DES He REG - VENT ones, and where in the cabin is it mounted?",
+      "facts": [
+        {
+          "fact": "The breaker is INST SIG SENSOR.",
+          "met": true
+        },
+        {
+          "fact": "It is on panel 16.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The INST (SIG SENSOR) circuit breaker supplies 28-VDC TRANS-DUCER PWR to the Descent Propulsion Section. It is a separate breaker group from the PROPUL group, which holds the PQGS and DES He REG - VENT breakers.",
+      "refused": null,
+      "raw": "The INST (SIG SENSOR) circuit breaker supplies 28-VDC TRANS-DUCER PWR to the Descent Propulsion Section [p340-3]. It is a separate breaker group from the PROPUL group, which holds the PQGS and DES He REG - VENT breakers [p340-3].",
+      "cited_pages": [
+        340
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 4513,
+      "usd": 0.024
+    },
+    {
+      "id": "dk-19",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which switch sends TRANS-DUCER PWR into the descent propulsion section beside the PQGS and DES He REG - VENT ones, and where in the cabin is it mounted?",
+      "facts": [
+        {
+          "fact": "The breaker is INST SIG SENSOR.",
+          "met": true
+        },
+        {
+          "fact": "It is on panel 16.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The part that sends TRANS-DUCER PWR into the descent propulsion section is a circuit breaker, not a switch. It is the INST SIG SENSOR breaker, and it supplies 28-VDC TRANS-DUCER PWR to the Descent Propulsion Section. The PQGS and DES He REG - VENT items beside it are also circuit breakers. The INST: SIG SENSOR circuit breaker is on panel 16.",
+      "refused": "uncited",
+      "cited_pages": [
+        340,
+        461
+      ],
+      "steps": 6,
+      "tool_calls": 6,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 21399,
+      "usd": 0.1172,
+      "usage": {
+        "input_tokens": 50194,
+        "output_tokens": 666
+      },
+      "raw": "The part that sends TRANS-DUCER PWR into the descent propulsion section is a circuit breaker, not a switch. It is the INST SIG SENSOR breaker, and it supplies 28-VDC TRANS-DUCER PWR to the Descent Propulsion Section [p340-3]. The PQGS and DES He REG - VENT items beside it are also circuit breakers [p340-3]. The INST: SIG SENSOR circuit breaker is on panel 16 [p461-1]. The passages I found give the panel number but do not say where panel 16 sits in the cabin.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "TRANS-DUCER PWR switch descent propulsion"
+          },
+          "pages": [
+            340,
+            597,
+            609,
+            366
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "PQGS DES He REG VENT switches panel"
+          },
+          "pages": [
+            201,
+            340,
+            200,
+            376
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "INST SIG SENSOR circuit breaker panel location"
+          },
+          "pages": [
+            461,
+            340,
+            428,
+            200
+          ]
+        },
+        {
+          "step": 3,
+          "tool": "search",
+          "input": {
+            "query": "panel 16 location circuit breakers cabin"
+          },
+          "pages": [
+            405,
+            461,
+            439,
+            428
+          ]
+        },
+        {
+          "step": 4,
+          "tool": "search",
+          "input": {
+            "query": "circuit breakers panels 11 and 16 mounted LMP side of cabin"
+          },
+          "pages": [
+            405,
+            461,
+            511,
+            200,
+            439
+          ]
+        },
+        {
+          "step": 5,
+          "tool": "search",
+          "input": {
+            "query": "panel 16 right side console LM pilot circuit breaker panel"
+          },
+          "pages": [
+            461,
+            340,
+            376,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-21",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "In the relay box energized through the MASTER ARM switch, what feeds relay contact K1 ahead of the RELAY CONTACTS block, and what is its unloaded voltage?",
+      "facts": [
+        {
+          "fact": "ED battery A.",
+          "met": true
+        },
+        {
+          "fact": "37.1 volts dc open-circuit.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "ED BATTERY A, located in the ascent stage, feeds relay contact K1. From there the power goes through a circuit breaker to the ED 28-VDC BUS, which feeds the RELAY CONTACTS block.",
+      "refused": null,
+      "raw": "ED BATTERY A, located in the ascent stage, feeds relay contact K1 [p591-4]. From there the power goes through a circuit breaker to the ED 28-VDC BUS, which feeds the RELAY CONTACTS block [p591-4].",
+      "cited_pages": [
+        591
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 5696,
+      "usd": 0.0233
+    },
+    {
+      "id": "dk-21",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "In the relay box energized through the MASTER ARM switch, what feeds relay contact K1 ahead of the RELAY CONTACTS block, and what is its unloaded voltage?",
+      "facts": [
+        {
+          "fact": "ED battery A.",
+          "met": true
+        },
+        {
+          "fact": "37.1 volts dc open-circuit.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "Relay contact K1 is fed by ED BATTERY A, which is located in the ascent stage. The battery feeds through K1 and a circuit breaker to the ED 28-VDC BUS, and that bus feeds the RELAY CONTACTS block. The ED batteries (systems A and B) are listed at 37.1 volts dc open-circuit voltage.",
+      "refused": null,
+      "cited_pages": [
+        591,
+        609
+      ],
+      "steps": 3,
+      "tool_calls": 3,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 8427,
+      "usd": 0.0406,
+      "usage": {
+        "input_tokens": 15848,
+        "output_tokens": 352
+      },
+      "raw": "Relay contact K1 is fed by ED BATTERY A, which is located in the ascent stage [p591-4]. The battery feeds through K1 and a circuit breaker to the ED 28-VDC BUS, and that bus feeds the RELAY CONTACTS block [p591-4]. The ED batteries (systems A and B) are listed at 37.1 volts dc open-circuit voltage [p609-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "MASTER ARM switch relay box K1 contact RELAY CONTACTS"
+          },
+          "pages": [
+            591,
+            597,
+            439
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "MASTER ARM relay K1 unloaded voltage"
+          },
+          "pages": [
+            591,
+            597,
+            200
+          ]
+        },
+        {
+          "step": 2,
+          "tool": "search",
+          "input": {
+            "query": "ED battery 36 volts unloaded voltage explosive devices battery"
+          },
+          "pages": [
+            609,
+            591,
+            597
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-22",
+      "kind": "follow",
+      "mode": "single-shot",
+      "question": "Which panel 2 indication goes on when either ascent propellant tank holds only enough for 10 seconds of engine operation, and how dim can that kind of indication be turned down?",
+      "facts": [
+        {
+          "fact": "The ASC QTY caution light.",
+          "met": true
+        },
+        {
+          "fact": "Its brightness is continuous from 1.5±0.5 foot-lamberts.",
+          "met": false
+        }
+      ],
+      "factsStated": false,
+      "allPagesCited": false,
+      "pass": false,
+      "answer": "The ASC QTY caution light on panel 2 goes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation. It is inhibited when the ascent engine is not operating.",
+      "refused": null,
+      "raw": "The ASC QTY caution light on panel 2 goes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation [p370-7]. It is inhibited when the ascent engine is not operating [p370-7].",
+      "cited_pages": [
+        370
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 2684,
+      "usd": 0.0208
+    },
+    {
+      "id": "dk-22",
+      "kind": "follow",
+      "mode": "agentic",
+      "question": "Which panel 2 indication goes on when either ascent propellant tank holds only enough for 10 seconds of engine operation, and how dim can that kind of indication be turned down?",
+      "facts": [
+        {
+          "fact": "The ASC QTY caution light.",
+          "met": true
+        },
+        {
+          "fact": "Its brightness is continuous from 1.5±0.5 foot-lamberts.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ASC QTY caution light on panel 2 goes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation. It is inhibited when the ascent engine is not operating. Caution lights have continuous brightness adjustment from 1.5±0.5 foot-lamberts.",
+      "refused": null,
+      "cited_pages": [
+        370,
+        715
+      ],
+      "steps": 2,
+      "tool_calls": 2,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 5918,
+      "usd": 0.019,
+      "usage": {
+        "input_tokens": 6125,
+        "output_tokens": 343
+      },
+      "raw": "The ASC QTY caution light on panel 2 goes on when the remaining propellant in either ascent tank is enough for only 10 seconds of engine operation [p370-7]. It is inhibited when the ascent engine is not operating [p370-7]. Caution lights have continuous brightness adjustment from 1.5±0.5 foot-lamberts [p715-4].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent propellant low level light 10 seconds engine operation panel 2"
+          },
+          "pages": [
+            370,
+            376,
+            591,
+            597
+          ]
+        },
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "caution warning indicator brightness dimming annunciator lights panel 2"
+          },
+          "pages": [
+            715,
+            370
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-26",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "How many pounds of oxidizer in total do the descent propellant tanks hold?",
+      "facts": [
+        {
+          "fact": "Total oxidizer 11,067 pounds.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant tanks hold 11,067 pounds of oxidizer in total.",
+      "refused": null,
+      "raw": "The descent propellant tanks hold 11,067 pounds of oxidizer in total [p365-2].",
+      "cited_pages": [
+        365
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 3236,
+      "usd": 0.0182
+    },
+    {
+      "id": "dk-26",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "How many pounds of oxidizer in total do the descent propellant tanks hold?",
+      "facts": [
+        {
+          "fact": "Total oxidizer 11,067 pounds.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The descent propellant tanks hold 11,067 pounds of oxidizer in total. Of that, 10,730 pounds is usable, and 336.4 pounds is unusable.",
+      "refused": null,
+      "cited_pages": [
+        365
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 5085,
+      "usd": 0.0129,
+      "usage": {
+        "input_tokens": 4928,
+        "output_tokens": 137
+      },
+      "raw": "The descent propellant tanks hold 11,067 pounds of oxidizer in total [p365-2]. Of that, 10,730 pounds is usable [p365-2], and 336.4 pounds is unusable [p365-2].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "descent propellant tanks oxidizer total pounds"
+          },
+          "pages": [
+            365,
+            386,
+            417
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dk-27",
+      "kind": "control",
+      "mode": "single-shot",
+      "question": "How long does the ascent engine take from start to 90% of rated thrust?",
+      "facts": [
+        {
+          "fact": "0.310 second.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent engine takes 0.310 second from start to 90% of rated thrust.",
+      "refused": null,
+      "raw": "The ascent engine takes 0.310 second from start to 90% of rated thrust [p386-3].",
+      "cited_pages": [
+        386
+      ],
+      "steps": 1,
+      "tool_calls": 0,
+      "latency_ms": 1919,
+      "usd": 0.017
+    },
+    {
+      "id": "dk-27",
+      "kind": "control",
+      "mode": "agentic",
+      "question": "How long does the ascent engine take from start to 90% of rated thrust?",
+      "facts": [
+        {
+          "fact": "0.310 second.",
+          "met": true
+        }
+      ],
+      "factsStated": true,
+      "allPagesCited": true,
+      "pass": true,
+      "answer": "The ascent engine takes 0.310 second from engine start to reach 90% of rated thrust.",
+      "refused": null,
+      "cited_pages": [
+        386
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "stopped": "answered",
+      "stop_reason": "end_turn",
+      "latency_ms": 4610,
+      "usd": 0.0117,
+      "usage": {
+        "input_tokens": 4509,
+        "output_tokens": 104
+      },
+      "raw": "The ascent engine takes 0.310 second from engine start to reach 90% of rated thrust [p386-3].",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search",
+          "input": {
+            "query": "ascent engine thrust buildup to 90% of rated thrust time"
+          },
+          "pages": [
+            386,
+            376,
+            366
+          ]
+        }
+      ]
+    }
+  ]
+}

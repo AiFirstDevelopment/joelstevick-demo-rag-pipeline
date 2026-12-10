@@ -1,5 +1,5 @@
 {
-  "total_usd": 8.1934,
+  "total_usd": 9.9965,
   "runs": [
     {
       "id": "2026-12-09T21-23-41-smoke",
@@ -55,6 +55,18 @@
       "id": "2026-12-10T07-32-23-heldout2-old-rules",
       "usd": 0.6372,
       "note": "the answer rules of 4dd416a (before e7f03b3), as a baseline on the second held-out set; every other line of code as e7f03b3"
+    },
+    {
+      "id": "2026-12-10T09-35-30-dependent-1",
+      "usd": 0.6591
+    },
+    {
+      "id": "2026-12-10T09-38-06-dependent-2",
+      "usd": 0.6489
+    },
+    {
+      "id": "2026-12-10T09-40-32-dependent-3",
+      "usd": 0.4951
     }
   ]
 }
