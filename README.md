@@ -398,7 +398,7 @@ and, for every fact, a shown sentence that states it cites its page: two facts w
 sentence was refused still passes when what was shown before it holds every fact.
 
 ```sh
-npm run eval:agentic -- --label <name> [--set heldout]   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
+npm run eval:agentic -- --label <name> [--set heldout|heldout2]   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
 npm test                                 # demo/tests/agentic.test.ts: a scripted model returning tool_use blocks
 ```
 
@@ -431,6 +431,36 @@ its traces found the pages, and it then wrote sentences the check refused, most 
 either a summary or a note on where it found a figure ("The RCS figure is on page 417 ... so I'm citing that."),
 checked with the next cited one and refused (`ungrounded`), or a fifth sentence (`overlong`). A corpus too large for one search to cover, or questions whose second
 hop shares no words with the first, would test the agent where it should help; this set does not.
+
+**The answer-rules fix, on a second held-out set.** Since every miss was in the writing, the shared ANSWER_RULES
+([demo/src/models.ts](demo/src/models.ts)) gained three rules, for both modes alike: each sentence states one fact;
+every sentence ends with its passage ids, copied exactly (`[p365-3]`, never `[365-3]`); no sentence without ids, and
+none about the search, pages or labels. The four-sentence limit is unchanged, and so is the check (check.ts). The
+rules were written from the first held-out set's misses, so that set no longer tests them. A second held-out set
+([evals/agentic/heldout2.jsonl](evals/agentic/heldout2.jsonl), `--set heldout2`): 15 questions (8 multi-hop, 3 compare,
+2 combine, 2 controls), written blind from the page readings by a fresh writer briefed with the corpus and the set's
+format only (no run, no result, no miss, not the rules change), committed before the rules change and not edited after
+any result; [demo/tests/heldout2.test.ts](demo/tests/heldout2.test.ts) checks it as the first set is checked.
+
+<!-- numbers from evals/runs/2026-12-10T07-20-54-heldout2-1, 2026-12-10T07-23-28-heldout2-2, 2026-12-10T07-25-51-heldout2-3, 2026-12-10T07-32-23-heldout2-old-rules and 2026-12-10T07-28-27-heldout-new-rules, results.json -->
+| set | rules | mode | passes, mean | range | multi-hop (8), mean | steps | tool calls | latency | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| second (15), 3 runs | new | single-shot | 14.0/15 | 14-14 | 8.0/8 | 1.0 | 0 | 3.0 s | $0.019 |
+| second (15), 3 runs | new | agentic | 13.0/15 | 12-14 | 7.3/8 | 2.1 | 2.1 | 6.5 s | $0.021 |
+| second (15), 1 run | old | single-shot | 13/15 | | 8/8 | 1.0 | 0 | 3.1 s | $0.019 |
+| second (15), 1 run | old | agentic | 13/15 | | 7/8 | 2.2 | 2.2 | 7.6 s | $0.023 |
+| first (15), 1 run, not held out | new | single-shot | 15/15 | | 8/8 | 1.0 | 0 | 4.0 s | $0.020 |
+| first (15), 1 run, not held out | new | agentic | 13/15 | | 6/8 | 2.5 | 2.5 | 8.0 s | $0.028 |
+
+The five runs cost $3.18. What it shows: no measurable gain from the fix. Every change is a question or less, one
+run against a mean of three, the size of the run-to-run noise. On the second set the agent still scores a little
+below single-shot, a question a run, within the noise. One case, h2-12, fails in both modes in every run: page 311's
+reading prints the radar's altitude capability as "40, 000 feet", which the figure check reads as 40 and 000, so the
+answer's 40,000 is refused (`ungrounded`); 14 is the most either mode can pass on this set. In all six of the agent's
+misses with the new rules its searches had returned every page needed: three were h2-12, and the others were a
+summary opening the answer, a sentence about which table to cite, and a fifth sentence. The agent still opened 15 of
+its 45 answers with a sentence with no ids (4 of 15 with the old rules on the same questions; single-shot 2 of 45): the
+rules ask, and the check is what keeps such a sentence off the page.
 
 ### Ask your own question
 

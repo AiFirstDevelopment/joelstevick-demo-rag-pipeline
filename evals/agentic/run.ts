@@ -4,7 +4,8 @@
 
 // The agentic search eval: asks every case of a set two ways (--set original: evals/agentic/cases.jsonl, the 19
 // cases the agent's rules were tuned on; --set heldout: evals/agentic/heldout.jsonl, 15 cases written blind and never
-// used for tuning), over the same 40 pages of the
+// used for tuning; --set heldout2: evals/agentic/heldout2.jsonl, 15 more written blind before the answer-rules change of
+// e7f03b3, to measure it), over the same 40 pages of the
 // Apollo LM handbook (the vision model's readings, no pictures), and scores each (score.ts):
 //
 //   single-shot  `askPages` (demo/src/multimodal.ts): one retrieval on the question, the Haiku rerank, widen,
@@ -16,7 +17,7 @@
 // the same chunks, the same bge-m3 vectors, the same BM25. What differs is who decides what to search for.
 // Each agentic question's trace (every query it issued and every page it read) is kept in the run.
 //
-//   npm run eval:agentic -- --label <name> [--set heldout] [--only ag-01,ct-02] [--budget 2]
+//   npm run eval:agentic -- --label <name> [--set heldout|heldout2] [--only ag-01,ct-02] [--budget 2]
 //
 // Spend is capped: --budget dollars a run (at most 3), and $10 across every run in evals/runs/agentic-ledger.json.
 // A case is only started when what it may cost still fits (MOST_A_CASE); the cases not reached are recorded as
