@@ -1,0 +1,787 @@
+{
+  "draft": "evals/agentic/drafts/dependent-draft2.jsonl",
+  "usd": 0.047,
+  "rows": [
+    {
+      "id": "dk-01",
+      "page_a": 591,
+      "page_b": 609,
+      "given_pages": [
+        200,
+        201,
+        340,
+        439,
+        591,
+        597
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 103,
+      "pool_top": [
+        "p591-4",
+        "p591-2",
+        "p597-3",
+        "p591-1",
+        "p597-4",
+        "p597-1",
+        "p200-1",
+        "p439-1"
+      ]
+    },
+    {
+      "id": "dk-02",
+      "page_a": 67,
+      "page_b": 307,
+      "given_pages": [
+        67,
+        138,
+        155,
+        171,
+        184,
+        196,
+        428
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p67-3",
+        "p67-4",
+        "p196-1",
+        "p138-1",
+        "p67-1",
+        "p67-5",
+        "p184-1",
+        "p428-2"
+      ]
+    },
+    {
+      "id": "dk-03",
+      "page_a": 67,
+      "page_b": 307,
+      "given_pages": [
+        67,
+        82,
+        91,
+        155,
+        171,
+        196,
+        307
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 32,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p67-3",
+        "p67-1",
+        "p196-1",
+        "p196-3",
+        "p91-4",
+        "p91-5",
+        "p171-1",
+        "p196-6"
+      ]
+    },
+    {
+      "id": "dk-04",
+      "page_a": 376,
+      "page_b": 405,
+      "given_pages": [
+        196,
+        348,
+        354,
+        370,
+        376,
+        405,
+        412
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 43,
+      "b_rank_in_bm25": 48,
+      "pool_top": [
+        "p412-3",
+        "p376-4",
+        "p348-1",
+        "p370-1",
+        "p348-4",
+        "p348-2",
+        "p354-1",
+        "p376-3"
+      ]
+    },
+    {
+      "id": "dk-05",
+      "page_a": 155,
+      "page_b": 39,
+      "given_pages": [
+        155,
+        171,
+        184,
+        354,
+        361,
+        365,
+        366,
+        385,
+        412,
+        511
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": 39,
+      "b_rank_in_bm25": 18,
+      "pool_top": [
+        "p155-3",
+        "p155-2",
+        "p361-4",
+        "p412-3",
+        "p155-1",
+        "p366-1",
+        "p171-3",
+        "p354-5"
+      ]
+    },
+    {
+      "id": "dk-06",
+      "page_a": 361,
+      "page_b": 184,
+      "given_pages": [
+        103,
+        155,
+        200,
+        340,
+        348,
+        361,
+        405,
+        439,
+        597
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p361-4",
+        "p361-3",
+        "p340-3",
+        "p405-1",
+        "p597-3",
+        "p155-3",
+        "p405-3",
+        "p439-1"
+      ]
+    },
+    {
+      "id": "dk-07",
+      "page_a": 91,
+      "page_b": 715,
+      "given_pages": [
+        67,
+        82,
+        91,
+        155,
+        201,
+        319,
+        461,
+        715
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 6,
+      "b_rank_in_bm25": 23,
+      "pool_top": [
+        "p91-3",
+        "p91-2",
+        "p91-1",
+        "p319-3",
+        "p67-1",
+        "p715-5",
+        "p82-1",
+        "p67-2"
+      ]
+    },
+    {
+      "id": "dk-08",
+      "page_a": 405,
+      "page_b": 715,
+      "given_pages": [
+        184,
+        200,
+        201,
+        405,
+        428,
+        461,
+        511,
+        591,
+        597,
+        715
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 42,
+      "b_rank_in_bm25": 82,
+      "pool_top": [
+        "p405-2",
+        "p405-1",
+        "p461-1",
+        "p461-2",
+        "p428-4",
+        "p597-4",
+        "p591-1",
+        "p200-4"
+      ]
+    },
+    {
+      "id": "dk-09",
+      "page_a": 319,
+      "page_b": 307,
+      "given_pages": [
+        307,
+        319,
+        366,
+        385,
+        386,
+        428,
+        439
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 29,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p319-2",
+        "p319-3",
+        "p319-4",
+        "p319-1",
+        "p428-2",
+        "p366-3",
+        "p386-3",
+        "p385-3"
+      ]
+    },
+    {
+      "id": "dk-10",
+      "page_a": 171,
+      "page_b": 311,
+      "given_pages": [
+        171,
+        196,
+        200,
+        201,
+        311,
+        340,
+        376,
+        511,
+        591,
+        609
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 48,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p171-2",
+        "p200-4",
+        "p591-1",
+        "p376-5",
+        "p609-1",
+        "p340-2",
+        "p196-6",
+        "p201-1"
+      ]
+    },
+    {
+      "id": "dk-11",
+      "page_a": 370,
+      "page_b": 715,
+      "given_pages": [
+        354,
+        370,
+        376,
+        385,
+        417,
+        597
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 84,
+      "pool_top": [
+        "p370-3",
+        "p376-3",
+        "p370-1",
+        "p370-4",
+        "p354-2",
+        "p597-2",
+        "p370-2",
+        "p376-1"
+      ]
+    },
+    {
+      "id": "dk-12",
+      "page_a": 171,
+      "page_b": 311,
+      "given_pages": [
+        171,
+        184,
+        196,
+        311,
+        461
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 20,
+      "b_rank_in_bm25": 20,
+      "pool_top": [
+        "p171-2",
+        "p184-1",
+        "p196-4",
+        "p171-1",
+        "p184-2",
+        "p196-1",
+        "p184-3",
+        "p196-6"
+      ]
+    },
+    {
+      "id": "dk-13",
+      "page_a": 461,
+      "page_b": 715,
+      "given_pages": [
+        184,
+        200,
+        201,
+        428,
+        461,
+        591,
+        597,
+        609,
+        715
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 15,
+      "b_rank_in_bm25": 68,
+      "pool_top": [
+        "p461-3",
+        "p428-5",
+        "p609-2",
+        "p428-4",
+        "p428-1",
+        "p597-3",
+        "p428-3",
+        "p200-4"
+      ]
+    },
+    {
+      "id": "dk-14",
+      "page_a": 91,
+      "page_b": 319,
+      "given_pages": [
+        39,
+        67,
+        91,
+        103,
+        319,
+        340,
+        370,
+        715
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 28,
+      "b_rank_in_bm25": 60,
+      "pool_top": [
+        "p91-2",
+        "p91-3",
+        "p39-2",
+        "p67-2",
+        "p103-3",
+        "p67-1",
+        "p340-3",
+        "p715-4"
+      ]
+    },
+    {
+      "id": "dk-15",
+      "page_a": 103,
+      "page_b": 319,
+      "given_pages": [
+        39,
+        103,
+        138,
+        184,
+        200,
+        201,
+        319,
+        340,
+        354
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 3,
+      "b_rank_in_bm25": 13,
+      "pool_top": [
+        "p103-1",
+        "p103-3",
+        "p319-1",
+        "p138-3",
+        "p184-1",
+        "p103-4",
+        "p340-1",
+        "p184-5"
+      ]
+    },
+    {
+      "id": "dk-16",
+      "page_a": 405,
+      "page_b": 138,
+      "given_pages": [
+        103,
+        138,
+        196,
+        307,
+        361,
+        386,
+        405
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 7,
+      "b_rank_in_bm25": 11,
+      "pool_top": [
+        "p405-1",
+        "p405-2",
+        "p103-2",
+        "p103-3",
+        "p196-3",
+        "p405-3",
+        "p138-2",
+        "p307-2"
+      ]
+    },
+    {
+      "id": "dk-17",
+      "page_a": 155,
+      "page_b": 311,
+      "given_pages": [
+        103,
+        155,
+        200,
+        311,
+        319,
+        348,
+        354,
+        366,
+        376
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 6,
+      "b_rank_in_bm25": 5,
+      "pool_top": [
+        "p155-3",
+        "p155-2",
+        "p376-3",
+        "p103-3",
+        "p376-2",
+        "p311-1",
+        "p348-5",
+        "p354-5"
+      ]
+    },
+    {
+      "id": "dk-18",
+      "page_a": 366,
+      "page_b": 715,
+      "given_pages": [
+        196,
+        200,
+        201,
+        348,
+        361,
+        365,
+        366,
+        370,
+        597,
+        609
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 22,
+      "pool_top": [
+        "p366-1",
+        "p196-6",
+        "p348-3",
+        "p609-2",
+        "p366-2",
+        "p609-1",
+        "p370-7",
+        "p597-1"
+      ]
+    },
+    {
+      "id": "dk-19",
+      "page_a": 340,
+      "page_b": 461,
+      "given_pages": [
+        200,
+        201,
+        340,
+        376,
+        511,
+        591,
+        597,
+        609
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 50,
+      "pool_top": [
+        "p340-3",
+        "p200-4",
+        "p201-1",
+        "p340-1",
+        "p591-3",
+        "p597-3",
+        "p609-1",
+        "p340-2"
+      ]
+    },
+    {
+      "id": "dk-20",
+      "page_a": 67,
+      "page_b": 319,
+      "given_pages": [
+        39,
+        67,
+        82,
+        184,
+        200,
+        307,
+        319,
+        361,
+        376,
+        428
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 13,
+      "b_rank_in_bm25": 43,
+      "pool_top": [
+        "p67-1",
+        "p307-1",
+        "p67-2",
+        "p82-2",
+        "p361-4",
+        "p39-4",
+        "p376-2",
+        "p67-5"
+      ]
+    },
+    {
+      "id": "dk-21",
+      "page_a": 591,
+      "page_b": 609,
+      "given_pages": [
+        200,
+        201,
+        428,
+        439,
+        591,
+        597
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 49,
+      "pool_top": [
+        "p591-2",
+        "p591-4",
+        "p597-4",
+        "p597-3",
+        "p200-2",
+        "p439-2",
+        "p591-1",
+        "p200-1"
+      ]
+    },
+    {
+      "id": "dk-22",
+      "page_a": 370,
+      "page_b": 715,
+      "given_pages": [
+        365,
+        370,
+        376,
+        385,
+        386,
+        405,
+        591,
+        597,
+        609
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": 40,
+      "pool_top": [
+        "p370-7",
+        "p405-3",
+        "p597-1",
+        "p370-1",
+        "p609-1",
+        "p591-3",
+        "p609-2",
+        "p376-4"
+      ]
+    },
+    {
+      "id": "dk-23",
+      "page_a": 428,
+      "page_b": 340,
+      "given_pages": [
+        39,
+        103,
+        340,
+        428,
+        439,
+        597
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 9,
+      "b_rank_in_bm25": 14,
+      "pool_top": [
+        "p103-3",
+        "p428-3",
+        "p439-2",
+        "p428-4",
+        "p597-4",
+        "p428-1",
+        "p428-2",
+        "p39-2"
+      ]
+    },
+    {
+      "id": "dk-24",
+      "page_a": 201,
+      "page_b": 354,
+      "given_pages": [
+        184,
+        200,
+        201,
+        340,
+        348,
+        354,
+        376
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 16,
+      "b_rank_in_bm25": 34,
+      "pool_top": [
+        "p201-3",
+        "p340-2",
+        "p201-2",
+        "p376-4",
+        "p348-1",
+        "p200-3",
+        "p348-5",
+        "p340-3"
+      ]
+    },
+    {
+      "id": "dk-25",
+      "page_a": 138,
+      "page_b": 376,
+      "given_pages": [
+        138,
+        184,
+        365,
+        366,
+        376,
+        386,
+        405
+      ],
+      "a_given": true,
+      "b_given": true,
+      "b_rank_in_pool": 5,
+      "b_rank_in_bm25": 7,
+      "pool_top": [
+        "p138-3",
+        "p138-1",
+        "p138-2",
+        "p386-3",
+        "p376-4",
+        "p366-1",
+        "p366-3",
+        "p386-2"
+      ]
+    },
+    {
+      "id": "dk-26",
+      "page_a": 365,
+      "page_b": null,
+      "given_pages": [
+        365,
+        366,
+        370,
+        376,
+        385,
+        386,
+        417,
+        511,
+        597
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p365-2",
+        "p386-1",
+        "p417-2",
+        "p386-2",
+        "p376-4",
+        "p370-5",
+        "p366-3",
+        "p365-3"
+      ]
+    },
+    {
+      "id": "dk-27",
+      "page_a": 386,
+      "page_b": null,
+      "given_pages": [
+        138,
+        196,
+        348,
+        365,
+        366,
+        376,
+        386,
+        405
+      ],
+      "a_given": true,
+      "b_given": false,
+      "b_rank_in_pool": null,
+      "b_rank_in_bm25": null,
+      "pool_top": [
+        "p386-3",
+        "p376-5",
+        "p376-4",
+        "p196-5",
+        "p386-2",
+        "p348-5",
+        "p366-3",
+        "p138-1"
+      ]
+    }
+  ]
+}

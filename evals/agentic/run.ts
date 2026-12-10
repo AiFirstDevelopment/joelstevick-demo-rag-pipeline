@@ -5,7 +5,9 @@
 // The agentic search eval: asks every case of a set two ways (--set original: evals/agentic/cases.jsonl, the 19
 // cases the agent's rules were tuned on; --set heldout: evals/agentic/heldout.jsonl, 15 cases written blind and never
 // used for tuning; --set heldout2: evals/agentic/heldout2.jsonl, 15 more written blind before the answer-rules change of
-// e7f03b3, to measure it), over the same 40 pages of the
+// e7f03b3, to measure it; --set dependent: evals/agentic/dependent.jsonl, questions whose second page is named only
+// indirectly, so the term that finds it is on the first page, kept only where one search on the question did not
+// reach that page, evals/agentic/reach.ts), over the same 40 pages of the
 // Apollo LM handbook (the vision model's readings, no pictures), and scores each (score.ts):
 //
 //   single-shot  `askPages` (demo/src/multimodal.ts): one retrieval on the question, the Haiku rerank, widen,
@@ -17,9 +19,9 @@
 // the same chunks, the same bge-m3 vectors, the same BM25. What differs is who decides what to search for.
 // Each agentic question's trace (every query it issued and every page it read) is kept in the run.
 //
-//   npm run eval:agentic -- --label <name> [--set heldout|heldout2] [--only ag-01,ct-02] [--budget 2]
+//   npm run eval:agentic -- --label <name> [--set heldout|heldout2|dependent] [--only ag-01,ct-02] [--budget 2]
 //
-// Spend is capped: --budget dollars a run (at most 3), and $10 across every run in evals/runs/agentic-ledger.json.
+// Spend is capped: --budget dollars a run (at most 3), and $12 across every run in evals/runs/agentic-ledger.json.
 // A case is only started when what it may cost still fits (MOST_A_CASE); the cases not reached are recorded as
 // not run, never as passes.
 import Anthropic from '@anthropic-ai/sdk'
@@ -33,7 +35,7 @@ import { scoreCase, type Case } from './score'
 
 // Spend caps in dollars: one run's ceiling (--budget may lower it, never raise it), and the ceiling across this eval's ledger.
 const RUN_CAP = 3
-const TOTAL_CAP = 10
+const TOTAL_CAP = 12
 
 // What one case may cost at most, held back before it starts: the agentic loop's MAX_STEPS calls, each with up to
 // about 25,000 input tokens (the rules, the question and every tool result so far) and its 4,096 output tokens,
@@ -53,7 +55,7 @@ const label = args.label ?? 'run'
 const budget = Math.min(Number(args.budget ?? RUN_CAP), RUN_CAP)
 if (!(budget > 0)) throw new Error(`--budget must be a number of dollars up to ${RUN_CAP}`)
 const only = args.only ? new Set(args.only.split(',')) : null
-const SETS: Record<string, string> = { original: 'evals/agentic/cases.jsonl', heldout: 'evals/agentic/heldout.jsonl', heldout2: 'evals/agentic/heldout2.jsonl' }
+const SETS: Record<string, string> = { original: 'evals/agentic/cases.jsonl', heldout: 'evals/agentic/heldout.jsonl', heldout2: 'evals/agentic/heldout2.jsonl', dependent: 'evals/agentic/dependent.jsonl' }
 const set = args.set ?? 'original'
 if (!(set in SETS)) throw new Error(`--set must be one of ${Object.keys(SETS).join(', ')}`)
 
