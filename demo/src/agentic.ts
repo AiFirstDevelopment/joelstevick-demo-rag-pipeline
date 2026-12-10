@@ -71,7 +71,7 @@ export interface AgentModels {
 export const TOOLS: Anthropic.Tool[] = [
   {
     name: 'search',
-    description: `Search the handbook for passages about one thing. Returns up to ${SEARCH_RESULTS} passages as plain text, best first: each passage starts with a line holding its id in square brackets and its page, such as "[p385-1] (page 385)", and its text follows on the next lines; a blank line separates one passage from the next. When nothing matches, the result is "No passages matched." Call it once for each fact the question needs, and again with other words (the handbook's own labels and abbreviations) when the passages do not hold the fact.`,
+    description: `Search the handbook for passages about one thing. Returns up to ${SEARCH_RESULTS} passages as plain text, best first. Each passage starts with a line holding its id in square brackets and its page, such as "[p385-1] (page 385)"; its text follows, up to a blank line and the next id line. When nothing matches, the result is "No passages matched." Call it once for each fact the question needs, and again with other words (the handbook's own labels and abbreviations) when the passages do not hold the fact.`,
     input_schema: {
       type: 'object',
       properties: { query: { type: 'string', description: 'What to look for, in a few words, such as "audio center controls".' } },
@@ -82,7 +82,7 @@ export const TOOLS: Anthropic.Tool[] = [
   },
   {
     name: 'read_page',
-    description: 'Read every passage of one page of the handbook, in order, in the same form as search returns them: each under a line such as "[p385-1] (page 385)", then its text, with a blank line between passages. Call it when a passage is cut off, when it refers to the rest of its table or figure, or when the question names a page.',
+    description: 'Read every passage of one page of the handbook, in order, in the same form as search returns them: each starts with a line such as "[p385-1] (page 385)", and its text follows, up to a blank line and the next id line. Call it when a passage is cut off, when it refers to the rest of its table or figure, or when the question names a page.',
     input_schema: {
       type: 'object',
       properties: { page: { type: 'integer', description: 'The page number, as a passage shows it ("page 365").' } },
