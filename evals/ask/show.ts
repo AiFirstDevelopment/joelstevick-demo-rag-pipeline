@@ -33,9 +33,12 @@ export function drawHighlight(page: number, size: { width: number; height: numbe
   return { full, zoom }
 }
 
-/** iTerm2's inline image escape (OSC 1337), so the picture is drawn in the terminal; `null` outside iTerm2. */
+/**
+ * iTerm2's inline image escape (OSC 1337), so the picture is drawn in the terminal; `null` outside iTerm2. `size` (the
+ * file's bytes) is optional in iTerm2; xterm.js's image addon, which reads the same escape, requires it.
+ */
 export function inlineImage(path: string, widthCells: number): string | null {
   if (process.env.TERM_PROGRAM !== 'iTerm.app') return null
-  const data = readFileSync(path).toString('base64')
-  return `\x1b]1337;File=inline=1;width=${widthCells};preserveAspectRatio=1:${data}\x07`
+  const bytes = readFileSync(path)
+  return `\x1b]1337;File=inline=1;size=${bytes.length};width=${widthCells};preserveAspectRatio=1:${bytes.toString('base64')}\x07`
 }
