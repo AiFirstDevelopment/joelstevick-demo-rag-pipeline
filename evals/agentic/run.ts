@@ -52,7 +52,7 @@ const label = args.label ?? 'run'
 const budget = Math.min(Number(args.budget ?? RUN_CAP), RUN_CAP)
 if (!(budget > 0)) throw new Error(`--budget must be a number of dollars up to ${RUN_CAP}`)
 const only = args.only ? new Set(args.only.split(',')) : null
-const SETS: Record<string, string> = { original: 'evals/agentic/cases.jsonl', heldout: 'evals/agentic/heldout.jsonl' }
+const SETS: Record<string, string> = { original: 'evals/agentic/cases.jsonl', heldout: 'evals/agentic/heldout.jsonl', heldout2: 'evals/agentic/heldout2.jsonl' }
 const set = args.set ?? 'original'
 if (!(set in SETS)) throw new Error(`--set must be one of ${Object.keys(SETS).join(', ')}`)
 
