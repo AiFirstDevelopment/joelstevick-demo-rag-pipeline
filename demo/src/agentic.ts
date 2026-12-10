@@ -71,10 +71,10 @@ export interface AgentModels {
 export const TOOLS: Anthropic.Tool[] = [
   {
     name: 'search',
-    description: `Search the handbook for passages about one thing. Returns up to ${SEARCH_RESULTS} passages, best first, each under its id and page. Call it once for each fact the question needs, and again with other words (the handbook's own labels and abbreviations) when the passages do not hold the fact.`,
+    description: `Search the handbook for passages about one thing. Returns up to ${SEARCH_RESULTS} passages as plain text, best first: each passage starts with a line holding its id in square brackets and its page, such as "[p385-1] (page 385)", and its text follows on the next lines; a blank line separates one passage from the next. When nothing matches, the result is "No passages matched." Call it once for each fact the question needs, and again with other words (the handbook's own labels and abbreviations) when the passages do not hold the fact.`,
     input_schema: {
       type: 'object',
-      properties: { query: { type: 'string', description: 'What to look for, in a few words, such as "ascent engine combustion chamber pressure".' } },
+      properties: { query: { type: 'string', description: 'What to look for, in a few words, such as "audio center controls".' } },
       required: ['query'],
       additionalProperties: false,
     },
@@ -82,7 +82,7 @@ export const TOOLS: Anthropic.Tool[] = [
   },
   {
     name: 'read_page',
-    description: 'Read every passage of one page of the handbook, in order. Call it when a passage is cut off, when it refers to the rest of its table or figure, or when the question names a page.',
+    description: 'Read every passage of one page of the handbook, in order, in the same form as search returns them: each under a line such as "[p385-1] (page 385)", then its text, with a blank line between passages. Call it when a passage is cut off, when it refers to the rest of its table or figure, or when the question names a page.',
     input_schema: {
       type: 'object',
       properties: { page: { type: 'integer', description: 'The page number, as a passage shows it ("page 365").' } },
@@ -102,7 +102,7 @@ export const AGENT_RULES = `You answer a question about the Apollo Lunar Module 
 - When a search does not bring back the fact, search again with other words: the handbook's labels and abbreviations (DPS for the descent propulsion section, APS for ascent, RCS, DECA, ED) or the name of the table or figure it would be in.
 - When a passage refers to another figure, table or system, search for that, or read the page it is on.
 - Stop searching as soon as the passages you have hold every fact the question asks for, and answer.
-The passages your tools return are the passages of the rules below, and the id in square brackets before each one is the id to cite.
+The passages your tools return are the passages of the rules below: each starts with a line holding its id in square brackets and its page, such as "[p385-1] (page 385)", and that id is the one to cite.
 
 ${ANSWER_RULES}`
 
