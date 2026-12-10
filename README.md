@@ -398,7 +398,7 @@ and, for every fact, a shown sentence that states it cites its page: two facts w
 sentence was refused still passes when what was shown before it holds every fact.
 
 ```sh
-npm run eval:agentic -- --label <name> [--set heldout|heldout2]   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
+npm run eval:agentic -- --label <name> [--set heldout|heldout2|dependent]   # both modes; needs ANTHROPIC_API_KEY and wrangler login (bge-m3 remote)
 npm test                                 # demo/tests/agentic.test.ts: a scripted model returning tool_use blocks
 ```
 
@@ -461,6 +461,28 @@ misses with the new rules its searches had returned every page needed: three wer
 summary opening the answer, a sentence about which table to cite, and a fifth sentence. The agent still opened 15 of
 its 45 answers with a sentence with no ids (4 of 15 with the old rules on the same questions; single-shot 2 of 45): the
 rules ask, and the check is what keeps such a sentence off the page.
+
+**Where the agent wins: dependent hops.** On the held-out sets one search on the question already reached every page
+the answer needed, so the agent had nothing to add. A third set asks the other kind of question
+([evals/agentic/dependent.jsonl](evals/agentic/dependent.jsonl), `--set dependent`): the second page is named only
+indirectly, so the term that finds it (a component's name, a switch, a light) is on the first page and not in the
+question. Two writers, given only the corpus and the case format, wrote 40 two-page drafts; single-shot's own retrieval
+was run on each question before any eval ([evals/agentic/reach.ts](evals/agentic/reach.ts),
+[evals/agentic/drafts/](evals/agentic/drafts/README.md)), and only the 9 where the second page was not among the
+passages single-shot is given were kept (31 dropped), with 2 single-page controls. The set was committed before it
+was run and is never edited; [demo/tests/dependent.test.ts](demo/tests/dependent.test.ts) checks it.
+
+<!-- numbers from evals/runs/2026-12-10T09-35-30-dependent-1, 2026-12-10T09-38-06-dependent-2 and 2026-12-10T09-40-32-dependent-3, results.md -->
+
+| run | single-shot, two-page | agentic, two-page | single-shot, controls | agentic, controls | cost |
+|---|---|---|---|---|---|
+| 1 | 0/9 | 9/9 | 2/2 | 2/2 | $0.66 |
+| 2 | 0/9 | 7/9 | 2/2 | 2/2 | $0.65 |
+| 3 | 0/9 | 7/9 | 2/2 | 2/2 | $0.50 |
+
+The agent's misses: dk-06 in runs 2 and 3, dk-22 in run 2, dk-02 in run 3. The set is chosen so that one search fails,
+so it measures what the loop adds when it is needed, not how often it is needed: on these 40 pages, one search reached
+the second page for 31 of the 40 drafts.
 
 ### Ask your own question
 
