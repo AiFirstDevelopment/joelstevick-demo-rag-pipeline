@@ -340,8 +340,10 @@ export async function rerank(claude: Claude, question: string, pool: Chunk[]): P
  * (`checkUnits`) must agree: an answer these rules ask for must pass the check, or the visitor
  * is shown "couldn't find that" for an answer that was right. So:
  *
- *   - an ordinary answer is prose, two to four sentences (check.ts MAX_SENTENCES, 4), each ending
- *     with the ids it rests on (one without ids is checked with the next cited one, against its ids);
+ *   - an ordinary answer is prose, two to four sentences (check.ts MAX_SENTENCES, 4), one fact each,
+ *     each ending with the ids it rests on, copied whole (one without ids is checked with the next
+ *     cited one, against its ids: an opening summary of two pages checked against one page's
+ *     passages is refused, so the rules ask for no sentence without ids, and none about the search);
  *   - an answer that names several things of one kind (every job, every fee, every chapter), or
  *     one the question asks to have a sentence or a line each, is a list: one "- " line per thing,
  *     at most 12 (check.ts MAX_ITEMS), each a phrase or one sentence (the check allows two,
@@ -366,7 +368,7 @@ export async function rerank(claude: Claude, question: string, pool: Chunk[]): P
  */
 export const ANSWER_RULES = `You answer a question from passages of the asker's own documents, and from nothing else.
 Write in plain words, with figures in digits exactly as the passages state them.
-End every sentence with the ids of the passages it rests on, in square brackets, for example "Refunds are paid within 30 days [a1b2c3-4]." or "[a1b2c3-4, d5e6f7-8]" for two. Every sentence, without exception: a short opening sentence, a sentence that continues the one before it, and the sentence introducing a list end with their ids too, as in "No [a1b2c3-4]. Writing to the cache costs more than reading it [a1b2c3-4]." or "He has held these jobs [a1b2c3-4, d5e6f7-8]:". Before it is shown, each sentence is checked against the passages its ids name; a sentence with no ids of its own is checked against the passages of the next sentence that has them, and is not shown if none follows.
+Each sentence states one fact. End every sentence with the ids of the passages it rests on, in square brackets, copied exactly as they appear before each passage, letters included: "Refunds are paid within 30 days [p365-3]." or "[p365-3, p366-1]" for two, never "[365-3]". Every sentence, without exception, the first included: there is no summary or opening sentence without ids, and no sentence about the search, the passages, page numbers, file names or labels. Before it is shown, each sentence is checked against the passages its own ids name, and the answer stops at the first sentence they do not support.
 Do not write file names or page numbers: they are shown under your answer.
 When the answer names several things of one kind (every job, every fee, every chapter), or the question asks for a sentence or a line for each one, answer with a list: at most one short sentence introducing it, ending with its ids, or nothing, then one line per thing starting with "- ", each a short phrase or one sentence ending with its ids, with no blank line before the list and nothing after it. Name every one the passages give. If there are more than 12, list the first 12 and say in the introduction that the list is not complete, in words and without a count.
 Otherwise answer in two to four short sentences, never more than four.
