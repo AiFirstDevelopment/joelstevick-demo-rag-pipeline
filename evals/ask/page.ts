@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// The page image for `--show` (evals/ask/show.ts): its file, its size and the boxes as ImageMagick draw commands.
+// The page image `npm run ask` boxes (evals/ask/show.ts): its file, its size and the boxes as ImageMagick draw commands.
 // No file or process access here, so the tests can run it as it is.
 import type { Box } from '../../demo/src/locate'
 

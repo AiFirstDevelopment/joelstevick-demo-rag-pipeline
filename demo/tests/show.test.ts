@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// `npm run ask -- ... --show`: the boxes the vision model returns (demo/src/locate.ts) and how they are drawn
+// `npm run ask`'s boxed page: the boxes the vision model returns (demo/src/locate.ts) and how they are drawn
 // (evals/ask/page.ts). Only the pure parts: no model is called and ImageMagick is not run.
 import { describe, expect, it } from 'vitest'
-import { parseAskArgs } from '../../evals/ask/format'
 import { drawCommands, jpegSize, pageFile } from '../../evals/ask/page'
 import { around, clipBoxes, MAX_BOXES, type Box } from '../src/locate'
 
@@ -106,17 +105,5 @@ describe('pageFile', () => {
   it('names the page image by its three-digit index', () => {
     expect(pageFile(200)).toBe('evals/corpus/apollo-lm/pages/n200.jpg')
     expect(pageFile(39)).toBe('evals/corpus/apollo-lm/pages/n039.jpg')
-  })
-})
-
-describe('parseAskArgs with --show', () => {
-  it('sets show only when asked', () => {
-    expect(parseAskArgs(['q', '--show'])).toEqual({ question: 'q', modes: ['multimodal'], show: true })
-    expect('show' in parseAskArgs(['q'])).toBe(false)
-  })
-
-  it('takes --show anywhere, with --mode or --all', () => {
-    expect(parseAskArgs(['--show', 'which', 'relay?', '--mode', 'reading'])).toEqual({ question: 'which relay?', modes: ['reading'], show: true })
-    expect(parseAskArgs(['q', '--all', '--show']).show).toBe(true)
   })
 })

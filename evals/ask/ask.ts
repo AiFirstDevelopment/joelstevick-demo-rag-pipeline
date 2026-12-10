@@ -4,7 +4,7 @@
 
 // Ask your own question of the Apollo LM handbook, through the same pipeline the evals measure:
 //
-//   npm run ask -- "What is the descent engine's maximum thrust?" [--mode text|reading|multimodal|agentic] [--all] [--show]
+//   npm run ask -- "What is the descent engine's maximum thrust?" [--mode text|reading|multimodal|agentic] [--all]
 //
 // The single-shot modes go through `askPages` (demo/src/multimodal.ts) and agentic through `agenticSearch`
 // (demo/src/agentic.ts), over the corpus, the bge-m3 embeddings and the trace the evals use (evals/apollo.ts).
@@ -14,7 +14,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { readFileSync } from 'node:fs'
 import { agenticSearch, AGENT_MODEL } from '../../demo/src/agentic'
 import { claudeFor, claudeStreamFor } from '../../demo/src/models'
-import { locateParts, type Box } from '../../demo/src/locate'
+import { locateParts } from '../../demo/src/locate'
 import { askPages, indexPages, passagePages, type PageIndex } from '../../demo/src/multimodal'
 import { apolloPages, ledgerRun, pageImage, priced, readLedger, startEmbedder, traceAnthropic } from '../apollo'
 import { formatResult, formatSpend, parseAskArgs, USAGE, type AskArgs, type AskResult, type Mode } from './format'
@@ -87,57 +87,31 @@ for (const mode of args.modes) {
   spent += result.usd
   record(spent)
   console.log(`\n${formatResult(result)}`)
-  if (args.show) spent += await show(result, record)
+  // The first page the answer cites, with the parts it names boxed.
+  spent += await show(result)
+  record(spent)
 }
 stop()
 console.log(`\n${formatSpend(spent, startTotal + spent, TOTAL_CAP)}`)
 process.exit(0)
 
-/**
- * `--show`: the first page the answer cites, with the parts the answer names boxed. One vision call (its cost is added
- * to the ledger); nothing is drawn when no answer was shown, when the budget is reached, or when the page has none of
- * the parts. A failure here (the model, or ImageMagick missing) is printed and the run goes on. Returns what it spent.
- */
-async function show(result: AskResult, record: (spent: number) => void): Promise<number> {
-  const page = result.cited.length > 0 ? passagePages(result.cited[0])[0] : null
-  if (result.answer === '' || page === null) {
-    console.log('\n(--show: no cited page to show)')
-    return 0
-  }
-  if (startTotal + spent >= TOTAL_CAP) {
-    console.log('\n(--show: the ask budget is reached)')
-    return 0
-  }
+/** One vision call returns boxes around the parts the answer names on the first page it cites; ImageMagick draws them. */
+async function show(result: AskResult): Promise<number> {
+  if (result.cited.length === 0) return 0
+  const page = passagePages(result.cited[0])[0]
   const bytes = readFileSync(pageFile(page))
   const size = jpegSize(bytes)
   const before = trace.calls.length
-  let boxes: Box[]
-  try {
-    boxes = await locateParts(
-      claudeFor(apiKey),
-      { image: { mediaType: 'image/jpeg', data: bytes.toString('base64') }, label: `Page ${page} of the handbook`, ...size },
-      args.question,
-      result.answer,
-    )
-  } catch (err) {
-    console.log(`\n(--show: the vision call failed: ${(err as Error).message})`)
-    boxes = []
-  }
+  const boxes = await locateParts(
+    claudeFor(apiKey),
+    { image: { mediaType: 'image/jpeg', data: bytes.toString('base64') }, label: `Page ${page} of the handbook`, ...size },
+    args.question,
+    result.answer,
+  )
   await trace.settle()
-  const usd = trace.costSince(before)
-  record(spent + usd)
-  if (boxes.length === 0) {
-    if (trace.calls.length > before) console.log(`\n(--show: no box for the answer's parts on page ${page})`)
-    return usd
-  }
-  try {
-    const { full, zoom } = drawHighlight(page, size, boxes, `${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${result.mode}`)
-    const picture = zoom ?? full
-    console.log(`\nPage ${page}: ${boxes.map((b) => b.label).join('; ')}`)
-    console.log(inlineImage(picture, 60) ?? picture)
-  } catch (err) {
-    const missing = (err as NodeJS.ErrnoException).code === 'ENOENT'
-    console.log(`\n(--show: ${missing ? 'it needs ImageMagick (magick)' : (err as Error).message})`)
-  }
-  return usd
+  const { full, zoom } = drawHighlight(page, size, boxes, `${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${result.mode}`)
+  const picture = zoom ?? full
+  console.log(`\nPage ${page}: ${boxes.map((b) => b.label).join('; ')}`)
+  console.log(inlineImage(picture, 60) ?? picture)
+  return trace.costSince(before)
 }

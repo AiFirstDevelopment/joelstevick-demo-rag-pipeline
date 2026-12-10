@@ -17,7 +17,7 @@ export const FILE = 'apollo-lm-handbook'
 
 // $ per million tokens (input, output), Anthropic's list prices as of 2026-12-09. A page image costs input tokens
 // like text. The agent (agentic.ts AGENT_MODEL) is the answer model, Sonnet 5.5; the vision model (Opus 5.5, as
-// evals/multimodal/ingest.ts prices it) is called only by `npm run ask -- ... --show` (demo/src/locate.ts).
+// evals/multimodal/ingest.ts prices it) is called only by `npm run ask`, to box the cited page (demo/src/locate.ts).
 export const PRICES: Record<string, [number, number]> = { [ANSWER_MODEL]: [2, 10], [RERANK_MODEL]: [0.1, 0.5], [VISION_MODEL]: [4, 20] }
 export const priced = (model: string, input: number, output: number) => ((PRICES[model]?.[0] ?? 0) * input + (PRICES[model]?.[1] ?? 0) * output) / 1e6
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Licensed under the MIT License: https://opensource.org/licenses/MIT
 
-// `npm run ask -- "<question>" --show`: after the answer, the page it cites, with the parts it names boxed.
+// `npm run ask`: after the answer, the page it cites, with the parts it names boxed.
 // The boxes come from the vision model (demo/src/locate.ts); ImageMagick (`magick`, as evals/multimodal/fetch.mjs
 // needs) draws them on the page image and cuts a zoomed copy. Both PNGs go to evals/runs/show/ (gitignored);
 // the zoom is the one shown, drawn in the terminal itself in iTerm2, its path printed elsewhere.
