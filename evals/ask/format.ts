@@ -20,17 +20,20 @@ export const MODE_NAMES: Record<Mode, string> = {
   agentic: 'agentic (the model searches as many times as it decides)',
 }
 
-export const USAGE = `Usage: npm run ask -- "<question>" [--mode text|reading|multimodal|agentic] [--all]
+export const USAGE = `Usage: npm run ask -- "<question>" [--mode text|reading|multimodal|agentic] [--all] [--show]
 
 Asks your question of the 40 pages of the Apollo LM handbook in evals/corpus/apollo-lm.
   --mode   how to ask (default multimodal)
   --all    ask it every way, one after another
+  --show   after each answer, the page it cites with the parts it names boxed (needs ImageMagick)
 Needs ANTHROPIC_API_KEY and wrangler login (bge-m3 embeds through Workers AI).`
 
 /** The question and the modes to ask it in. */
 export interface AskArgs {
   question: string
   modes: Mode[]
+  /** Box the cited parts on the cited page after each answer (evals/ask/show.ts). Absent when not asked for. */
+  show?: true
 }
 
 /** Reads the command line (after `--`). Throws an Error whose message says what is wrong, for the usage to follow. */
@@ -38,9 +41,11 @@ export function parseAskArgs(argv: string[]): AskArgs {
   const words: string[] = []
   let mode: Mode | null = null
   let all = false
+  let show = false
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--all') all = true
+    else if (arg === '--show') show = true
     else if (arg === '--mode' || arg.startsWith('--mode=')) {
       const value = arg === '--mode' ? argv[++i] : arg.slice('--mode='.length)
       if (!MODES.includes(value as Mode)) throw new Error(`--mode must be one of ${MODES.join(', ')}${value === undefined ? '' : `, not "${value}"`}`)
@@ -51,7 +56,7 @@ export function parseAskArgs(argv: string[]): AskArgs {
   const question = words.join(' ').trim()
   if (question === '') throw new Error('no question given')
   if (all && mode !== null) throw new Error('give --mode or --all, not both')
-  return { question, modes: all ? [...MODES] : [mode ?? 'multimodal'] }
+  return { question, modes: all ? [...MODES] : [mode ?? 'multimodal'], ...(show ? { show: true as const } : {}) }
 }
 
 /** One ask's result, whichever mode asked it: what `formatResult` prints. */

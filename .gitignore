@@ -4,3 +4,4 @@ node_modules/
 evals/.dev.vars
 .claude/
 evals/runs/ask-ledger.json
+evals/runs/show/
